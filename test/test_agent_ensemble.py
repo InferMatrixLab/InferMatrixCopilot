@@ -1491,3 +1491,29 @@ def test_reducer_keeps_evidence_from_each_investigator_when_it_drops_all_comment
     assert output["_assessment_incomplete"] is False
     assert [r["claim"] for r in output["claim_checks"]] == ["raw output", "comparison"]
     assert [r["dimension"] for r in output["dimension_ratings"]] == ["validation", "claim_evidence"]
+
+
+def test_recipe_review_distinguishes_runtime_pin_from_review_head(
+        settings, trace, tmp_path, git_repo):
+    """A docs-only PR can document a runtime that is not in its checkout."""
+    settings.review_ensemble = True
+    settings.review_depth = "light"
+    settings.review_light_zero_yield_escalate = False
+    llm = ScriptedLLM([contract(review_comments=[])])
+    state = {
+        "diff_text": "diff --git a/recipes/device.md b/recipes/device.md\n"
+                     "--- /dev/null\n+++ b/recipes/device.md\n"
+                     "@@ -0,0 +1 @@\n"
+                     "+Qualified on release + patch commit 1234abc.\n",
+        "task_spec": {"pr": 9},
+        "repo_path": str(git_repo),
+    }
+    registry = register_builtin_steps(StepRegistry())
+    result = asyncio.run(registry.get("agent.review_diff").handler(
+        _ctx(settings, trace, tmp_path, state, llm=llm)))
+
+    assert result.ok, result.summary
+    prompt = " ".join(llm.calls[0]["messages"][0]["content"].split())
+    assert "absence at the PR head does not refute a claim about that runtime" in prompt
+    assert "If the runtime pin is unavailable, record a verification gap" in prompt
+    assert "Source proves a code path, not that it ran" in prompt
