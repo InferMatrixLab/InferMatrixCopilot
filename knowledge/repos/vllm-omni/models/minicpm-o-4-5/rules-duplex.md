@@ -1,10 +1,10 @@
 ---
 title: "MiniCPM-o 4.5 native duplex 规则"
 created: 2026-09-04
-updated: 2026-10-06
+updated: 2026-12-01
 type: rule
 tags: [vllm-omni, models, model-executor]
-sources: ["PR #6318", "PR #6346", "PR #6404", "PR #6458", "PR #6619", "PR #6630", "PR #6678", "PR #6626", "PR #6767", "PR #6821", vllm_omni/deploy/minicpmo_4_5.yaml, vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni_tts.py, vllm_omni/model_executor/stage_input_processors/minicpmo_4_5_omni.py, tests/model_executor/models/minicpmo_4_5/test_talker_batching.py, vllm_omni/deploy/minicpmo_4_5_2gpu.yaml, vllm_omni/deploy/minicpmo_4_5_3gpu.yaml, vllm_omni/deploy/minicpmo_4_5_8x4090.yaml, examples/online_serving/minicpmo/realtime_duplex_demo.py, vllm_omni/experimental/fullduplex/client.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/adapter.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/session.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/stage0.py, vllm_omni/entrypoints/duplex/realtime_input.py, vllm_omni/entrypoints/duplex/runtime_adapter.py, vllm_omni/entrypoints/duplex/runtime_bridge.py, vllm_omni/entrypoints/duplex/serving.py, vllm_omni/entrypoints/duplex/session_runner.py, vllm_omni/experimental/fullduplex/video_stacking.py, tests/config/test_config_factory.py, tests/engine/duplex/test_duplex_deploy_config.py, tests/e2e/online_serving/helpers/minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex_expansion.py, tests/entrypoints/openai_api/test_duplex_handler.py, tests/examples/test_minicpmo_realtime_duplex_simple_demo.py, "PR #6529", vllm_omni/entrypoints/duplex/protocol.py, vllm_omni/entrypoints/duplex/realtime_state.py, tests/entrypoints/openai/test_duplex_protocol.py, "PR #6799", "PR #7416", "PR #8462", "PR #8007"]
+sources: ["PR #6318", "PR #6346", "PR #6404", "PR #6458", "PR #6619", "PR #6630", "PR #6678", "PR #6626", "PR #6767", "PR #6821", vllm_omni/deploy/minicpmo_4_5.yaml, vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni_tts.py, vllm_omni/model_executor/stage_input_processors/minicpmo_4_5_omni.py, tests/model_executor/models/minicpmo_4_5/test_talker_batching.py, vllm_omni/deploy/minicpmo_4_5_2gpu.yaml, vllm_omni/deploy/minicpmo_4_5_3gpu.yaml, vllm_omni/deploy/minicpmo_4_5_8x4090.yaml, examples/online_serving/minicpmo/realtime_duplex_demo.py, vllm_omni/experimental/fullduplex/client.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/adapter.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/session.py, vllm_omni/model_executor/models/minicpmo_4_5/duplex/stage0.py, vllm_omni/entrypoints/duplex/realtime_input.py, vllm_omni/entrypoints/duplex/runtime_adapter.py, vllm_omni/entrypoints/duplex/runtime_bridge.py, vllm_omni/entrypoints/duplex/serving.py, vllm_omni/entrypoints/duplex/session_runner.py, vllm_omni/experimental/fullduplex/video_stacking.py, tests/config/test_config_factory.py, tests/engine/duplex/test_duplex_deploy_config.py, tests/e2e/online_serving/helpers/minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex_expansion.py, tests/entrypoints/openai_api/test_duplex_handler.py, tests/examples/test_minicpmo_realtime_duplex_simple_demo.py, "PR #6529", vllm_omni/entrypoints/duplex/protocol.py, vllm_omni/entrypoints/duplex/realtime_state.py, tests/entrypoints/openai/test_duplex_protocol.py, "PR #6799", "PR #7416", "PR #8462", "PR #8007", "PR #11293"]
 confidence: high
 ---
 
@@ -139,3 +139,24 @@ confidence: high
 - 强制：这些 profile 省略该键，使默认 `0` 关闭 limiter，adapter 留在 unlimited path。配置测试断言 `active_stream_window == 0`，而不是 `== max_sessions`。8×4090 的并发上限仍由 stage `max_num_seqs=1` 承担，不靠窗口 1。
 - 禁止：为恢复 first-packet 并发把正窗口写回这四份 profile；把窗口等于 session capacity 的旧断言写回测试。任何正值都会离开 unlimited path。
 - 验收：四份 base profile 展开后窗口为 0，且默认 serve 不进入 K-bounded promote。^[PR #7416]
+
+<a id="mcpm-o-resident-interruption"></a>
+
+## MCPMO-4k — native duplex 中断须保留可续跑的 resident Thinker
+
+- 触发：在包含 [#11293 合入提交](https://github.com/vllm-project/vllm-omni/commit/3edf4f64367e0729443b7a1e3d9537e2877da013)
+  的 runtime 修改 MiniCPM-o native automatic response 的 `response.cancel`、
+  `output_audio_buffer.clear` 或显式/音频重叠触发的 barge-in。
+- 强制：自动回复支持 resumable request、已有 resident Stage 0 request 且模型提供中断控制时，
+  停止旧回复，按输入队列顺序提交 turn-end/forced-listen 控制，保留 request、epoch、Thinker KV
+  及未提交的 PCM；按 response ID/model turn 抑制旧输出，不把整条 epoch 判为 stale。已 drain
+  的 output clear 只回 ACK；无 active work 或 response ID 不匹配时遵循原取消 guard。
+- 禁止：把 `input_audio_buffer.clear` 混成 response cancel，或把 `input.cancel` 当作保留 KV 的操作。
+  `input_audio_buffer.clear` 单独丢弃未提交 PCM；显式 `input.cancel` 与有资格但提交中断控制失败的
+  会话走 destructive cancel。手动回复及不支持 resumable request 的路径不应用 resident 保留逻辑。
+- 验收：覆盖中断控制与前后 input append 的顺序、同 request/epoch 上的旧回复抑制与新回复、
+  partial PCM 保留、drained clear ACK，以及控制提交失败后的 destructive fallback。
+  参考[协议分流](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/vllm_omni/engine/duplex/session/runner.py#L2784-L2823)、
+  [resident 条件](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/vllm_omni/engine/duplex/session/runner.py#L2990-L3025)、
+  [回退](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/vllm_omni/engine/duplex/session/runner.py#L1091-L1099)
+  与[CPU 场景测试](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/tests/engine/duplex/test_resident_interruption.py#L154-L222)。^[PR #11293]
