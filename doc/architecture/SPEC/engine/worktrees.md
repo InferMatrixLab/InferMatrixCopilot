@@ -1,6 +1,6 @@
 # engine/worktrees.py —— 规范
 
-<!-- verified-against: 2026-09-30 -->
+<!-- verified-against: 2026-12-01 -->
 
 `LOC ~294 · PR-time worktree：身份、物化、持有 · refactor-status: ok`
 
@@ -9,7 +9,7 @@ PR 快照 worktree 的三条性质，每条都对应一个修掉的真实事故�
 **身份**（旧键 `<repo>-pr<N>` 在不同 head 的 run 之间、同名目录的不同
 checkout 之间碰撞，force-remove 曾删掉一个活评审的树）、
 **验证**（复用前确认这棵树属于请求方仓库且 HEAD == sha）、
-**存活**（run 期间的共享 flock 持有，让 reaper 的 `LOCK_EX|LOCK_NB`
+**存活**（run 期间的共享文件锁持有，让 reaper 的 `LOCK_EX|LOCK_NB`
 扫描跳过它 —— 这是对 MCP 预约 run 和 CLI run 都成立的唯一存活信号，
 `run_status.json` 只有前者才有）。
 
@@ -59,8 +59,8 @@ worktree，允许本地 rebase，又不会改配置的 checkout 或复用评审�
 `engine/steps/pr/fetch.py` 和 `engine/steps/pr/rebase.py` 的决定。
 
 ## 依赖（允许）
-stdlib（hashlib/os/re/time/pathlib）+ `.lifecycle`
-（fcntl 守卫、register_finalizer、require_file_locking）。
+stdlib（hashlib/os/re/pathlib）、`file_locking` 的跨平台排他锁和共享锁，
+以及 `.lifecycle.register_finalizer`。
 
 ## 测试
 `test_pr_steps.py`（materialize 创建与复用、同 basename 仓库分键、

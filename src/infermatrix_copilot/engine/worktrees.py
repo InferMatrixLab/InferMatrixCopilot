@@ -36,11 +36,11 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-import time
 from pathlib import Path
 from typing import Callable
 
-from .lifecycle import fcntl, register_finalizer, require_file_locking
+from .. import file_locking
+from .lifecycle import register_finalizer
 
 def worktree_root() -> Path:
     """The tool's worktree scratch root (`~/.infermatrix-copilot/runs` is its
@@ -124,25 +124,6 @@ def _open_lock(dest: Path | str) -> int:
     return os.open(str(path), os.O_RDWR | os.O_CREAT, 0o644)
 
 
-def _flock_blocking(fd: int, flags: int, timeout: float) -> bool:
-    """Take `flags` on `fd`, retrying until `timeout` seconds elapse.
-
-    `LOCK_EX` here must *block*, not fail: two runs at the same sha racing
-    inside `git worktree add` is the ordinary case, and its failure path
-    degrades silently to the live checkout — the exact wrong-tree outcome the
-    head gate exists to prevent. Polling rather than a blocking flock keeps the
-    timeout enforceable."""
-    deadline = time.monotonic() + timeout
-    while True:
-        try:
-            fcntl.flock(fd, flags | fcntl.LOCK_NB)
-            return True
-        except OSError:
-            if time.monotonic() >= deadline:
-                return False
-            time.sleep(0.05)
-
-
 def touch(dest: Path) -> None:
     """Mark a reused tree as in use NOW, while the exclusive lock is held.
 
@@ -201,10 +182,10 @@ def materialize_mutable(repo: Path, sha: str, dest: Path, git: GitRunner, *,
     checkout step itself is being retried. A completed checkout is replayed
     from the checkpoint on resume and keeps its in-progress work.
     """
-    require_file_locking()
+    file_locking.require_file_locking()
     fd = _open_lock(dest)
     try:
-        if not _flock_blocking(fd, fcntl.LOCK_EX, timeout):
+        if not file_locking.lock(fd, timeout=timeout):
             return False, f"worktree lock busy for {timeout:.0f}s"
         try:
             # A symlink to the source checkout passes the common-git-dir check,
@@ -224,7 +205,7 @@ def materialize_mutable(repo: Path, sha: str, dest: Path, git: GitRunner, *,
                 return False, f"worktree add failed: {out[:300]}"
             return True, "created private worktree"
         finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            file_locking.unlock(fd)
     except OSError as exc:
         return False, f"worktree error: {exc}"
     finally:
@@ -238,10 +219,10 @@ def materialize(repo: Path, sha: str, dest: Path, git: GitRunner, *,
     never raises for a git-level failure — callers decide whether to block or
     degrade — but a platform without file locking IS raised, because the
     serialization is the guarantee."""
-    require_file_locking()
+    file_locking.require_file_locking()
     fd = _open_lock(dest)
     try:
-        if not _flock_blocking(fd, fcntl.LOCK_EX, timeout):
+        if not file_locking.lock(fd, timeout=timeout):
             return False, f"worktree lock busy for {timeout:.0f}s"
         try:
             if dest.exists():
@@ -260,7 +241,7 @@ def materialize(repo: Path, sha: str, dest: Path, git: GitRunner, *,
                 return False, f"worktree add failed: {out[:300]}"
             return True, f"created worktree @ {sha[:12]}"
         finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            file_locking.unlock(fd)
     except OSError as exc:
         return False, f"worktree error: {exc}"
     finally:
@@ -275,12 +256,15 @@ def hold(dest: Path | str, run_dir: Path) -> bool:
     is released by a run finalizer on every exit path, and by the kernel anyway
     if the process dies, so a crashed run never pins a tree forever."""
     key = canonical(dest)
-    if key in _HELD or fcntl is None:
+    if key in _HELD or not file_locking.supports_file_locking():
         return key in _HELD
     fd = _open_lock(dest)
     try:
-        fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        acquired = file_locking.try_lock(fd, shared=True)
     except OSError:
+        os.close(fd)
+        raise
+    if not acquired:
         # A reaper's exclusive sweep is in flight. Not fatal: the tree is either
         # about to go and the run will rebuild it, or the sweep will skip it.
         os.close(fd)
@@ -298,7 +282,7 @@ def _releaser(key: str):
         if fd is None:
             return
         try:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            file_locking.unlock(fd)
         finally:
             os.close(fd)
 

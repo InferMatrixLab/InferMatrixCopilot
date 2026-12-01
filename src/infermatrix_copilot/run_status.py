@@ -15,7 +15,7 @@ Code and Codex each launch their own server):
   then drives `planning -> running -> {done|blocked|failed}`. The parent never
   writes while the child is alive; it only reconciles *after* `.wait()` (child
   dead). Cross-process reconcilers write only after confirming the writer is
-  dead. Every write takes an advisory `flock` and preserves the ownership fields,
+  dead. Every write takes an advisory lock and preserves the ownership fields,
   so there are never two concurrent writers and no lost updates.
 
 - **Ownership-aware reconciliation.** Each run stores the `owner_server_id` /
@@ -33,10 +33,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-try:  # POSIX advisory locking; the copilot targets Linux (H200 box)
-    import fcntl
-except ImportError:  # pragma: no cover - non-POSIX fallback (no cross-proc lock)
-    fcntl = None  # type: ignore
+from . import file_locking
 
 # lifecycle states; TERMINAL states never transition again
 QUEUED = "queued"
@@ -82,9 +79,10 @@ def _locked_update(run_dir: str | Path,
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     lock = run_dir / _LOCK_NAME
-    with open(lock, "w", encoding="utf-8") as lf:
-        if fcntl is not None:
-            fcntl.flock(lf, fcntl.LOCK_EX)
+    with lock.open("a+b") as lf:
+        locking = file_locking.supports_file_locking()
+        if locking:
+            file_locking.lock(lf.fileno())
         try:
             cur = read_status(run_dir) or {}
             updates = fn(cur)
@@ -98,8 +96,8 @@ def _locked_update(run_dir: str | Path,
             os.replace(tmp, status_path(run_dir))
             return new
         finally:
-            if fcntl is not None:
-                fcntl.flock(lf, fcntl.LOCK_UN)
+            if locking:
+                file_locking.unlock(lf.fileno())
 
 
 # ── writers ───────────────────────────────────────────────────────────────────
@@ -217,22 +215,35 @@ def mark_interrupted(run_dir: str | Path, *, note: str = "",
 
 # ── liveness ──────────────────────────────────────────────────────────────────
 def pid_alive(pid: Optional[int]) -> bool:
-    """True if `pid` names a live process. `os.kill(pid, 0)` probes without
-    signalling; PermissionError means it exists but is owned by another user."""
-    if not pid:
-        return False
+    """Probe a process without signalling or terminating it."""
     try:
-        os.kill(int(pid), 0)
+        pid = int(pid) if pid is not None else 0
+    except (OverflowError, ValueError, TypeError):
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        # On Windows os.kill(pid, 0) terminates the target. Waiting on a
+        # process handle with a zero timeout only inspects its current state.
+        import _winapi
+
+        try:
+            handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, pid)
+        except PermissionError:
+            return True
+        except (OSError, OverflowError, ValueError):
+            return False
+        try:
+            return _winapi.WaitForSingleObject(handle, 0) == _winapi.WAIT_TIMEOUT
+        finally:
+            _winapi.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
         return True
-    except (OverflowError, ValueError):
-        return False
-    except OSError:
-        # Windows raises a plain OSError (for example WinError 87) when the
-        # probed PID no longer identifies a process.  Treat that as dead so an
-        # orphaned MCP run can be reconciled instead of crashing server startup.
+    except (OSError, OverflowError, ValueError):
         return False
     return True
 

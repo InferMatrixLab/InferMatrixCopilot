@@ -327,14 +327,14 @@ def test_reaper_rechecks_age_under_its_lock(settings, tmp_path, git_repo,
     assert wt.materialize(git_repo, sha, dest, _git)[0]
     os.utime(dest, (0, 0))
 
-    real_flock = idem.fcntl.flock
+    real_try_lock = idem.file_locking.try_lock
 
-    def flock(fd, flags):
-        if flags & idem.fcntl.LOCK_EX:
+    def try_lock(fd, *, shared=False):
+        if not shared:
             os.utime(dest)    # a run reused the tree just before this lock
-        return real_flock(fd, flags)
+        return real_try_lock(fd, shared=shared)
 
-    monkeypatch.setattr(idem.fcntl, "flock", flock)
+    monkeypatch.setattr(idem.file_locking, "try_lock", try_lock)
     counts = idem.reap_stale(settings.run_root, worktree_root=root)
     assert dest.exists()
     assert counts["worktrees"] == 0

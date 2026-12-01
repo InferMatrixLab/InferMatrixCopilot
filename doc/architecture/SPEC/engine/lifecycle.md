@@ -1,6 +1,6 @@
 # engine/lifecycle.py —— 规范
 
-<!-- verified-against: 2026-10-28 -->
+<!-- verified-against: 2026-12-01 -->
 
 `LOC ~396 · 引擎底座（run 生命周期原语 + 优雅停机） · refactor-status: ok`
 
@@ -12,7 +12,7 @@ GPU 调度器 `--timeout` 发出的 SIGINT 被整个忽略，随后 reservation 
 杀掉其下的测试进程）。
 
 ## 功能
-`RunLock` 对 `<run_dir>/.lock` 取排他 advisory `flock`（第二个并发
+`RunLock` 对 `<run_dir>/.lock` 取操作系统排他 advisory 锁（第二个并发
 `--resume` fail fast，而不是交错写进度、共享 checkout）；
 `register_finalizer`/`finalize` 维护逐 run 的异步 finalizer 表；
 `run_guarded` 包住 executor 协程，在完成/失败/抛异常的**每条**退出路径上、
@@ -59,10 +59,10 @@ run_harness_cli`）；`register_shutdown_hook(fn)/unregister_shutdown_hook(fn)`
 `idempotency.py`（`key_lock`/`reap_stale`）消费。
 
 ## 不变量
-- `flock` 争用按 open file description 计：同进程内对同一路径的第二次
-  `acquire` 也失败 —— 抛 `RunLockHeld`，绝不静默共存。
-- 锁文件释放后**留在原地**：它的存在不携带语义，只有 flock 本身算数。
-- 非 POSIX（无 fcntl，与 `run_status.py` 同款守卫）：无 advisory 锁，
+- POSIX 使用 `flock`，Windows 使用 `LockFileEx`。同进程内对同一路径的第二次
+  排他 `acquire` 也失败，抛 `RunLockHeld`。
+- 锁文件释放后**留在原地**，后续调用者在同一个文件上竞争操作系统锁。
+- 缺少操作系统文件锁的平台仍为单进程 CLI 保留降级路径：
   `acquire` 直接成功 —— 注释声明的刻意降级（保住 run 可用；无 trace 事件）。
 - **降级与 fail-closed 是两条刻意分开的路径**：`RunLock` 的静默降级只对
   "单进程 CLI run 可用性"成立；对**正确性就是锁本身**的路径（worktree
@@ -106,7 +106,7 @@ stdlib（asyncio/os/signal/subprocess/threading/pathlib/fcntl-守卫）；停机
 **进程级** run 保证才落在这里。
 
 ## 测试
-`test_run_lifecycle.py`（同进程/跨进程锁争用、release 后可重取、无 fcntl
+`test_run_lifecycle.py`（同进程/跨进程锁争用、release 后可重取、无系统锁
 降级、finalizer 恰好一次 / 异常与取消隔离 / 失败路径也执行）；
 `test_run_shutdown.py`（覆盖继承的 SIG_IGN 并恢复、请求幂等与 128+signum、
 工作线程杀注册子进程整棵树后在硬截止 `exit_fn`、无绑定 task 时跑钩子即返回、

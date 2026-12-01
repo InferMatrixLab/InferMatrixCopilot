@@ -140,6 +140,8 @@ def test_quality_result_has_its_own_typed_contract(tmp_path):
 def test_capabilities_reports_the_real_worker_count():
     """The MCP server drains its queue with one worker, so Strict requests
     serialize; advertising anything else would invite a bot to fan out."""
+    from infermatrix_copilot.knowledge_service.common import _apply_supported
+
     caps = contract.capabilities(max_strict_workers=1)
     assert caps["max_strict_workers"] == 1
     assert caps["strict_api_version"] == contract.STRICT_API_VERSION
@@ -148,7 +150,8 @@ def test_capabilities_reports_the_real_worker_count():
     assert caps["supports_quality_review"] is True
     assert caps["supports_expected_head"] is True
     assert caps["supports_structured_result"] is True
-    assert caps["supports_knowledge_curation"] is True
+    assert caps["supports_idempotent_strict_start"] is True
+    assert caps["supports_knowledge_curation"] is _apply_supported()
     assert contract.KNOWLEDGE_API_VERSION == "1.1.0"
 
 

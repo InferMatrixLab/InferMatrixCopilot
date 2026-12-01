@@ -36,34 +36,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
-try:  # same guard as run_status.py: fcntl is POSIX-only
-    import fcntl
-except ImportError:  # pragma: no cover - Windows
-    fcntl = None  # type: ignore
+from .. import file_locking
+from ..file_locking import FileLockingUnavailable as FileLockingUnavailable
+from ..file_locking import require_file_locking as require_file_locking
 
 Finalizer = Callable[[Any], Awaitable[None]]
 
 _finalizers: dict[str, list[Finalizer]] = {}
-
-
-class FileLockingUnavailable(RuntimeError):
-    """This platform has no `fcntl`, so cross-process locking cannot be honored."""
-
-
-def require_file_locking() -> None:
-    """Raise unless POSIX advisory locking is available.
-
-    The `fcntl = None` fallback above makes every lock in this file a silent
-    no-op. That is tolerable for a single-process CLI run, where no cross-process
-    lock was protecting anything anyway, but not for the paths whose *correctness*
-    is the lock — worktree materialization, and (later) the idempotency index and
-    its reaper. Those must fail closed rather than run unprotected and report a
-    guarantee they are not providing (invariant 7)."""
-    if fcntl is None:
-        raise FileLockingUnavailable(
-            "POSIX file locking (fcntl) is unavailable on this platform, so "
-            "concurrent-safe worktrees and run reservations cannot be "
-            "guaranteed; this surface refuses to run unprotected")
 
 
 class RunLockHeld(RuntimeError):
@@ -83,25 +62,28 @@ class RunLock:
         self._fd: int | None = None
 
     def acquire(self) -> "RunLock":
-        if fcntl is None:  # non-POSIX: no advisory locking; keep runs working
+        if not file_locking.supports_file_locking():
             return self
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o644)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+            if not file_locking.try_lock(fd):
+                raise RunLockHeld(
+                    f"run lock {self.path} is held by another process — "
+                    "is this run already executing (a concurrent --resume)?")
+        except (OSError, RunLockHeld):
             os.close(fd)
-            raise RunLockHeld(
-                f"run lock {self.path} is held by another process — "
-                "is this run already executing (a concurrent --resume)?")
+            raise
         self._fd = fd
         return self
 
     def release(self) -> None:
         if self._fd is not None:
-            fcntl.flock(self._fd, fcntl.LOCK_UN)
-            os.close(self._fd)
-            self._fd = None
+            fd, self._fd = self._fd, None
+            try:
+                file_locking.unlock(fd)
+            finally:
+                os.close(fd)
 
     def __enter__(self) -> "RunLock":
         return self.acquire()

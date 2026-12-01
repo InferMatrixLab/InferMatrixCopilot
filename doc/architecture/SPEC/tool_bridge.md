@@ -1,6 +1,6 @@
 # tool_bridge.py —— 规范
 
-<!-- verified-against: 2026-10-28 -->
+<!-- verified-against: 2026-12-01 -->
 
 `LOC ~783 · 面向 harness 会话的 scoped 工具 MCP server · refactor-status: ok`
 
@@ -98,7 +98,7 @@ client 把 server 判为失败，余下数小时不再路由到它。桥进程�
   （≥ `SLOW_TOOL_CALL_S` 的调用：tool/elapsed_s，是 client 截止切断的唯一旁证）、
   `exit`（`reason` ∈ stdin_closed / signal / system_exit / exception /
   import_error / build_error，`rc`、`calls`、`parent_alive`）。写失败绝不抛。
-- 进程对 SIGINT/SIGHUP/SIGPIPE 置 `SIG_IGN`（`install_bridge_signal_dispositions`，
+- 进程对当前平台支持的 SIGINT/SIGHUP/SIGPIPE 置 `SIG_IGN`（`install_bridge_signal_dispositions`，
   在 `run_bridge` **最先**执行——SDK 导入在高负载宿主上要数秒，期间到达的信号
   不得先杀掉还没开始的 server）：stdio server 的寿命就是它的 stdin，终端 Ctrl-C
   只应到引擎、由引擎按序停会话；harness 关闭 stdin 是唯一正常退出。

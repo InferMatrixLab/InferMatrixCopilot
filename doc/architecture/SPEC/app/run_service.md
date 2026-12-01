@@ -1,6 +1,6 @@
 # app/run_service.py —— 规范
 
-<!-- verified-against: 2026-10-30 -->
+<!-- verified-against: 2026-12-01 -->
 
 `RunService` is the durable application boundary shared by the embedded
 Strict SDK and MCP transport. It owns policy-checked reserve/start, a queue
@@ -53,7 +53,7 @@ in for the custom bytes that the child consumes.
 ## 2026-09-30 Concurrent workers
 `Settings.strict_max_workers` (`STRICT_MAX_WORKERS`, 1–32, default 1; embedded
 hosts set it through `StrictRuntimeConfig.max_workers`) starts that many worker
-threads, and `capabilities()` reports the same number as `max_strict_workers`.
+threads, and `capabilities()` reports the same number as `max_strict_workers`. The handshake reports platform support for the file locks used by Strict reservations and worktrees.
 Each worker launches one child at a time, so at most N children run at once.
 
 `RunQueue` never hands out two runs with the same **conflict key** at once:
