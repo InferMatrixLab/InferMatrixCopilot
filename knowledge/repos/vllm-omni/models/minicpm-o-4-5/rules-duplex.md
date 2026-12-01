@@ -140,9 +140,7 @@ confidence: high
 - 禁止：为恢复 first-packet 并发把正窗口写回这四份 profile；把窗口等于 session capacity 的旧断言写回测试。任何正值都会离开 unlimited path。
 - 验收：四份 base profile 展开后窗口为 0，且默认 serve 不进入 K-bounded promote。^[PR #7416]
 
-<a id="mcpm-o-resident-interruption"></a>
-
-## MCPMO-4k — native duplex 中断须保留可续跑的 resident Thinker
+## MCPMO-4k Resident interruption
 
 - 触发：在包含 [#11293 合入提交](https://github.com/vllm-project/vllm-omni/commit/3edf4f64367e0729443b7a1e3d9537e2877da013)
   的 runtime 修改 MiniCPM-o native automatic response 的 `response.cancel`、
