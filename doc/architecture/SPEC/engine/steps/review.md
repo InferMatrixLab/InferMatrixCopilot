@@ -1,6 +1,6 @@
 # engine/steps/review/ —— 规范
 
-<!-- verified-against: 2026-11-25 -->
+<!-- verified-against: 2026-12-01 -->
 
 `patch gate + PR review + quality（9 个源文件） · step 库（评审） · refactor-status: ok`
 
@@ -82,6 +82,11 @@ agent、评审结果的有界精炼、评测调优过的 prompt 数据和确定�
   `repo.language` 为键，**诚实降级**；裁决自洽（任何 ≥minor 的评论 ⇒ REQUEST CHANGES）；
   确定性的按严重度排序的评论上限。
 - prompt 是仓库中立的（**A5**）。
+- **区分评审 head 与文档所述的运行版本**：共享 checklist 与文档 lens 都要求按
+  recipe 或 benchmark 标明的 release、commit、补丁或容器版本查证实现和参数。
+  冻结的 PR head 仍是审查本次 diff 和可发布锚点的依据，但它没有该实现并不能反驳
+  另一个运行版本。指定版本不可读时记录核验缺口；能读到源码只证明路径存在，
+  不证明测试实际执行。运行证据和命令、依赖、链接的可复现性仍须单独检查。
 - 质量 step **fail-closed**：枚举/JSON/模型不可用即 BLOCKED；
   `needs_rework` 少于两条完整依据会机械降为低置信度 `concerns`。短描述、标题、
   体量、文件数或没有测试修改任何一项都不得单独成为 needs-rework 理由；其中体量
