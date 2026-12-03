@@ -101,13 +101,16 @@ HYPOTHESIS, not a fact — verify or refute each with a tool call (`diff_stat` p
 inclusion/absence; a repo-wide grep falsifies "only"/"all" claims) and record the result \
 as a `[claim-verified]`/`[claim-refuted]` findings line. Accepting the author's framing \
 without checking is the single most measured recall failure.
-13a. For a recipe or benchmark that identifies a tested release, commit, patch, or \
-container, distinguish that runtime from the frozen PR head. Check the implementation \
-and flags at the exact named runtime revision when accessible; absence at the PR head \
-does not refute a claim about that runtime. If the runtime pin is unavailable, record \
+13a. Distinguish the frozen PR head from the runtime that governs the claim or call \
+site. For dependent API, default, or kernel behavior, follow the relevant job or \
+recipe's resolved dependency commit, release, patch, or container; do not substitute \
+the installed package or a dependency's default branch. Check the actual callee and \
+arguments at that pin. Name which target the evidence covers when supported pins differ. \
+Absence at the PR head does not refute a claim about that runtime. If the runtime pin \
+is unavailable, record \
 a verification gap, not a confirmed contradiction. Source proves a code path, not that \
-it ran: check matching run evidence separately. Still check whether the recipe's \
-commands, dependency pins, and links let a reader reproduce the qualified setup.
+it ran: check matching run evidence separately. Check whether commands, pins, and links \
+make a recipe or benchmark reproducible without treating local results as hosted CI.
 14. Sibling contrast: when the diff ADDS a class/dataclass/config/file into a package, \
 list that package and READ the closest in-tree sibling (its merged twin) — every \
 invariant, validation, warning, or dedup the sibling enforces that the new code lacks \

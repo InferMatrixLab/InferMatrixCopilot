@@ -1514,6 +1514,9 @@ def test_recipe_review_distinguishes_runtime_pin_from_review_head(
 
     assert result.ok, result.summary
     prompt = " ".join(llm.calls[0]["messages"][0]["content"].split())
-    assert "absence at the PR head does not refute a claim about that runtime" in prompt
+    assert "Absence at the PR head does not refute a claim about that runtime" in prompt
     assert "If the runtime pin is unavailable, record a verification gap" in prompt
     assert "Source proves a code path, not that it ran" in prompt
+    assert "do not substitute the installed package or a dependency's default branch" in prompt
+    assert "Check the actual callee and arguments at that pin" in prompt
+    assert "without treating local results as hosted CI" in prompt
