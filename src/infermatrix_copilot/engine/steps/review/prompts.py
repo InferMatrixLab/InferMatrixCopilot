@@ -101,6 +101,16 @@ HYPOTHESIS, not a fact — verify or refute each with a tool call (`diff_stat` p
 inclusion/absence; a repo-wide grep falsifies "only"/"all" claims) and record the result \
 as a `[claim-verified]`/`[claim-refuted]` findings line. Accepting the author's framing \
 without checking is the single most measured recall failure.
+13a. Distinguish the frozen PR head from the runtime that governs the claim or call \
+site. For dependent API, default, or kernel behavior, follow the relevant job or \
+recipe's resolved dependency commit, release, patch, or container; do not substitute \
+the installed package or a dependency's default branch. Check the actual callee and \
+arguments at that pin. Name which target the evidence covers when supported pins differ. \
+Absence at the PR head does not refute a claim about that runtime. If the runtime pin \
+is unavailable, record \
+a verification gap, not a confirmed contradiction. Source proves a code path, not that \
+it ran: check matching run evidence separately. Check whether commands, pins, and links \
+make a recipe or benchmark reproducible without treating local results as hosted CI.
 14. Sibling contrast: when the diff ADDS a class/dataclass/config/file into a package, \
 list that package and READ the closest in-tree sibling (its merged twin) — every \
 invariant, validation, warning, or dedup the sibling enforces that the new code lacks \
@@ -467,8 +477,9 @@ _REVIEW_DOCS_PASS = {
     "focus": "You review DOCUMENTATION as a skeptical user who will run every "
              "command. (a) CLAIMS AUDIT: every factual statement the doc "
              "makes about code ('X is the only consumer', 'default is Y', "
-             "'verified on Z') gets falsified against the tree — grep for "
-             "the counterexample, not the confirmation; every quantitative "
+             "'verified on Z') gets tested against the revision it describes "
+             "(checklist 13a), not automatically against the review tree; grep "
+             "for the counterexample, not the confirmation. Every quantitative "
              "claim (timing tables, memory models, fitted formulas, "
              "speedups) gets `calc`-checked for self-consistency (plug the "
              "doc's own numbers back in; flag unlabeled derived-vs-measured "
