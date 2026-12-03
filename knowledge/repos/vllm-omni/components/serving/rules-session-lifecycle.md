@@ -1,7 +1,7 @@
 ---
 title: "Serving session lifecycle 规则"
 created: 2026-09-05
-updated: 2026-10-09
+updated: 2026-12-01
 type: rule
 tags: [vllm-omni, components, serving]
 sources: ["PR #6537", "PR #6354", vllm_omni/config/stage_config.py, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/engine/duplex/adapter.py, vllm_omni/engine/duplex/runtime.py, vllm_omni/experimental/fullduplex/mage_vl/adapter.py, vllm_omni/experimental/fullduplex/mage_vl/serving/backend.py, vllm_omni/experimental/fullduplex/mage_vl/serving/server.py, tests/e2e/features/fullduplex/test_mage_vl_adapter.py, tests/e2e/features/fullduplex/test_mage_vl_serving.py, tests/e2e/online_serving/nemotron_voicechat_realtime_duplex.py, "PR #7363", "PR #7784"]
@@ -12,8 +12,10 @@ confidence: high
 
 ## SERV-6h — deferred session cognition 必须保持 input responsiveness、response ownership、worker drain 与 cleanup
 
-- 触发：共享 `DuplexAdapter`/`DuplexRuntime` lifecycle、deferred cognition/gate、full-duplex barge-in、
-  shared-GPU `asyncio.to_thread` inference、disconnect/explicit close 或 session registry teardown 变化。
+- 触发：Mage-VL 引入的共享 `DuplexAdapter`/`DuplexRuntime` deferred cognition/gate 路径中，修改
+  full-duplex barge-in、shared-GPU `asyncio.to_thread` inference、disconnect/explicit close 或 session
+  registry teardown。以下取消、epoch 和 acknowledgement 约束不适用于 native MiniCPM-o
+  [resident Thinker 路径](../../models/minicpm-o-4-5/rules-duplex.md#mcpmo-4k-resident-interruption)。
 - 强制：昂贵的 deferred cognition 必须在 sole input reader 之外运行，完成 watcher 而不是 input
   consumption 才能发起 response；response start/replacement 通过一个 response lock 串行化，新 response
   以 stale epoch 加 cancellation 取代 live response。`response.cancel` 无论有无 in-flight response 都必须
