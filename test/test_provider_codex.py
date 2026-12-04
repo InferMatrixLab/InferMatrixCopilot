@@ -4,16 +4,44 @@ codex-cli 0.145.0 event shapes and the auth-gap path is what a live
 readiness check exercises)."""
 
 import json
+import os
 import stat
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from infermatrix_copilot.config import Settings
-from infermatrix_copilot.providers.base import AgentSessionRequest
+from infermatrix_copilot.providers.base import AgentSessionRequest, sanitized_env
 from infermatrix_copilot.providers.codex import CodexTransport
 from infermatrix_copilot.scopes import read_only_scope
 from infermatrix_copilot.tool_bridge import write_bridge_spec
+
+
+def test_codex_bridge_config_round_trips_windows_paths(monkeypatch):
+    import infermatrix_copilot.providers.codex as codex
+
+    executable = r"C:\Python Env\Scripts\python.exe"
+    spec = r"C:\review\路径\bridge.json"
+    monkeypatch.setattr(codex.sys, "executable", executable)
+    transport = CodexTransport(Settings(_env_file=None))
+    overrides = transport._mcp_overrides(Path(spec))
+    config = tomllib.loads("\n".join(overrides[1::2]))["mcp_servers"]["infermatrix-tools"]
+    assert config["command"] == executable
+    assert config["args"][-1] == spec
+    assert config["env"]["PYTHONPATH"] == str(Path(codex.__file__).resolve().parents[2])
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows harness environment")
+def test_codex_keeps_windows_runtime_environment_without_forwarding_keys(monkeypatch):
+    monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
+    monkeypatch.setenv("USERPROFILE", r"C:\Users\reviewer")
+    monkeypatch.setenv("OPENAI_API_KEY", "not-forwarded")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://example.invalid")
+    env = sanitized_env()
+    assert env["SYSTEMROOT"] == r"C:\Windows"
+    assert env["USERPROFILE"] == r"C:\Users\reviewer"
+    assert not ({"OPENAI_API_KEY", "OPENAI_BASE_URL"} & env.keys())
 
 _FAKE_CLI = """#!/usr/bin/env python3
 import json, os, sys, time

@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from . import run_status as rs
-from .engine.lifecycle import fcntl, require_file_locking
+from . import file_locking
 
 INDEX_DIR = ".idem"
 # Long enough that no plausible retry window outlives it, short enough to bound
@@ -97,25 +97,17 @@ def key_lock(run_root: Path | str, key: str, *, timeout: float = 30.0):
     Blocking, unlike `RunLock`: a concurrent duplicate start is the ordinary
     case this exists to absorb, so the loser must WAIT and then observe the
     winner's entry. Failing fast would turn a dedupe into an error."""
-    require_file_locking()
+    file_locking.require_file_locking()
     path = _entry_path(run_root, key).with_suffix(".lock")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(str(path), os.O_RDWR | os.O_CREAT, 0o644)
-    deadline = time.monotonic() + timeout
     try:
-        while True:
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except OSError:
-                if time.monotonic() >= deadline:
-                    raise IdempotencyError(
-                        f"idempotency lock busy for {timeout:.0f}s")
-                time.sleep(0.05)
+        if not file_locking.lock(fd, timeout=timeout):
+            raise IdempotencyError(f"idempotency lock busy for {timeout:.0f}s")
         try:
             yield
         finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            file_locking.unlock(fd)
     finally:
         os.close(fd)
 
@@ -180,7 +172,7 @@ def reap_stale(run_root: Path | str, *, retention_days: int = DEFAULT_RETENTION_
     audit trail (`RUN_REPORT.md`, `run_trace.jsonl`, `DIAGNOSTICS.md`), nothing
     has ever pruned them, and deleting completed runs is a separate and much
     higher-consequence change than bounding an index this feature introduces."""
-    require_file_locking()
+    file_locking.require_file_locking()
     counts = {"entries": 0, "worktrees": 0, "refs": 0}
     cutoff = time.time() - retention_days * 86_400
     root = Path(run_root)
@@ -243,9 +235,10 @@ def _reap_worktrees(cutoff: float, worktree_root: Path | None) -> int:
         fd = os.open(str(wt.lock_path(dest)), os.O_RDWR | os.O_CREAT, 0o644)
         try:
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if not file_locking.try_lock(fd):
+                    continue  # a run holds it
             except OSError:
-                continue  # a run holds it
+                continue
             try:
                 # Re-read under the lock: a run may have reused (and touched)
                 # this tree after the unlocked check above, then released its
@@ -265,11 +258,11 @@ def _reap_worktrees(cutoff: float, worktree_root: Path | None) -> int:
                          str(dest), timeout=120)
                 if not dest.exists():
                     removed += 1
-                    wt.lock_path(dest).unlink(missing_ok=True)
+                # Keep the lock file so waiters always share the same lock object.
             except (OSError, subprocess.SubprocessError):
                 continue
             finally:
-                fcntl.flock(fd, fcntl.LOCK_UN)
+                file_locking.unlock(fd)
         finally:
             os.close(fd)
     return removed

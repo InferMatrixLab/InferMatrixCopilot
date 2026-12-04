@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import signal
 import subprocess
 import sys
@@ -149,15 +148,16 @@ def test_lifecycle_write_failure_never_raises(tmp_path):
     lifecycle.record("start")           # must not raise
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
-def test_bridge_process_survives_sigint_sighup_and_exits_on_stdin_close(tmp_path):
-    """End-to-end on the real stdio server: SIGINT and SIGHUP are ignored
-    (the process stays alive), closing stdin ends it with rc 0, and the
-    lifecycle log carries start + exit(reason=stdin_closed)."""
+def test_bridge_process_exits_on_stdin_close(tmp_path):
+    """The real stdio server exits when stdin closes and logs its lifecycle.
+
+    On POSIX it also survives the terminal signals it explicitly ignores.
+    """
     pytest.importorskip("mcp")
     spec, _worktree, run_dir = _spec(tmp_path)
-    env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT / "src"),
-           "HOME": str(tmp_path)}
+    from infermatrix_copilot.providers.base import sanitized_env
+
+    env = {**sanitized_env(), "PYTHONPATH": str(ROOT / "src"), "HOME": str(tmp_path)}
     proc = subprocess.Popen(
         [sys.executable, "-m", "infermatrix_copilot.tool_bridge", "--spec", str(spec)],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -170,20 +170,25 @@ def test_bridge_process_survives_sigint_sighup_and_exits_on_stdin_close(tmp_path
                 break
             time.sleep(0.1)
         else:
-            pytest.fail(f"bridge never logged start: {proc.stderr.read()!r}")
+            pytest.fail(f"bridge never logged start (exit code {proc.poll()})")
         # dispositions are installed before the start event is written, so
         # the signals may go out as soon as it appears
-        proc.send_signal(signal.SIGINT)
-        proc.send_signal(signal.SIGHUP)
-        time.sleep(1.0)
-        assert proc.poll() is None, f"bridge died on SIGINT/SIGHUP: rc={proc.returncode}"
+        if sys.platform != "win32":
+            proc.send_signal(signal.SIGINT)
+            proc.send_signal(signal.SIGHUP)
+            time.sleep(1.0)
+            assert proc.poll() is None, f"bridge died on SIGINT/SIGHUP: rc={proc.returncode}"
         proc.stdin.close()
         rc = proc.wait(timeout=30)
         assert rc == 0, proc.stderr.read()
         events = read_lifecycle_events(spec)
         kinds = [e["kind"] for e in events]
         assert kinds[0] == "start" and kinds[-1] == "exit"
-        assert events[0]["pid"] == proc.pid and events[0]["spec"] == str(spec)
+        # A Windows virtualenv launcher has a different PID from its Python child.
+        assert events[0]["pid"] == events[-1]["pid"]
+        assert events[0]["spec"] == str(spec)
+        if sys.platform != "win32":
+            assert events[0]["pid"] == proc.pid
         assert events[-1]["reason"] == "stdin_closed"
         assert events[-1]["parent_alive"] is True   # we, the launcher, are alive
         assert log.parent == run_dir / "bridge"

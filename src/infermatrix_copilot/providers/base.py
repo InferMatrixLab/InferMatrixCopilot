@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -33,6 +34,10 @@ from ..scopes import ToolScope
 # this class of machine) would silently reroute a vendor CLI's traffic.
 _ENV_KEEP = {"PATH", "HOME", "TERM", "COLORTERM", "LANG", "USER", "LOGNAME",
              "SHELL", "TMPDIR"}
+if os.name == "nt":
+    # Use the normal Windows profile, certificate store and temp directories.
+    _ENV_KEEP.update({"SYSTEMROOT", "WINDIR", "USERPROFILE", "APPDATA", "LOCALAPPDATA",
+                      "PROGRAMDATA", "SYSTEMDRIVE", "TEMP", "TMP", "COMSPEC", "PATHEXT"})
 _ENV_KEEP_PREFIXES = ("LC_", "XDG_")
 
 
@@ -191,8 +196,6 @@ def run_harness_cli(cmd: list[str], *, input: str | None, cwd: str | None,
     The child gets its own session: a terminal Ctrl-C then reaches the engine
     only, whose handler stops the session in order. Timeout semantics match
     `subprocess.run`: `TimeoutExpired` carries the partial stdout."""
-    import subprocess
-
     from ..engine.lifecycle import register_child, unregister_child
     from ..testing.process_tree import kill_tree
 

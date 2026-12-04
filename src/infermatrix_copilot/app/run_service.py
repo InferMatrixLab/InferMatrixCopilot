@@ -148,11 +148,11 @@ class RunService:
 
     def capabilities(self) -> dict:
         """The version/capability handshake — see `contract.capabilities`."""
-        from ..engine.lifecycle import fcntl as _fcntl
+        from ..file_locking import supports_file_locking
 
         return contract.capabilities(
             max_strict_workers=self.max_strict_workers,
-            supports_file_locking=_fcntl is not None)
+            supports_file_locking=supports_file_locking())
 
     # -- workers: up to N runs at a time, each an isolated subprocess --------
     def _conflict_key(self, run_id: str) -> tuple[str, Any]:

@@ -411,13 +411,13 @@ def test_reaper_leaves_a_held_worktree_and_removes_an_unheld_one(settings,
         os.utime(dest, (0, 0))  # older than any retention window
 
     fd = os.open(str(wt.lock_path(held)), os.O_RDWR | os.O_CREAT, 0o644)
-    import fcntl as _fcntl
+    from infermatrix_copilot import file_locking
 
-    _fcntl.flock(fd, _fcntl.LOCK_SH | _fcntl.LOCK_NB)
+    assert file_locking.try_lock(fd, shared=True)
     try:
         counts = idem.reap_stale(settings.run_root, worktree_root=root)
     finally:
-        _fcntl.flock(fd, _fcntl.LOCK_UN)
+        file_locking.unlock(fd)
         os.close(fd)
 
     assert held.exists()          # a run is using it
