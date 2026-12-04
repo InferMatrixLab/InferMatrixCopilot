@@ -1,10 +1,10 @@
 ---
 title: "Cosmos3 规则"
 created: 2026-07-20
-updated: 2026-11-11
+updated: 2026-12-04
 type: rule
 tags: [vllm-omni, models, diffusion]
-sources: ["PR #4657", "PR #5001", "PR #5634", "PR #6049", docs/features/session_state_manager.md, recipes/cosmos3/Cosmos3-Nano.md, vllm_omni/diffusion/models/cosmos3/, vllm_omni/model_extras/cosmos3.py, vllm_omni/model_extras/registry.py, vllm_omni/experimental/world_models/adapters/state_cosmos3_adapter.py, vllm_omni/platforms/rocm/platform.py, tests/diffusion/models/cosmos3/test_session_memory_equivalence.py, tests/diffusion/models/cosmos3/test_cosmos3_pipeline.py, "PR #6107", "PR #5614", "PR #6325", "PR #6913", "PR #6920", "PR #7427", "PR #7971", "PR #7592", "PR #5712", "PR #9304"]
+sources: ["PR #4657", "PR #5001", "PR #5634", "PR #6049", docs/features/session_state_manager.md, recipes/cosmos3/Cosmos3-Nano.md, vllm_omni/diffusion/models/cosmos3/, vllm_omni/model_extras/cosmos3.py, vllm_omni/model_extras/registry.py, vllm_omni/experimental/world_models/adapters/state_cosmos3_adapter.py, vllm_omni/platforms/rocm/platform.py, tests/diffusion/models/cosmos3/test_session_memory_equivalence.py, tests/diffusion/models/cosmos3/test_cosmos3_pipeline.py, "PR #6107", "PR #5614", "PR #6325", "PR #6913", "PR #6920", "PR #7427", "PR #7971", "PR #7592", "PR #5712", "PR #9304", "PR #8991"]
 confidence: high
 ---
 
@@ -50,6 +50,15 @@ confidence: high
 - 触发：pipeline 在 scheduler step 中生成额外噪声或根据 seed 重建 generator。
 - 强制：generator 从 request sampling params 传入每次随机操作，并确认当前 diffusers 版本
   的 scheduler 真正消费该参数。
+- 版本边界：[#8991 合并提交](https://github.com/vllm-project/vllm-omni/commit/45677d968df5753c95244efcbaada3c7d7acf126)
+  将 distilled Cosmos3 的 FlowMatch Euler 切到 upstream Diffusers，删除共享 vendored 实现；
+  不改变非 distilled 的 scheduler 选择。合并提交的
+  [公共依赖](https://github.com/vllm-project/vllm-omni/blob/45677d968df5753c95244efcbaada3c7d7acf126/requirements/common.txt#L18)
+  固定为 `diffusers==0.42.1`，不要把 PR 描述中的 0.40 当作合并时的 pin。
+  [该 pin 的 stochastic step](https://github.com/huggingface/diffusers/blob/v0.42.1/src/diffusers/schedulers/scheduling_flow_match_euler_discrete.py#L515-L517)
+  使用 `randn_tensor(..., generator=generator)`；更换初始 latent 不会移除逐步 RNG。
+  审查 replay 或 seed 独立性声明时，区分初始随机抽样与 scheduler 逐步抽样，
+  不用忽略 generator 的 stub、未锁定的本地安装或非 distilled 证据代替。 ^[PR #8991]
 - 禁止：调用 `torch.manual_seed`/global RNG 实现逐请求确定性；并发请求会互相改状态。
 - 验收：交错执行两个不同 seed 的请求与各自单独运行结果一致；相同 seed 可重复。 ^[PR #5001]
 
