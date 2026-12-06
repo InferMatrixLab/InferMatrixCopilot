@@ -1,10 +1,10 @@
 ---
 title: "MOSS-TTS 规则"
 created: 2026-09-02
-updated: 2026-10-06
+updated: 2026-12-06
 type: rule
 tags: [vllm-omni, models, model-executor]
-sources: ["PR #5635", "PR #6908", vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_codec.py, vllm_omni/model_executor/models/moss_tts/audio_tokenizer.py, "PR #6241", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_local.py", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_local_depth.py", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_talker.py", "PR #6543", "PR #4982", vllm_omni/entrypoints/openai/tts_adapters/moss_tts.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/model_executor/models/moss_tts/reference_encoder.py, vllm_omni/model_executor/models/moss_tts_nano/modeling_moss_tts_nano.py, tests/entrypoints/openai_api/test_tts_adapter.py, tests/entrypoints/openai_api/test_serving_speech.py, tests/model_executor/models/moss_tts/test_reference_encoder.py, "PR #7885", "PR #8463", "PR #8447"]
+sources: ["PR #5635", "PR #6908", vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_codec.py, vllm_omni/model_executor/models/moss_tts/audio_tokenizer.py, "PR #6241", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_local.py", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_local_depth.py", "vllm_omni/model_executor/models/moss_tts/modeling_moss_tts_talker.py", "PR #6543", "PR #4982", vllm_omni/entrypoints/openai/tts_adapters/moss_tts.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/model_executor/models/moss_tts/reference_encoder.py, vllm_omni/model_executor/models/moss_tts_nano/modeling_moss_tts_nano.py, tests/entrypoints/openai_api/test_tts_adapter.py, tests/entrypoints/openai_api/test_serving_speech.py, tests/model_executor/models/moss_tts/test_reference_encoder.py, "PR #7885", "PR #8463", "PR #8447", "PR #9905"]
 confidence: high
 ---
 
@@ -20,6 +20,7 @@ confidence: high
 | codec-v2 NPU RoPE、`npu_rotary_mul`、GPT-J pairs | `MOSSTTS-1b` | `audio_tokenizer_v2.py::apply_rope` |
 | `_ProjectedTransformer`、`in_proj`/`out_proj`、Identity | `MOSSTTS-1a` | `audio_tokenizer.py::_ProjectedTransformer` → codec checkpoint parameter names |
 | online request `seed`、adapter additional information、Nano/Local/Delay/Realtime reproducibility | `MOSSTTS-3a` | `tts_adapters/moss_tts.py::_MossTTSAdapterBase.build` → variant model seed/RNG consumer |
+| Nano checkpoint 名称、Hub 改名或 consumer-device 示例 | `MOSSTTS-3b` | Hub 模型元数据 → `moss_tts_nano/pipeline.py` → `deploy/moss_tts_nano.yaml` |
 | reference audio cache、single-flight、micro-batch、TTSD 两 speaker | `MOSSTTS-4a` | `reference_encoder.py::MossReferenceEncoder` → `serving_speech.py::_encode_moss_references` |
 
 ## MOSSTTS-1a — codec 代际与 module topology 必须由 checkpoint 原始结构决定
@@ -79,8 +80,24 @@ confidence: high
   global torch RNG 在并发请求间互相重置的限制。
 - 验收：对 `MossTTSAdapter` 与 `MossTTSNanoAdapter` 都覆盖 `seed=0`、非零 request seed
   覆盖 stage default，且 request 缺省时回退 default；模型级结论分别验证 consumer。Nano 的
-  并发异 seed 隔离需要在 shipping `max_num_seqs=4` 下单独以 per-request generator 验证，不能
-  由 adapter CPU contract 或单请求结果推出。^[PR #6543]
+  当前只支持串行：`moss_tts_nano.yaml` 设 `max_num_seqs: 1`，模型构造时拒绝其他值。
+  早期 `max_num_seqs: 4` 不是当前配置。若未来支持并发，需另证远端进程级状态安全与异 seed 隔离。
+  ^[PR #6543] ^[PR #9905]
+
+## MOSSTTS-3b — Nano checkpoint 名称以 Hub 解析为准
+
+- 触发：Nano 的 HF checkpoint ID、示例命令或模型名不一致。
+- 证据边界：2026-12-06 查询 Hugging Face Models API，`OpenMOSS-Team/MOSS-TTS-Nano` 与
+  `OpenMOSS-Team/MOSS-TTS-Nano-100M` 均解析到公开的 `OpenMOSS-Team/MOSS-TTS-Nano-100M`，
+  当时两者的 commit 均为 `06763950eac213fec40672af7aed85b025716a59`。见 [旧名称 API](https://huggingface.co/api/models/OpenMOSS-Team/MOSS-TTS-Nano)、
+  [当前名称 API](https://huggingface.co/api/models/OpenMOSS-Team/MOSS-TTS-Nano-100M) 与
+  [固定 checkpoint](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M/tree/06763950eac213fec40672af7aed85b025716a59)。
+- 审查：仓内 grep 只能说明示例使用哪个拼写，不能证明 Hub ID 不存在或权重不同。针对未固定
+  的模型名重新确认 Hub 解析结果；网络、权限或 revision 不明时标为未验证，不把拼写差异
+  单独升级成 blocker。不要把仓名相同视作任意 revision 等价。
+- 验收：Hub 一致性只回答 artifact identity，不证明下载后推理通过。部署、请求中的 served
+  model 名称、硬件/显存与文档引用的 recipe 是否落在同一 PR head 需要各自核对。
+  当前 upstream `6793dedca` 的 Nano launcher 使用旧拼写；pipeline 明确指定 `moss_tts_nano.yaml`。
 
 ## MOSSTTS-4a — reference encoder 必须保持内容、slot 与 flight identity
 

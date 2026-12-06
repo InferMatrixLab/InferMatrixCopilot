@@ -1,15 +1,16 @@
 ---
 title: "MOSS-TTS 家族（Delay/Realtime/Local/Nano,一族八 deploy）"
 created: 2026-07-21
-updated: 2026-10-06
+updated: 2026-12-06
 type: index
 tags: [vllm-omni, models]
-sources: ["PR #5635", "PR #6664", "PR #6543", "PR #4982", vllm_omni/model_executor/models/registry.py, vllm_omni/config/pipeline_registry.py, vllm_omni/entrypoints/openai/tts_adapters/moss_tts.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/model_executor/models/moss_tts/, vllm_omni/model_executor/models/moss_tts/reference_encoder.py, vllm_omni/model_executor/models/moss_tts/audio_tokenizer_v2.py, vllm_omni/model_executor/models/moss_tts_nano/, vllm_omni/model_executor/stage_input_processors/moss_tts.py, vllm_omni/deploy/]
+sources: ["PR #5635", "PR #6664", "PR #6543", "PR #4982", "PR #9905", vllm_omni/model_executor/models/registry.py, vllm_omni/config/pipeline_registry.py, vllm_omni/entrypoints/openai/tts_adapters/moss_tts.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/model_executor/models/moss_tts/, vllm_omni/model_executor/models/moss_tts/reference_encoder.py, vllm_omni/model_executor/models/moss_tts/audio_tokenizer_v2.py, vllm_omni/model_executor/models/moss_tts_nano/, vllm_omni/model_executor/stage_input_processors/moss_tts.py, vllm_omni/deploy/]
 ---
 
 # MOSS-TTS 家族
 
-以下事实在 `main @ f66f0563` 复核。
+历史拓扑在 `main @ f66f0563` 复核；Nano 的并发配置以
+`vllm-omni @ 6793dedca` 为准。
 
 ## 名称与范围
 
@@ -25,7 +26,7 @@ sources: ["PR #5635", "PR #6664", "PR #6543", "PR #4982", vllm_omni/model_execut
   - `MossTTSLocalModel` → `MossTTSLocalTalkerForGeneration`
     （`OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5`）。
   - `MossTTSNanoForCausalLM` → `MossTTSNanoForGeneration`
-    （`OpenMOSS-Team/MOSS-TTS-Nano`,0.1B,独立目录）。
+    （0.1B，独立目录；新旧 Hub 名称见下方 `MOSSTTS-3b`）。
   - stage-1 共用架构 `MossTTSCodecDecoder`（同名类）。
 - pipeline key 四个（`moss_tts/pipeline.py` 与 `moss_tts_nano/pipeline.py`,
   注册于 `config/pipeline_registry.py`）。两 stage 变体拓扑均为
@@ -47,8 +48,8 @@ sources: ["PR #5635", "PR #6664", "PR #6543", "PR #4982", vllm_omni/model_execut
   stage-0 默认 seed。这个共享
   adapter contract 同时覆盖 full 与 Nano；端到端效果不是全族可复现性：Nano 消费该字段，
   Local 早已经由 `tts_local_seed` 和逐请求 generator 接收 request seed，Delay/Realtime 仍缺
-  request-scoped RNG plumbing。Nano 仍使用 global torch RNG，shipping `max_num_seqs: 4` 下
-  并发异 seed 请求并不隔离。^[PR #6543]
+  request-scoped RNG plumbing。Nano 仍使用 global torch RNG；当前 deploy 与模型均要求
+  `max_num_seqs: 1`，不能据此宣称并发异 seed 隔离。^[PR #6543] ^[PR #9905]
 
 ## 目录内容
 
@@ -58,6 +59,7 @@ sources: ["PR #5635", "PR #6664", "PR #6543", "PR #4982", vllm_omni/model_execut
 | delay 生命周期、伪文本 logits、双代 tokenizer | [architecture](architecture.md) | 数据流与 reviewer 陷阱 |
 | codec v1/v2 选择、projection/checkpoint topology | [rules](rules.md#direct-代码快速入口) | loader 门禁与测试缺口 |
 | online request `seed`、Nano/Local/Delay/Realtime 的可复现性或并发 | 同页 `MOSSTTS-3a` | adapter precedence 与各变体 RNG 边界 |
+| Nano checkpoint 名称、Hub 改名或文档示例 | `MOSSTTS-3b`（见 rules） | 区分 artifact identity 和运行验证 |
 | MOSS reference audio 的 cache、并发 encode、TTSD 双 speaker 或 prefix salt | 同页 `MOSSTTS-4a` | content/slot/flight identity、批处理和失败隔离 |
 
 ## 配置与 checkpoint 差异（8 份 deploy 速查）
