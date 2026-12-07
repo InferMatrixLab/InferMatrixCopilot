@@ -1,7 +1,7 @@
 ---
 title: "loader 合同"
 created: 2026-09-04
-updated: 2026-09-05
+updated: 2026-12-07
 type: rule
 tags: [vllm-omni, components, model-executor]
 sources: ["PR #4730", "PR #4765", "PR #4958", "PR #5777", "PR #5824", vllm_omni/model_executor/model_loader/, "PR #5910", "PR #6119", "PR #5791", "vllm_omni/model_executor/models/common/qwen3_code_predictor.py", "vllm_omni/platforms/npu/_310p/patch/qwen3_tts.py", "PR #6138", "PR #6640", vllm_omni/engine/stage_init_utils.py, tests/engine/test_async_omni_engine_stage_init.py, tests/engine/test_stage_engine_args.py, "PR #6830", vllm_omni/engine/arg_utils.py, tests/engine/test_arg_utils.py, "PR #6803", vllm_omni/model_executor/models/mimo_audio/mimo_audio_llm.py, vllm_omni/model_executor/models/mimo_audio/mimo_audio.py]
@@ -20,6 +20,11 @@ confidence: high
 - 验收：mock 下载层证明只请求目标 config，loader 测试断言各子模块 dtype；真实 smoke
   记录峰值显存和 dtype。Krea 2 的具体约束见
   [Krea 2 规则](../../models/krea2/rules.md)。 ^[PR #4730]
+
+- 版本边界（vLLM 0.34.0）：审查可选的根目录 metadata，例如 SDXL 的 `model_index.json`，须在实际 vLLM pin 上区分三类结果：正常返回配置、缺失返回 `None`、读取或解析抛异常。对已存在的本地目录，缺文件时若没有缓存命中，Hub 下载 helper 不会发请求；常见 Hub 缺失、离线及受捕获的 HTTP 错误也返回 `None`。已有文件的 `json.load` 异常不被该 helper 吞掉。
+  [vLLM 0.34.0 源码：下载与错误分支](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L413-L443)、
+  [缓存与 JSON 读取](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L466-L517)。
+  不要把缺文件或普通 Hub 错误直接报为启动崩溃，也不要把 `or {}` 当成异常处理。验收用实际 pin 分别对照有效配置、缺失文件与损坏 JSON；只有 metadata 确为可选时，才评估受控默认值。
 
 ## EXEC-2b — fused shard 必须按 source 完整性与布局数值闭环
 
