@@ -22,8 +22,8 @@ confidence: high
   [Krea 2 规则](../../models/krea2/rules.md)。 ^[PR #4730]
 
 - 版本边界（vLLM 0.34.0）：审查可选的根目录 metadata，例如 SDXL 的 `model_index.json`，须在实际 vLLM pin 上区分三类结果：正常返回配置、缺失返回 `None`、读取或解析抛异常。对已存在的本地目录，缺文件时若没有缓存命中，Hub 下载 helper 不会发请求；常见 Hub 缺失、离线及受捕获的 HTTP 错误也返回 `None`。已有文件的 `json.load` 异常不被该 helper 吞掉。
-  [vLLM 0.34.0 源码：下载与错误分支](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L413-L443)、
-  [缓存与 JSON 读取](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L466-L517)。
+  [vLLM 0.34.0 源码：下载与错误分支](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L413-L447)、
+  [缓存与 JSON 读取](https://github.com/vllm-project/vllm/blob/62d4bc3c7e33b1b6c906e233e6af2d3506c482ca/vllm/transformers_utils/repo_utils.py#L466-L522)。
   不要把缺文件或普通 Hub 错误直接报为启动崩溃，也不要把 `or {}` 当成异常处理。验收用实际 pin 分别对照有效配置、缺失文件与损坏 JSON；只有 metadata 确为可选时，才评估受控默认值。
 
 ## EXEC-2b — fused shard 必须按 source 完整性与布局数值闭环
