@@ -1,10 +1,10 @@
 ---
 title: "OpenAI Realtime 请求与会话规则"
 created: 2026-10-06
-updated: 2026-10-13
+updated: 2026-12-08
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #7285", "PR #8279", "PR #8287", "PR #8294", "PR #8339", "PR #8566", "PR #8840"]
+sources: ["PR #7285", "PR #8279", "PR #8287", "PR #8294", "PR #8339", "PR #8566", "PR #8840", "PR #11786"]
 confidence: high
 ---
 
@@ -21,6 +21,7 @@ confidence: high
 | generic Realtime、WAV chat input、stage output kind | SERV-RT-1g | `connection.py::_build_full_prompt/_run_response_inner` → `serving_chat.py::_preprocess_chat` |
 | preflight、sender cache、replacement response | SERV-RT-1h | `connection.py::_handle_response_create/_truncate_prompt_items` → `_build_full_prompt` |
 | resample、audio duration、generic transcript prefix | SERV-RT-1i | `connection.py::_run_response_inner/_truncate_transcript` |
+| benchmark playback.ack、session.created capabilities | SERV-RT-1j | `clients/realtime.py::acknowledge_playback` |
 
 ## SERV-RT-1a — Realtime route 必须保留已配置 native duplex 的优先级
 
@@ -160,6 +161,19 @@ confidence: high
 - 验收：覆盖不同源采样率、多 chunk/tail flush、text-only/tool suppression，断言发送
   sample 数与 history duration 一致；覆盖 0/中间/末尾 truncate、缺 token/duration 与
   tool responses；已有合法 content_index/audio length 检查先于 history 修改。^[PR #8339]
+
+## SERV-RT-1j — Realtime 基准的自动 playback ACK 必须由服务端显式启用
+
+- 触发：修改可连接不同 serving 后端的 Realtime probe、自动发送播放确认或结束会话前的 drain。
+- 强制：按当前连接的 `session.created.session.capabilities.supports_playback_ack` 判断；
+  只有 JSON 布尔 `true` 才调用自动 ACK 发送路径，播放期间与 cleanup 都保持相同条件。
+  此为可选 Omni 扩展；客户端应能在对端未声明时继续媒体及控制事件流程。
+- 禁止：把缺失、非对象或非布尔能力当成支持；因未收到 ACK 能力就拒绝标准 Realtime 会话；
+  将 probe 的协商约束误写成已启用 ACK 的 native duplex history 不再需要播放确认。
+- 验收：在真实 probe 发送边界覆盖显式 true/false、缺少 capabilities、缺少 flag；
+  分别核对自动 ACK wire event 和不支持时后续事件，并保留显式启用时 response ID 与
+  已播时长的断言。以 [合入客户端](https://github.com/vllm-project/vllm-omni/blob/f4326df65b2f20fc4e50eb432d808ee7148e4f7f/vllm_omni/clients/realtime.py#L433-L454) 为准，
+  不用 CPU 协议测试证明跨框架性能。^[PR #11786]
 
 ## VLLM-OMNI-PR8840-RT-CANCEL-CODE — 迟到/无目标的 response.cancel 必须返回 OpenAI 标准 response_cancel_not_active
 
