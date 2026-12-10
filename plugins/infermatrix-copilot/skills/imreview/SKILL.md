@@ -54,8 +54,8 @@ or failures blocking the verdict.
 
 For a performance, quality, model-support or user-visible behavior claim, identify
 the required evidence from the change and repository policy. Follow
-[verify claim evidence](references/claim-evidence.md) even when no score was
-requested. Distinguish what the contributor supplied from what you ran or inspected.
+[verify claim evidence](references/claim-evidence.md). Distinguish what the
+contributor supplied from what you ran or inspected.
 
 Treat `execution_budget` as a hard ceiling. Use its one-time allowance only for a
 stated unresolved P1/high-risk contract. A separate durable allowance requires
@@ -84,9 +84,10 @@ regressions, policy violations, design debt and inherited risk accurately. With 
 findings, say so and name material gaps. Show internal audit rows only on request.
 
 Recheck the reviewed head or local snapshot before reporting. If it changed, name
-the reviewed revision and limit the verdict to it. Only when the user requests a
-numerical score, append the [advisory review score](references/review-score.md)
-after the findings. Decide the verdict from the applicable acceptance requirements,
+the reviewed revision and limit the verdict to it. Append the
+[advisory review score](references/review-score.md) after the findings unless the
+user asks to omit it. Withhold the total with its reason when the pinned evidence
+cannot support it. Decide the verdict from the applicable acceptance requirements,
 findings and verification gaps independently of the score.
 
 ## Task completion learning

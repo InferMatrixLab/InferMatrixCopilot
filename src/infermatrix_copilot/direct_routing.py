@@ -963,6 +963,47 @@ def _direct_completion_result(
     return result
 
 
+_SCORE_WEIGHTS = {"scope": 15, "correctness": 25, "validation": 20, "claim_evidence": 30, "simplicity": 10}
+
+
+def direct_review_score(dimension_ratings, *, reviewed_head_sha: str = "", gap: str = "") -> dict:
+    """Total host-attested ratings in the Strict `review_score` shape.
+
+    Direct has no checkout, so the ratings and their citations stay the host's
+    claim. The provider owns the arithmetic and withholds the total for an
+    unassessed dimension or an incomplete review.
+    """
+    rows = dimension_ratings if isinstance(dimension_ratings, (list, tuple)) else ()
+    dimensions = {}
+    points = applicable_weight = 0
+    for key, weight in _SCORE_WEIGHTS.items():
+        candidates = [
+            row for row in rows
+            if isinstance(row, dict) and row.get("dimension") == key
+            and isinstance(row.get("reason"), str) and row["reason"].strip()
+            and (type(row.get("rating")) is int and 0 <= row["rating"] <= 3 or row.get("rating") == "N/A")
+        ]
+        assessed = [row for row in candidates if type(row["rating"]) is int]
+        chosen = min(assessed, key=lambda row: row["rating"]) if assessed else next(iter(candidates), None)
+        if chosen is None:
+            dimension = {"rating": "unverified", "reason": "No supported assessment."}
+            gap = gap or f"{key} is unassessed."
+        else:
+            dimension = {"rating": chosen["rating"], "reason": chosen["reason"].strip()}
+            if isinstance(chosen.get("path"), str) and chosen["path"].strip():
+                dimension["path"] = chosen["path"].strip()
+        dimensions[key] = {**dimension, "weight": weight}
+        if type(dimension["rating"]) is int:
+            applicable_weight += weight
+            points += weight * dimension["rating"]
+    if not applicable_weight:
+        gap = gap or "No applicable dimensions."
+    denominator = 3 * applicable_weight
+    return {"total": None if gap else (200 * points + denominator) // (2 * denominator),
+            "reason": gap, "dimensions": dimensions, "applicable_weight": applicable_weight,
+            "reviewed_head_sha": reviewed_head_sha, "base_sha": ""}
+
+
 # ── public names ──────────────────────────────────────────────────────────────
 # What `contract.py` re-exports. The underscored definitions above are the
 # implementation and are kept only so `thin_mcp_server`'s existing call sites and

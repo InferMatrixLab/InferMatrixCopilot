@@ -768,7 +768,7 @@ def test_strict_maps_to_the_old_eco_request(monkeypatch):
         "pr": 5172,
         "mode": "eco",
         "post": False,
-        "params": {"review_depth": "full"},
+        "params": {"review_depth": "full", "include_score": True},
     }]
     assert core.repo_configurations == [("vllm-omni", "")]
 
@@ -1051,11 +1051,13 @@ def test_update_status_tool_reads_manager_and_running_release(monkeypatch):
         "active_release": "next-release", "running_release": "this-server-release"}
 
 
-def test_score_request_reaches_strict_run_only(monkeypatch):
+def test_strict_run_scores_by_default_and_direct_scoring_stays_host_owned(monkeypatch):
     mcp, core = _fake_mcp(monkeypatch)
     review = mcp.tools["review"]
     review(target="17", mode="strict", include_score=True)
     assert core.requests[-1]["params"] == {"include_score": True}
     review(target="17", mode="strict")
+    assert core.requests[-1]["params"] == {"include_score": True}
+    review(target="17", mode="strict", include_score=False)
     assert "include_score" not in core.requests[-1].get("params", {})
     assert "Strict" in review(target="17", mode="direct", include_score=True)["error"]

@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 SDK_API_VERSION = "1.0.0"
-DIRECT_API_VERSION = "1.1.0"
+DIRECT_API_VERSION = "1.2.0"  # Optional advisory scores at completion
 STRICT_API_VERSION = "1.5.0"  # Claim evidence and optional advisory scores
 QUALITY_API_VERSION = "1.0.0"
 KNOWLEDGE_API_VERSION = "1.1.0"
@@ -300,6 +300,13 @@ class DirectCompletionRequest(_Serializable):
     existing_feedback_status: FeedbackStatus = "not_applicable"
     finding_dispositions: tuple[dict[str, str], ...] = ()
     finding_rechecks: tuple[FindingRecheck, ...] = ()
+    include_score: bool = False
+    # Host ratings {dimension, rating, reason[, path]}; the provider totals them.
+    dimension_ratings: tuple[dict[str, Any], ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.include_score, bool):
+            raise InvalidRequestError("include_score must be a boolean")
 
 
 @dataclass(frozen=True)
@@ -310,6 +317,13 @@ class DirectCompletionDecision(_Serializable):
     status: str
     missing: tuple[str, ...]
     details: dict[str, Any]
+    review_score: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        result = super().to_dict()
+        if self.review_score is None:
+            result.pop("review_score")
+        return result
 
 @dataclass(frozen=True)
 class StrictReviewRequest(_Serializable):

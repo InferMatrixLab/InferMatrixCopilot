@@ -128,6 +128,59 @@ def test_completion_is_bound_to_context_and_frozen_head():
     assert "evidence_head_sha must equal expected_head_sha" in wrong_head.missing
 
 
+def test_direct_completion_scores_host_ratings_only_on_request():
+    from infermatrix_copilot.direct_routing import _SCORE_WEIGHTS
+    from infermatrix_copilot.engine.steps.review.claim_evidence import WEIGHTS
+
+    assert _SCORE_WEIGHTS == WEIGHTS
+    client = DirectClient()
+    plan = client.plan(_request("vllm-omni", "vllm_omni/core/sched/scheduler.py"))
+    base = DirectCompletionRequest(
+        review_context_id=plan.review_context_id, expected_head_sha=HEAD, evidence_head_sha=HEAD,
+        subtraction_signal="none", existing_feedback_status="checked")
+    ratings = tuple({"dimension": key, "rating": 3, "reason": "Checked.", "path": "src/runtime.py"}
+                    for key in ("scope", "correctness", "validation", "simplicity"))
+    missing_claim = (*ratings, {"dimension": "claim_evidence", "rating": 0, "reason": "No raw record."})
+
+    unscored = client.validate(base)
+    assert unscored.review_score is None and "review_score" not in unscored.to_dict()
+
+    scored = client.validate(replace(base, include_score=True, dimension_ratings=missing_claim))
+    assert scored.review_complete is True
+    assert scored.review_score["total"] == 70 and scored.review_score["reason"] == ""
+    assert scored.review_score["applicable_weight"] == 100
+    assert scored.review_score["reviewed_head_sha"] == HEAD
+    assert scored.review_score["dimensions"]["scope"] == {
+        "rating": 3, "reason": "Checked.", "path": "src/runtime.py", "weight": 15}
+    assert scored.to_dict()["review_score"] == scored.review_score
+
+    docs_only = client.validate(replace(base, include_score=True, dimension_ratings=(
+        *ratings, {"dimension": "claim_evidence", "rating": "N/A", "reason": "No applicable claim."})))
+    assert (docs_only.review_score["total"], docs_only.review_score["applicable_weight"]) == (100, 70)
+
+    unassessed = client.validate(replace(base, include_score=True, dimension_ratings=(
+        *ratings, {"dimension": "claim_evidence", "rating": 7, "reason": "Out of range."},
+        {"dimension": "scope", "rating": 1, "reason": "A second, lower scope rating."})))
+    assert unassessed.review_complete is True
+    assert unassessed.review_score["total"] is None
+    assert unassessed.review_score["reason"] == "claim_evidence is unassessed."
+    assert unassessed.review_score["dimensions"]["claim_evidence"]["rating"] == "unverified"
+    assert unassessed.review_score["dimensions"]["scope"]["rating"] == 1
+
+    wrong_head = client.validate(replace(
+        base, evidence_head_sha="b" * 40, include_score=True, dimension_ratings=missing_claim))
+    assert wrong_head.review_score["total"] is None
+    assert wrong_head.review_score["reason"] == "The evidence was not read at the pinned head."
+    partial = client.validate(replace(
+        base, subtraction_signal="", include_score=True, dimension_ratings=missing_claim))
+    assert partial.review_complete is False
+    assert partial.review_score["reason"] == "The Direct review is incomplete."
+
+    from infermatrix_copilot.sdk.v1 import InvalidRequestError
+    with pytest.raises(InvalidRequestError, match="boolean"):
+        replace(base, include_score="true")
+
+
 def test_completion_rejects_unknown_other_client_and_evicted_contexts():
     request = _request("vllm-omni", "vllm_omni/core/sched/scheduler.py")
     client = DirectClient(max_issued_contexts=1)
@@ -191,7 +244,7 @@ def test_capabilities_identify_package_protocols_and_resources():
 
     assert caps.sdk_api_version == "1.0.0"
     assert caps.distribution_version == __version__
-    assert caps.direct_api_version
+    assert caps.direct_api_version == "1.2.0"
     assert caps.strict_api_version
     assert caps.quality_api_version == "1.0.0"
     assert caps.knowledge_api_version == KNOWLEDGE_API_VERSION == "1.1.0"
