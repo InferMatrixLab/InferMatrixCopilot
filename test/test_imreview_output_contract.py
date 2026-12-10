@@ -49,13 +49,23 @@ def test_feedback_dispositions_and_context_modes():
     assert "PR_CONTEXT_MODE=no_discussion" in feedback
 
 
-def test_claim_checks_precede_optional_scoring_in_the_delivered_workflow():
+def test_claim_checks_precede_default_scoring_in_the_delivered_workflow():
     workflow = get_workflow("imreview")
     prompt = workflow["content"]
     assert prompt.index("references/claim-evidence.md") < prompt.index("Freeze independently")
-    assert prompt.index("Only when the user requests a") < prompt.index("references/review-score.md")
+    assert "Only when the user requests" not in prompt
+    final = " ".join(prompt[prompt.index("Recheck the reviewed head"):].split())
+    assert ("Append the [advisory review score](references/review-score.md) after the findings "
+            "unless the user asks to omit it.") in final
+    assert "Withhold the total with its reason" in final
+    assert "independently of the score" in final
+    command = " ".join((ROOT / "integrations/cursor/imreview.md").read_text(encoding="utf-8").split())
+    assert "advisory score unless the user asks to omit it" in command
 
     score = Path(workflow["references"]["references/review-score.md"]).read_text(encoding="utf-8")
+    assert score.splitlines()[2].startswith("Score every review after the normal review, unless the user asks")
+    assert "Advisory score · NN/100 (applicable weight N/100)" in score
+    assert "Advisory score · withheld (reason) (applicable weight N/100)" in score
     rows = re.findall(r"^\| ([^|]+?) \| (\d+) \|", score, re.MULTILINE)
     weights = {dimension: int(weight) for dimension, weight in rows}
     assert weights == {

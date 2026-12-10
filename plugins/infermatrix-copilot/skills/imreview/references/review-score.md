@@ -1,7 +1,7 @@
 # Advisory review score
 
-Score only on request, after the normal review. Use the same pinned evidence and
-give each gap a single primary dimension. Decide applicability from the scope,
+Score every review after the normal review, unless the user asks to omit the
+score. Use the same pinned evidence and give each gap a single primary dimension. Decide applicability from the scope,
 claims and governing requirements before examining the available artifacts.
 
 | Dimension | Weight | Assess |
@@ -38,3 +38,12 @@ and report supported ratings. Otherwise report the reviewed base/head (or local
 snapshot), total, applicable weight, each rating with its evidence source and the
 highest-priority remaining action. Keep repository review and campaign verdicts
 independent of the numeric score.
+
+Open the score with one line after the findings:
+
+```text
+Advisory score · NN/100 (applicable weight N/100)
+Advisory score · withheld (reason) (applicable weight N/100)
+```
+
+Use the first form for a computed total and the second when it is withheld.

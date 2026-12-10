@@ -518,6 +518,9 @@ def test_start_review_forwards_the_snapshot_binding(settings, monkeypatch):
     asyncio.run(mcp.call_tool("start_review",
                               {"pr": 7, "expected_head_sha": HEAD}))
     assert seen and seen[0]["expected_head_sha"] == HEAD
+    assert seen[0]["params"] == {"include_score": True}
+    asyncio.run(mcp.call_tool("start_review", {"pr": 7, "include_score": False}))
+    assert "params" not in seen[1]
 
 
 def test_strict_review_request_carries_the_snapshot_binding(settings):

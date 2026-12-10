@@ -474,7 +474,7 @@ def build_mcp(
         knowledge_profile: str = "legacy",
         task_id: str = "",
         trace_id: str = "",
-        include_score: bool = False,
+        include_score: bool | None = None,
     ) -> dict:
         """Begin a Direct or Strict review.
 
@@ -498,8 +498,9 @@ def build_mcp(
         the attempt and a repeated call returns the SAME run — including a
         finished one, whose result you can read — instead of starting a second
         review. Use a new key for a genuinely new attempt.
-        In Strict mode, set ``include_score=true`` only when the user requests a
-        numeric score. The result also reports claim evidence independently.
+        Strict reports the advisory score by default; pass ``include_score=false``
+        only when the user asks to omit it. Direct scoring is host-owned by the
+        review workflow. The result also reports claim evidence independently.
         ``post`` applies to Direct only. Strict never publishes: exactly one
         publisher must own a PR's review marker and head gate, so read the
         structured result and post it yourself (``post=true`` with
@@ -606,7 +607,8 @@ def build_mcp(
             request = _strict_review_request(
                 target, repo, post=post, review_depth=review_depth,
                 settings=core.settings, expected_head_sha=expected_head_sha,
-                repo_path=repo_path, idempotency_key=idempotency_key, include_score=include_score)
+                repo_path=repo_path, idempotency_key=idempotency_key,
+                include_score=True if include_score is None else include_score)
             missing = core.strict_readiness(request["repo"], repo_path)
             if missing:
                 raise ValueError(

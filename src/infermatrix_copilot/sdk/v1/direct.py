@@ -901,7 +901,7 @@ class DirectClient:
     def validate(
         self, request: DirectCompletionRequest
     ) -> DirectCompletionDecision:
-        from ...direct_routing import direct_completion_result
+        from ...direct_routing import direct_completion_result, direct_review_score
 
         missing: list[str] = []
         context_id = request.review_context_id.strip().casefold()
@@ -979,6 +979,12 @@ class DirectClient:
                 if self.knowledge_trace.mode == "required":
                     raise
                 details["knowledge_trace"] = {"trace_id": issued.trace_id, "status": "degraded", "error": str(exc)}
+        score = None
+        if request.include_score:
+            gap = "" if complete else "The Direct review is incomplete."
+            if expected_head != evidence_head:
+                gap = "The evidence was not read at the pinned head."
+            score = direct_review_score(request.dimension_ratings, reviewed_head_sha=evidence_head, gap=gap)
         return DirectCompletionDecision(
             protocol_version=DIRECT_API_VERSION,
             review_context_id=context_id,
@@ -986,4 +992,5 @@ class DirectClient:
             status="complete" if complete else "partial_review",
             missing=unique_missing,
             details={**details, "publish_ready": complete},
+            review_score=score,
         )
