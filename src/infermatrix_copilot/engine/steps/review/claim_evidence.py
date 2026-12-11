@@ -182,6 +182,8 @@ def assess_claims(proposals, records):
             continue
         status, refs = row.get("status"), row.get("records")
         refs = refs if isinstance(refs, list) else []
+        if status in ("supported", "success"):
+            status = "verified"
         failed_paths = []
         if "comparison" in row and type(row["comparison"]) is not bool:
             status = "unverified"
@@ -261,6 +263,8 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
                 dimension = {"rating": "N/A", "reason": claims[0]["reason"]}
             elif dimension.get("rating") == "N/A":
                 dimension = {}
+            elif "unverified" in statuses and dimension.get("rating") == 3:
+                dimension = {**dimension, "rating": 2}
         if not dimension:
             dimension = {"rating": "unverified", "reason": "No supported assessment."}
             gap = gap or f"{key} is unassessed."
@@ -268,7 +272,7 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
         if type(dimension["rating"]) is int:
             applicable_weight += weight
             points += weight * dimension["rating"]
-    if any(row["status"] == "unverified" for row in claims):
+    if "unverified" in statuses and "verified" not in statuses:
         gap = gap or "Claim verification is incomplete."
     if not applicable_weight:
         gap = gap or "No applicable dimensions."

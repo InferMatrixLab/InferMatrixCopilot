@@ -1,6 +1,6 @@
 # engine/steps/review/ —— 规范
 
-<!-- verified-against: 2026-12-03 -->
+<!-- verified-against: 2026-12-11 -->
 
 `patch gate + PR review + quality（9 个源文件） · step 库（评审） · refactor-status: ok`
 
@@ -163,5 +163,7 @@ isolated snapshot reviews perform no GitHub feedback lookup.
 The host verifies claim evidence against the pinned source or raw CI log
 records tied to the reviewed revision. A verified acceptance requirement can
 affect the verdict. When the caller requests `include_score`, missing required
-artifacts zero the claim-evidence dimension. The scoring result explains a
-withheld total when the head is stale or material checks remain incomplete.
+artifacts zero the claim-evidence dimension. An unverified claim beside a
+verified one caps that dimension at 2/3. The scoring result explains a withheld
+total when the head is stale, a dimension is unassessed, the investigation is
+incomplete, or no claim could be verified.
