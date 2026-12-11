@@ -49,11 +49,13 @@ class ScriptedLLM:
     def __init__(self, replies):
         self._replies = list(replies)
         self.calls: list[str] = []
+        self.prompts: list[str] = []
         self.available = True
 
     def create(self, *, system, messages, tools=None, model=None,
                max_tokens=None, on_text=None, role=""):
         self.calls.append(role)
+        self.prompts.append(messages[0]["content"])
         if not self._replies:
             raise AssertionError("scripted LLM ran out of replies")
         return self._replies.pop(0)
@@ -335,10 +337,11 @@ def test_a_key_reused_for_a_different_pr_is_refused(strict):
         strict.start(pr=8, idempotency_key="k")
 
 
-def _scored_reciprocal_reply():
+def _scored_reciprocal_reply(*, status="success"):
     proof = {"path": "feature.py", "quote": "return 1 / x"}
     ratings = {"scope": 3, "correctness": 0, "validation": 1, "claim_evidence": 3, "simplicity": 3}
     return _review_reply(
+        status=status,
         review_comments=[FINDING],
         claim_checks=[{"claim": "The helper returns a reciprocal", "kind": "source",
                        "status": "verified", "reason": "Checked the implementation.", "records": [proof]}],
@@ -347,12 +350,19 @@ def _scored_reciprocal_reply():
     )
 
 
-@pytest.mark.parametrize("include_score,head_moves", [(False, False), (True, False), (True, True)])
-def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(strict, include_score, head_moves, monkeypatch):
+@pytest.mark.parametrize("include_score,head_moves,draft_status", [
+    (False, False, "success"),
+    (True, False, "success"),
+    (True, True, "success"),
+    (True, False, "needs_review"),
+])
+def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(
+    strict, include_score, head_moves, draft_status, monkeypatch,
+):
     from dataclasses import replace
     from infermatrix_copilot.sdk.v1 import RepositoryRef, StrictReviewRequest, StrictRuntime
 
-    strict.llm._replies = [_scored_reciprocal_reply()]
+    strict.llm._replies = [_scored_reciprocal_reply(status=draft_status)]
     if head_moves:
         def live_gh(args, cwd=None):
             head = "b" * 40 if strict.llm.calls else strict.head
@@ -365,6 +375,9 @@ def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(strict, include_scor
     run_id = runtime.reserve_review(request).run_id
     assert strict.run(run_id) == 0
     response = runtime.get_result(run_id)
+    prompt = strict.llm.prompts[0]
+    assert "investigation is complete, with or without actionable findings" in prompt
+    assert "Use needs_review when a human must resolve an evidence gap" in prompt
     assert response.review.verdict == "REQUEST CHANGES"
     assert response.review.stale is head_moves
     if head_moves:
@@ -375,8 +388,11 @@ def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(strict, include_scor
     if include_score:
         score = response.review.review_score
         assert score["reviewed_head_sha"] == strict.head
-        assert score["total"] == (None if head_moves else 62)
-        assert ("withheld" if head_moves else "62/100") in response.payload["report"]
+        withheld = head_moves or draft_status == "needs_review"
+        assert score["total"] == (None if withheld else 62)
+        assert ("withheld" if withheld else "62/100") in response.payload["report"]
+        if draft_status == "needs_review":
+            assert score["reason"] == "Part of the investigation was incomplete."
     else:
         assert response.review.review_score is None
         assert "review_score" not in response.payload["result"]

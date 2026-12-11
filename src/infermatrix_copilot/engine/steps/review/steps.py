@@ -188,6 +188,12 @@ async def _review_diff(ctx: StepContext) -> StepResult:
                             getattr(ctx.settings, "pr_context_source", "live") != "snapshot")
     if records.repo and records.live:
         common["extra_tools"]["read_review_ci"] = records.log_tool()
+    common["output_extension"]["status"] = (
+        "success | blocked | failed | needs_review. Use success when the "
+        "investigation is complete, with or without actionable findings. "
+        "Report defects in review_comments. Use needs_review when a human "
+        "must resolve an evidence gap before the investigation can be completed."
+    )
     common["output_extension"]["claim_checks"] = CLAIMS
     common["guidance"] += (
         "\nInvestigate the PR's acceptance claims and report claim_checks independently of "
