@@ -162,19 +162,30 @@ def test_direct_completion_scores_host_ratings_only_on_request():
         *ratings, {"dimension": "claim_evidence", "rating": 7, "reason": "Out of range."},
         {"dimension": "scope", "rating": 1, "reason": "A second, lower scope rating."})))
     assert unassessed.review_complete is True
-    assert unassessed.review_score["total"] is None
-    assert unassessed.review_score["reason"] == "claim_evidence is unassessed."
-    assert unassessed.review_score["dimensions"]["claim_evidence"]["rating"] == "unverified"
+    assert unassessed.review_score["total"] == 60
+    assert unassessed.review_score["status"] == "provisional"
+    assert unassessed.review_score["reason"] == "Unassessed dimensions counted as zero: claim_evidence."
+    claim_score = unassessed.review_score["dimensions"]["claim_evidence"]
+    assert (claim_score["rating"], claim_score["assessment_status"]) == (0, "unassessed")
+    assert "path" not in claim_score
     assert unassessed.review_score["dimensions"]["scope"]["rating"] == 1
 
     wrong_head = client.validate(replace(
         base, evidence_head_sha="b" * 40, include_score=True, dimension_ratings=missing_claim))
-    assert wrong_head.review_score["total"] is None
+    assert wrong_head.review_complete is False
+    assert wrong_head.review_score["total"] == 70
+    assert wrong_head.review_score["status"] == "provisional"
+    assert wrong_head.review_score["reviewed_head_sha"] == "b" * 40
     assert wrong_head.review_score["reason"] == "The evidence was not read at the pinned head."
     partial = client.validate(replace(
         base, subtraction_signal="", include_score=True, dimension_ratings=missing_claim))
     assert partial.review_complete is False
     assert partial.review_score["reason"] == "The Direct review is incomplete."
+    assert (partial.review_score["total"], partial.review_score["status"]) == (70, "provisional")
+
+    empty = client.validate(replace(base, include_score=True))
+    assert (empty.review_score["total"], empty.review_score["status"]) == (0, "provisional")
+    assert all(row["assessment_status"] == "unassessed" for row in empty.review_score["dimensions"].values())
 
     from infermatrix_copilot.sdk.v1 import InvalidRequestError
     with pytest.raises(InvalidRequestError, match="boolean"):
