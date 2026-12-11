@@ -86,8 +86,8 @@ findings, say so and name material gaps. Show internal audit rows only on reques
 Recheck the reviewed head or local snapshot before reporting. If it changed, name
 the reviewed revision and limit the verdict to it. Append the
 [advisory review score](references/review-score.md) after the findings unless the
-user asks to omit it. Withhold the total with its reason when the pinned evidence
-cannot support it. Decide the verdict from the applicable acceptance requirements,
+user asks to omit it. Mark the numeric total provisional and name the evidence
+gap or stale revision when applicable. Decide the verdict from the applicable acceptance requirements,
 findings and verification gaps independently of the score.
 
 ## Task completion learning
