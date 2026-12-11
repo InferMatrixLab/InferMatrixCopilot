@@ -60,6 +60,34 @@ def test_required_artifact_zero_differs_from_unperformed_check(records):
     assert evidence.assess_claims([missing], records)[0]["status"] == "unverified"
 
 
+def test_unverified_claim_caps_claim_evidence_and_withholds_only_when_nothing_is_verified(records):
+    unchecked = claim(records=[{"path": "src/app.py", "quote": "return 3"}])
+    mixed = evidence.assess_claims([claim(), unchecked], records)
+    assert [r["status"] for r in mixed] == ["verified", "unverified"]
+    score = evidence.score_review(ratings(), mixed, records)
+    assert (score["total"], score["reason"]) == (90, "")
+    assert score["dimensions"]["claim_evidence"]["rating"] == 2
+    assert evidence.score_review(ratings(claim_evidence=1), mixed, records)["total"] == 80
+    score = evidence.score_review(ratings(), evidence.assess_claims([unchecked, claim("unverified")], records), records)
+    assert (score["total"], score["reason"]) == (None, "Claim verification is incomplete.")
+    assert score["dimensions"]["claim_evidence"]["rating"] == 2
+    missing = claim("missing", records=[{"path": "results/raw.tsv", "requirement_path": "AGENTS.md",
+                                          "requirement_quote": "A passing review requires results/raw.tsv."}])
+    score = evidence.score_review(ratings(), evidence.assess_claims([claim(), unchecked, missing], records), records)
+    assert (score["total"], score["dimensions"]["claim_evidence"]["rating"]) == (70, 0)
+    assert evidence.score_review(ratings(), mixed, records, gap="Part of the investigation was incomplete.")["total"] is None
+
+
+def test_status_synonyms_keep_the_citation_check(records):
+    def check(status, **changes):
+        return evidence.assess_claims([claim(status, **changes)], records)[0]["status"]
+    assert check("supported") == check("success") == "verified"
+    assert check("supported", records=[{"path": "src/app.py", "quote": "return 3"}]) == "unverified"
+    assert check("success", records=[]) == "unverified"
+    for status in ("refuted", "contradicted", "failed", "Supported", ["supported"], None):
+        assert check(status) == "unverified"
+
+
 @pytest.mark.parametrize(("policy", "cited"), [
     ("We do not require results/raw.tsv.", "require results/raw.tsv."),
     ("We do not require results/raw.tsv.", "We do not require results/raw.tsv."),
