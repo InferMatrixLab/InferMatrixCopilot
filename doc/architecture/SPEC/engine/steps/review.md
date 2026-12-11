@@ -164,6 +164,11 @@ The host verifies claim evidence against the pinned source or raw CI log
 records tied to the reviewed revision. A verified acceptance requirement can
 affect the verdict. When the caller requests `include_score`, missing required
 artifacts zero the claim-evidence dimension. An unverified claim beside a
-verified one caps that dimension at 2/3. The scoring result explains a withheld
-total when the head is stale, a dimension is unassessed, the investigation is
-incomplete, or no claim could be verified.
+verified one caps that dimension at 2/3. An unassessed dimension contributes zero at its
+full weight and carries `assessment_status: "unassessed"` without an evidence
+citation. A scored review always has a numeric total, including 0 when all
+dimensions are inapplicable. The result carries `status: "provisional"` and a
+reason when the head is stale, any dimension is unassessed, the investigation
+is incomplete, no claim could be verified, or no dimensions apply. The score
+describes the reviewed revision and does not authorize publication on a moved head.
+Direct uses the same score arithmetic with ratings attested by the host.

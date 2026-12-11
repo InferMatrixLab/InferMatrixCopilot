@@ -388,11 +388,15 @@ def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(
     if include_score:
         score = response.review.review_score
         assert score["reviewed_head_sha"] == strict.head
-        withheld = head_moves or draft_status == "needs_review"
-        assert score["total"] == (None if withheld else 62)
-        assert ("withheld" if withheld else "62/100") in response.payload["report"]
+        provisional = head_moves or draft_status == "needs_review"
+        assert score["total"] == 62
+        assert score.get("status") == ("provisional" if provisional else None)
+        assert "62/100" in response.payload["report"]
+        assert ("62/100 (provisional:" in response.payload["report"]) is provisional
         if draft_status == "needs_review":
-            assert score["reason"] == "Part of the investigation was incomplete."
+            assert "Part of the investigation was incomplete." in score["reason"]
+        if head_moves:
+            assert "The PR head moved." in score["reason"]
     else:
         assert response.review.review_score is None
         assert "review_score" not in response.payload["result"]

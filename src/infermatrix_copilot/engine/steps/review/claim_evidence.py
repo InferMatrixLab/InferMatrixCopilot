@@ -11,6 +11,7 @@ import re
 import subprocess
 import tempfile
 
+from ....review_scoring import WEIGHTS, add_score_gap, summarize_score
 from ....tools import ToolDef
 from .._common import gh, git, repo_path
 from ..pr import fetch
@@ -18,7 +19,6 @@ from .repo_tools import _safe_rel_path
 from .utils import _review_verdict
 
 
-WEIGHTS = {"scope": 15, "correctness": 25, "validation": 20, "claim_evidence": 30, "simplicity": 10}
 CLAIMS = """list of {claim, status, reason, kind, records}. Check each acceptance claim and every
 required output separately even when there are no review findings. kind=source|runtime.
 For verified source behavior cite records [{path,quote}] with an exact decisive source line.
@@ -233,8 +233,8 @@ def assess_claims(proposals, records):
 
 def score_review(proposals, claims, records, *, gap="", diff=""):
     dimensions = {}
-    points = applicable_weight = 0
-    for key, weight in WEIGHTS.items():
+    statuses = {r["status"] for r in claims}
+    for key in WEIGHTS:
         candidates = []
         for row in proposals if isinstance(proposals, list) else []:
             if not isinstance(row, dict) or row.get("dimension") != key or not _text(row.get("reason")):
@@ -255,7 +255,6 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
             candidates.append({"rating": rating, "reason": row["reason"], "path": row["path"], "quote": row["quote"]})
         assessed = [r for r in candidates if type(r["rating"]) is int]
         dimension = min(assessed, key=lambda r: r["rating"]) if assessed else next(iter(candidates), {})
-        statuses = {r["status"] for r in claims}
         if key == "claim_evidence":
             if statuses.intersection({"missing", "mismatched", "inaccessible"}):
                 dimension = {"rating": 0, "reason": "Required artifact missing, inaccessible, or tied to a different revision."}
@@ -265,21 +264,11 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
                 dimension = {}
             elif "unverified" in statuses and dimension.get("rating") == 3:
                 dimension = {**dimension, "rating": 2}
-        if not dimension:
-            dimension = {"rating": "unverified", "reason": "No supported assessment."}
-            gap = gap or f"{key} is unassessed."
-        dimensions[key] = {**dimension, "weight": weight}
-        if type(dimension["rating"]) is int:
-            applicable_weight += weight
-            points += weight * dimension["rating"]
+        dimensions[key] = dimension
+    score = summarize_score(dimensions, reviewed_head_sha=records.head, base_sha=records.base, gap=gap)
     if "unverified" in statuses and "verified" not in statuses:
-        gap = gap or "Claim verification is incomplete."
-    if not applicable_weight:
-        gap = gap or "No applicable dimensions."
-    denominator = 3 * applicable_weight
-    return {"total": None if gap else (200 * points + denominator) // (2 * denominator),
-            "reason": gap, "dimensions": dimensions, "applicable_weight": applicable_weight,
-            "reviewed_head_sha": records.head, "base_sha": records.base}
+        add_score_gap(score, "Claim verification is incomplete.")
+    return score
 
 
 def _requires_path(statement, path):
@@ -444,15 +433,18 @@ async def apply_review_evidence(ctx, output, updates, *, partial=False, records=
         score = await asyncio.to_thread(score_review, output.get("dimension_ratings"), claims, records,
                                         gap=gap, diff=ctx.state.get("diff_text", ""))
         freshness = await score_freshness(ctx)
-        if freshness:
-            score.update(total=None, reason=freshness)
+        add_score_gap(score, freshness)
         updates["review_score"] = score
-        label = f"{score['total']}/100" if score["total"] is not None else f"withheld ({score['reason']})"
+        label = f"{score['total']}/100"
+        if score.get("status") == "provisional":
+            label += f" (provisional: {score['reason']})"
         text += ["", f"Advisory score · {label} (applicable weight {score['applicable_weight']}/100)",
                  f"Base {records.base or 'unknown'} · head {records.head or 'unknown'}"]
         for key, entry in score["dimensions"].items():
             rating = entry["rating"]
             value = f"{rating}/3" if type(rating) is int else rating
+            if entry.get("assessment_status") == "unassessed":
+                value = "unassessed (scored as 0/3)"
             source = f" ({entry['path']})" if entry.get("path") else ""
             text.append(f"- {key} · {value} · {entry['reason']}{source}")
     if any("acceptance_quote" in row for row in claims):

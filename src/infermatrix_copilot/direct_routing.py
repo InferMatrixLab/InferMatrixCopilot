@@ -28,6 +28,8 @@ import yaml
 from .adapters import AdapterError, AdapterRegistry, RepoAdapter
 from .knowledge_view import KnowledgeView
 from .knowledge_docs import KnowledgeDocs
+from .review_scoring import WEIGHTS as _SCORE_WEIGHTS
+from .review_scoring import summarize_score
 from .sdk._resources import adapters_root
 from .ut_coverage import UTCoverageRules, analyze as _ut_analyze
 from .ut_coverage import REVIEWER_INSTRUCTIONS as _UT_INSTRUCTIONS
@@ -963,20 +965,16 @@ def _direct_completion_result(
     return result
 
 
-_SCORE_WEIGHTS = {"scope": 15, "correctness": 25, "validation": 20, "claim_evidence": 30, "simplicity": 10}
-
-
 def direct_review_score(dimension_ratings, *, reviewed_head_sha: str = "", gap: str = "") -> dict:
     """Total host-attested ratings in the Strict `review_score` shape.
 
     Direct has no checkout, so the ratings and their citations stay the host's
-    claim. The provider owns the arithmetic and withholds the total for an
-    unassessed dimension or an incomplete review.
+    claim. The provider computes a provisional total for unassessed dimensions
+    or an incomplete review.
     """
     rows = dimension_ratings if isinstance(dimension_ratings, (list, tuple)) else ()
     dimensions = {}
-    points = applicable_weight = 0
-    for key, weight in _SCORE_WEIGHTS.items():
+    for key in _SCORE_WEIGHTS:
         candidates = [
             row for row in rows
             if isinstance(row, dict) and row.get("dimension") == key
@@ -985,23 +983,13 @@ def direct_review_score(dimension_ratings, *, reviewed_head_sha: str = "", gap: 
         ]
         assessed = [row for row in candidates if type(row["rating"]) is int]
         chosen = min(assessed, key=lambda row: row["rating"]) if assessed else next(iter(candidates), None)
-        if chosen is None:
-            dimension = {"rating": "unverified", "reason": "No supported assessment."}
-            gap = gap or f"{key} is unassessed."
-        else:
+        dimension = {}
+        if chosen is not None:
             dimension = {"rating": chosen["rating"], "reason": chosen["reason"].strip()}
             if isinstance(chosen.get("path"), str) and chosen["path"].strip():
                 dimension["path"] = chosen["path"].strip()
-        dimensions[key] = {**dimension, "weight": weight}
-        if type(dimension["rating"]) is int:
-            applicable_weight += weight
-            points += weight * dimension["rating"]
-    if not applicable_weight:
-        gap = gap or "No applicable dimensions."
-    denominator = 3 * applicable_weight
-    return {"total": None if gap else (200 * points + denominator) // (2 * denominator),
-            "reason": gap, "dimensions": dimensions, "applicable_weight": applicable_weight,
-            "reviewed_head_sha": reviewed_head_sha, "base_sha": ""}
+        dimensions[key] = dimension
+    return summarize_score(dimensions, reviewed_head_sha=reviewed_head_sha, gap=gap)
 
 
 # ── public names ──────────────────────────────────────────────────────────────

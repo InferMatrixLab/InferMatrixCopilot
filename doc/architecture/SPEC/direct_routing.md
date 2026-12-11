@@ -1,6 +1,6 @@
 # direct_routing.py —— 规范
 
-<!-- verified-against: 2026-12-10 -->
+<!-- verified-against: 2026-12-11 -->
 
 `LOC ~880 · Direct 模式完整策略包与仓库中立的知识路由 · refactor-status: stable`
 
@@ -21,6 +21,11 @@ Direct policy bundle）、`direct_knowledge_routes`、
 `direct_execution_budget`、`direct_completion_result`、
 `direct_mandatory_review_guides`。其余全部下划线私有 —— 仅供
 `thin_mcp_server` 既有调用点/测试使用（它继续直接 import 下划线名）。
+
+The SDK's optional advisory score totals the host's attested dimension ratings.
+Direct cannot independently verify source citations. It uses the shared
+[scoring contract](review_scoring.md) for provisional totals and leaves the
+completion and publish-readiness decisions independent of the score.
 
 ## 不变量
 - **repo 守卫最先跑**：不支持的仓库在任何路由计算之前被拒 —— 修的是一个

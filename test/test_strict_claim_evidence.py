@@ -52,15 +52,18 @@ def test_required_artifact_zero_differs_from_unperformed_check(records):
                                           "requirement_quote": "A passing review requires results/raw.tsv."}])
     checked = evidence.assess_claims([missing], records)
     assert checked[0]["status"] == "missing"
-    assert evidence.score_review(ratings(), checked, records)["total"] == 70
+    score = evidence.score_review(ratings(), checked, records)
+    assert score["total"] == 70 and "status" not in score
+    assert "assessment_status" not in score["dimensions"]["claim_evidence"]
     for bad in [claim("missing"), claim("missing", records=[{"path": "made-up"}]), claim("unverified")]:
         claims = evidence.assess_claims([bad], records)
-        assert evidence.score_review(ratings(), claims, records)["total"] is None
+        score = evidence.score_review(ratings(), claims, records)
+        assert (score["total"], score["status"]) == (90, "provisional")
     records.head = "f" * 40
     assert evidence.assess_claims([missing], records)[0]["status"] == "unverified"
 
 
-def test_unverified_claim_caps_claim_evidence_and_withholds_only_when_nothing_is_verified(records):
+def test_unverified_claim_caps_claim_evidence_and_marks_score_provisional_when_nothing_is_verified(records):
     unchecked = claim(records=[{"path": "src/app.py", "quote": "return 3"}])
     mixed = evidence.assess_claims([claim(), unchecked], records)
     assert [r["status"] for r in mixed] == ["verified", "unverified"]
@@ -69,13 +72,16 @@ def test_unverified_claim_caps_claim_evidence_and_withholds_only_when_nothing_is
     assert score["dimensions"]["claim_evidence"]["rating"] == 2
     assert evidence.score_review(ratings(claim_evidence=1), mixed, records)["total"] == 80
     score = evidence.score_review(ratings(), evidence.assess_claims([unchecked, claim("unverified")], records), records)
-    assert (score["total"], score["reason"]) == (None, "Claim verification is incomplete.")
+    assert (score["total"], score["reason"]) == (90, "Claim verification is incomplete.")
+    assert score["status"] == "provisional"
     assert score["dimensions"]["claim_evidence"]["rating"] == 2
     missing = claim("missing", records=[{"path": "results/raw.tsv", "requirement_path": "AGENTS.md",
                                           "requirement_quote": "A passing review requires results/raw.tsv."}])
     score = evidence.score_review(ratings(), evidence.assess_claims([claim(), unchecked, missing], records), records)
     assert (score["total"], score["dimensions"]["claim_evidence"]["rating"]) == (70, 0)
-    assert evidence.score_review(ratings(), mixed, records, gap="Part of the investigation was incomplete.")["total"] is None
+    score = evidence.score_review(ratings(), mixed, records, gap="Part of the investigation was incomplete.")
+    assert (score["total"], score["status"], score["reason"]) == (
+        90, "provisional", "Part of the investigation was incomplete.")
 
 
 def test_status_synonyms_keep_the_citation_check(records):
@@ -109,7 +115,8 @@ def test_ambiguous_or_partial_policy_cannot_zero_score_or_block(records, policy,
     checked = evidence.assess_claims([missing], records)
     assert checked[0]["status"] == "unverified"
     assert "acceptance_quote" not in checked[0]
-    assert evidence.score_review(ratings(), checked, records)["total"] is None
+    score = evidence.score_review(ratings(), checked, records)
+    assert (score["total"], score["status"]) == (90, "provisional")
 
 
 def test_comparison_needs_raw_records_from_both_actual_revisions(records):
@@ -136,10 +143,11 @@ def test_scores_reject_hallucinated_citations_and_normalize_with_half_up_roundin
     checked = evidence.assess_claims([claim()], records)
     unsupported = ratings()
     unsupported[1]["quote"] = "invented"
-    assert evidence.score_review(unsupported, checked, records)["total"] is None
+    score = evidence.score_review(unsupported, checked, records)
+    assert (score["total"], score["status"], score["applicable_weight"]) == (75, "provisional", 100)
     for bad in (True, 4, "3", {}, None):
-        assert evidence.score_review(ratings(validation=bad), checked, records)["total"] is None
-    assert evidence.score_review(ratings(claim_evidence="N/A"), checked, records)["total"] is None
+        assert evidence.score_review(ratings(validation=bad), checked, records)["total"] == 80
+    assert evidence.score_review(ratings(claim_evidence="N/A"), checked, records)["total"] == 70
     excluded = evidence.assess_claims([claim("not_applicable")], records)
     assert evidence.score_review(ratings(scope=2), excluded, records)["total"] == 93
     # Applicable weights sum to 80. 30 weighted points gives 12.5.
@@ -155,7 +163,7 @@ def test_upstream_multiline_comment_rule_requires_a_governing_policy_and_changed
     assert evidence.score_review(rows, checked, records, diff=diff)["total"] == 90
     for path in ["design.md", "src/AGENTS.md"]:
         rows[-1]["policy_path"] = path
-        assert evidence.score_review(rows, checked, records, diff=diff)["total"] is None
+        assert evidence.score_review(rows, checked, records, diff=diff)["status"] == "provisional"
     assert not evidence._explanatory_comment("#!/bin/sh")
     assert not evidence._explanatory_comment("# noqa: F821")
     assert not evidence._explanatory_comment('"""Required contract."""')
@@ -183,9 +191,12 @@ def test_comment_penalty_rejects_negations_and_unquoted_exemptions(records):
     diff = "diff --git a/src/app.py b/src/app.py\n+++ b/src/app.py\n+    # increment value\n"
     rows = ratings()
     rows[-1].update(comment_penalty=True, policy_path="AGENTS.md", quote="# increment value")
-    for rule, total in [(negated, None), (upstream.split("  License")[0].rstrip(), None), (upstream, 90)]:
+    for rule, status in [(negated, "provisional"), (upstream.split("  License")[0].rstrip(), "provisional"),
+                         (upstream, None)]:
         rows[-1]["policy_quote"] = rule
-        assert evidence.score_review(rows, checked, records, diff=diff)["total"] == total
+        score = evidence.score_review(rows, checked, records, diff=diff)
+        assert (score["total"], score.get("status")) == (90, status)
+        assert ("path" in score["dimensions"]["simplicity"]) is (status is None)
 
 
 def test_actual_merge_verdict_only_changes_for_cited_acceptance_condition(records):
@@ -205,18 +216,60 @@ def test_actual_merge_verdict_only_changes_for_cited_acceptance_condition(record
         assert "review_score" not in updates
 
 
-def test_freshness_unavailable_or_moved_withholds_score(records, monkeypatch):
+def test_freshness_unavailable_or_moved_marks_score_provisional(records, monkeypatch):
     ctx = SimpleNamespace(settings=SimpleNamespace(pr_context_source="live"), state={
         "pr_head_sha": records.head, "pr_base_sha": records.base, "task_spec": {"pr": 123, "params": {"include_score": True}}})
     events = []
     ctx.trace = SimpleNamespace(record=lambda event, **details: events.append((event, details)))
     monkeypatch.setattr(evidence, "repo_path", lambda ctx: records.repo)
     raw = {"claim_checks": [claim()], "dimension_ratings": ratings()}
-    for sha, expected in [(records.head, 100), (records.base, None), ("", None)]:
+    for sha, warning in [(records.head, ""), (records.base, "The PR head moved."),
+                         ("", "The current PR head could not be confirmed.")]:
         monkeypatch.setattr(evidence.fetch, "_resolve_pr_head", lambda *args: ("main", sha, ""))
         updates = {"review_verdict": "APPROVE"}
         asyncio.run(evidence.apply_review_evidence(ctx, raw, updates, records=records))
-        assert updates["review_score"]["total"] == expected
+        score = updates["review_score"]
+        assert score["total"] == 100
+        assert score["reviewed_head_sha"] == records.head
+        assert score["reason"] == warning
+        assert score.get("status") == ("provisional" if warning else None)
+        assert ("100/100 (provisional:" in updates["review_summary"]) is bool(warning)
         assert updates["review_summary"].endswith("**Verdict:** APPROVE")
     assert events == [("expected_head_mismatch", {"pr": 123, "expected": records.head,
                                                   "actual": records.base, "step": "agent.review_diff"})]
+
+    updates = {}
+    asyncio.run(evidence.apply_review_evidence(ctx, {"_assessment_incomplete": True}, updates, records=records))
+    score = updates["review_score"]
+    assert score["total"] == 0
+    assert score["reason"] == (
+        "Part of the investigation was incomplete. "
+        "Unassessed dimensions counted as zero: scope, correctness, validation, claim_evidence, simplicity. "
+        "Claim verification is incomplete. The current PR head could not be confirmed."
+    )
+    assert "unassessed (scored as 0/3)" in updates["review_summary"]
+
+
+def test_diffstat_cannot_attest_claim_evidence_rating(records):
+    checked = evidence.assess_claims([claim(), claim("unverified")], records)
+    proposals = ratings()
+    proposals[3].update(path="git diff --stat merge-base..HEAD", quote="src/app.py | 5 ++---")
+    proposals.append({
+        **proposals[3], "path": "src/app.py",
+        "quote": "1 file changed, 2 insertions(+), 3 deletions(-)",
+    })
+    score = evidence.score_review(proposals, checked, records)
+    assert (score["total"], score["status"], score["applicable_weight"]) == (70, "provisional", 100)
+    assert score["dimensions"]["claim_evidence"] == {
+        "rating": 0, "assessment_status": "unassessed", "weight": 30,
+        "reason": "No supported assessment. Counts as zero in the provisional score.",
+    }
+
+
+def test_all_dimensions_inapplicable_produce_provisional_zero(records):
+    checked = evidence.assess_claims([claim("not_applicable")], records)
+    proposals = [{**row, "rating": "N/A"} for row in ratings()]
+    score = evidence.score_review(proposals, checked, records)
+    assert (score["total"], score["status"], score["applicable_weight"], score["reason"]) == (
+        0, "provisional", 0, "No applicable dimensions.")
+    assert all(row["rating"] == "N/A" for row in score["dimensions"].values())

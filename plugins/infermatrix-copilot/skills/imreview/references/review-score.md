@@ -15,8 +15,10 @@ claims and governing requirements before examining the available artifacts.
 Rate each applicable dimension from 0 to 3. Use 3 for matching evidence across
 the applicable checks, 2 for a bounded gap, 1 for a material gap with some
 support, and 0 for no usable evidence or a confirmed material contract violation.
-Use `N/A` only for a dimension outside the scope. An in-scope, unassessed
-dimension stays unresolved.
+Use `N/A` only for a dimension outside the scope. Give an in-scope, unassessed
+dimension zero at full weight and label it **unassessed (scored as 0/3)**. State
+why the assessment could not be made and leave its evidence citation blank. A
+fallback zero reflects limited evidence.
 
 * Give Claim evidence **0/3** when any required output or raw benchmark record
   is missing, inaccessible or tied to the wrong run. Summary metrics, hashes
@@ -30,12 +32,13 @@ Compute `100 × sum(weight × rating) / (3 × sum(applicable weights))` and
 round once to the nearest integer, with halves up. For example, if all other
 ratings are 3, missing required claim evidence yields **70/100**. A docs-only
 change with no applicable claim and the same remaining ratings yields **100/100**
-over 70 applicable weight points.
+over 70 applicable weight points. If no dimensions apply, report provisional
+**0/100** with zero applicable weight and explain why.
 
-Withhold the total if the snapshot is stale, any applicable dimension is
-unassessed, or a material part of the diff could not be reviewed. Name the gap
-and report supported ratings. Otherwise report the reviewed base/head (or local
-snapshot), total, applicable weight, each rating with its evidence source and the
+Mark the numeric total provisional if the snapshot is stale, any applicable
+dimension is unassessed, or a material part of the diff could not be reviewed.
+Name the reason. Report the reviewed base/head (or local snapshot), total,
+applicable weight, each rating with its evidence source when available, and the
 highest-priority remaining action. Keep repository review and campaign verdicts
 independent of the numeric score.
 
@@ -43,7 +46,7 @@ Open the score with one line after the findings:
 
 ```text
 Advisory score · NN/100 (applicable weight N/100)
-Advisory score · withheld (reason) (applicable weight N/100)
+Advisory score · NN/100 (provisional: reason) (applicable weight N/100)
 ```
 
-Use the first form for a computed total and the second when it is withheld.
+Use the second form whenever the score is provisional.
