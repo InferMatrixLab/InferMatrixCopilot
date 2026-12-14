@@ -167,10 +167,13 @@ head 上的活跃讨论、无需再发一条行内评论，它仍可导致 `REQU
 `imreview` 工作流与 MCP 的 `review(..., mode="strict")`、`start_review` 默认在发现之后给出百分制参考评分；
 传 `include_score=false`（或让 `imreview` 省略评分）可关闭。CLI 与 SDK 仍需显式请求：CLI 使用上面的
 `include_score=true`，SDK 传 `StrictReviewRequest(..., include_score=True)`，Direct 则在
-`DirectCompletionRequest(..., include_score=True, dimension_ratings=...)` 中提交宿主的分项评级，由
+`DirectCompletionRequest(..., include_score=True, score_version=2, dimension_ratings=...)` 中提交宿主的分项评级，由
 `DirectCompletionDecision.review_score` 返回 provider 计算的总分。
 结构化结果的 `review_claim_evidence` 给出证据检查，`review_score` 仅在请求评分时出现。
-有数值时它只供参考；head 已移动、无法复核或审查不完整时，报告列出原因并保留已支持的分项。
+Strict 与新版 Direct 的[评分 V2](plugins/infermatrix-copilot/skills/imreview/references/review-score.md)
+采用 0–10 整数分。范围、正确性、验证、主张证据和简洁性权重分别为 15、35、25、20、5。
+必要的设计、兼容性与复杂算法解释免扣分。普通冗余注释每个 PR 最多扣 1 分，单纯删代码不加分。
+head 已移动、无法复核或审查不完整时仍给出暂定总分和原因。旧 Direct 请求省略版本时沿用 0–3 分制。
 
 ## 快速上手 2 · rebase
 

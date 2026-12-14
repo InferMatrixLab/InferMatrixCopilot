@@ -28,8 +28,7 @@ import yaml
 from .adapters import AdapterError, AdapterRegistry, RepoAdapter
 from .knowledge_view import KnowledgeView
 from .knowledge_docs import KnowledgeDocs
-from .review_scoring import WEIGHTS as _SCORE_WEIGHTS
-from .review_scoring import summarize_score
+from .review_scoring import direct_review_score as _direct_review_score
 from .sdk._resources import adapters_root
 from .ut_coverage import UTCoverageRules, analyze as _ut_analyze
 from .ut_coverage import REVIEWER_INSTRUCTIONS as _UT_INSTRUCTIONS
@@ -965,37 +964,11 @@ def _direct_completion_result(
     return result
 
 
-def direct_review_score(dimension_ratings, *, reviewed_head_sha: str = "", gap: str = "") -> dict:
-    """Total host-attested ratings in the Strict `review_score` shape.
-
-    Direct has no checkout, so the ratings and their citations stay the host's
-    claim. The provider computes a provisional total for unassessed dimensions
-    or an incomplete review.
-    """
-    rows = dimension_ratings if isinstance(dimension_ratings, (list, tuple)) else ()
-    dimensions = {}
-    for key in _SCORE_WEIGHTS:
-        candidates = [
-            row for row in rows
-            if isinstance(row, dict) and row.get("dimension") == key
-            and isinstance(row.get("reason"), str) and row["reason"].strip()
-            and (type(row.get("rating")) is int and 0 <= row["rating"] <= 3 or row.get("rating") == "N/A")
-        ]
-        assessed = [row for row in candidates if type(row["rating"]) is int]
-        chosen = min(assessed, key=lambda row: row["rating"]) if assessed else next(iter(candidates), None)
-        dimension = {}
-        if chosen is not None:
-            dimension = {"rating": chosen["rating"], "reason": chosen["reason"].strip()}
-            if isinstance(chosen.get("path"), str) and chosen["path"].strip():
-                dimension["path"] = chosen["path"].strip()
-        dimensions[key] = dimension
-    return summarize_score(dimensions, reviewed_head_sha=reviewed_head_sha, gap=gap)
-
-
 # ── public names ──────────────────────────────────────────────────────────────
 # What `contract.py` re-exports. The underscored definitions above are the
 # implementation and are kept only so `thin_mcp_server`'s existing call sites and
 # tests keep working; new callers use these.
+direct_review_score = _direct_review_score
 direct_knowledge_routes = _direct_knowledge_routes
 direct_execution_budget = _direct_execution_budget
 direct_completion_result = _direct_completion_result

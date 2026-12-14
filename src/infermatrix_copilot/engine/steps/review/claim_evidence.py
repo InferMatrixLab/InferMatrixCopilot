@@ -11,7 +11,7 @@ import re
 import subprocess
 import tempfile
 
-from ....review_scoring import WEIGHTS, add_score_gap, summarize_score
+from ....review_scoring import RATING_MAX, WEIGHTS, add_score_gap, redundant_comment, summarize_score
 from ....tools import ToolDef
 from .._common import gh, git, repo_path
 from ..pr import fetch
@@ -35,13 +35,17 @@ job whose log cannot be retrieved use status=inaccessible with {job_id}. For a w
 Use unverified for checks you could not perform, including unsupported media or links.
 Use a single not_applicable row with rationale only when there is no applicable claim."""
 RATINGS = """list of {dimension,rating,reason,path,quote}. Assess scope, correctness, validation,
-claim_evidence and simplicity exactly once, even on a clean review. Rate 3 = matching evidence
-throughout, 2 = bounded gap, 1 = material gap with some support, 0 = no usable support or a
-material contract violation. Cite a decisive line in the frozen source. Use N/A only if outside
-scope; use unverified for incomplete review. Explain each judgment, required artifacts, and
-contributor vs reviewer checks. Never calculate a total. If a trusted repo rule zeroes simplicity
-for an introduced explanatory comment, cite policy_path, policy_quote at the base and quote
-the added comment at path; check exceptions and scope. Set comment_penalty=true only then."""
+claim_evidence and simplicity exactly once, even on a clean review. Use integer ratings 0..10.
+10 = matching evidence throughout, 7 = bounded gap, 3 = material gap with some support,
+0 = no usable support or a material contract violation. Cite a decisive line in the frozen
+source. Use N/A only outside scope and unverified for incomplete review. Explain each judgment,
+required artifacts and contributor vs reviewer checks. Charge each gap once. Never calculate a total.
+Rate simplicity on necessary abstractions, reuse and avoidable complexity, independently of comments.
+Never award points just for deleting code. Never zero simplicity for comments, even under an old rule.
+Only for a redundant added or rewritten ordinary comment set comment_penalty=true, comment_kind=redundant,
+quote the added line and explain why. The provider deducts at most one point per PR. Exempt necessary
+design, compatibility and complex algorithm explanations, license headers, shebangs, tool directives
+and required docstrings."""
 
 
 def _text(value):
@@ -233,6 +237,7 @@ def assess_claims(proposals, records):
 
 def score_review(proposals, claims, records, *, gap="", diff=""):
     dimensions = {}
+    comment_penalty = False
     statuses = {r["status"] for r in claims}
     for key in WEIGHTS:
         candidates = []
@@ -240,18 +245,13 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
             if not isinstance(row, dict) or row.get("dimension") != key or not _text(row.get("reason")):
                 continue
             rating = row.get("rating")
-            if not (type(rating) is int and 0 <= rating <= 3 or rating == "N/A"):
+            if not (type(rating) is int and 0 <= rating <= RATING_MAX or rating == "N/A"):
                 continue
             if records.tracked(records.head, row.get("path"), row.get("quote")) is not True or not _text(row.get("quote")):
                 continue
-            if key == "simplicity" and row.get("comment_penalty") is True:
-                rule = _text(row.get("policy_quote"))
-                if not (_comment_penalty_rule(rule, row["path"])
-                        and _policy_path(row.get("policy_path"), row["path"], records)
-                        and records.governing_clause(records.base, row.get("policy_path"), rule)
-                        and _introduced_comment(records, diff, row["path"], row["quote"])):
-                    continue
-                rating = 0
+            if (key == "simplicity" and type(rating) is int and redundant_comment(row)
+                    and _introduced_comment(records, diff, row["path"], row["quote"])):
+                comment_penalty = True
             candidates.append({"rating": rating, "reason": row["reason"], "path": row["path"], "quote": row["quote"]})
         assessed = [r for r in candidates if type(r["rating"]) is int]
         dimension = min(assessed, key=lambda r: r["rating"]) if assessed else next(iter(candidates), {})
@@ -262,10 +262,11 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
                 dimension = {"rating": "N/A", "reason": claims[0]["reason"]}
             elif dimension.get("rating") == "N/A":
                 dimension = {}
-            elif "unverified" in statuses and dimension.get("rating") == 3:
-                dimension = {**dimension, "rating": 2}
+            elif "unverified" in statuses and dimension.get("rating", 0) > 7:
+                dimension.update(rating=7, reason=dimension["reason"] + " Unverified claims cap this rating at 7/10.")
         dimensions[key] = dimension
-    score = summarize_score(dimensions, reviewed_head_sha=records.head, base_sha=records.base, gap=gap)
+    score = summarize_score(dimensions, reviewed_head_sha=records.head, base_sha=records.base, gap=gap,
+                            comment_penalty=comment_penalty)
     if "unverified" in statuses and "verified" not in statuses:
         add_score_gap(score, "Claim verification is incomplete.")
     return score
@@ -282,22 +283,6 @@ def _requires_path(statement, path):
     verb = r"(?:requires?|(?:must|shall) (?:include|produce|attach|provide|retain))"
     return bool(re.fullmatch(rf"(?i:(?:{subject} {verb}|must (?:include|produce|attach|provide|retain)) (?:the )?){artifact}[.]?", clause)
                 or re.fullmatch(rf"{artifact}(?i: (?:is required|must be (?:included|present|provided)))[.]?", clause))
-
-
-def _comment_penalty_rule(statement, target):
-    rule = " ".join(statement.replace("**", "").removeprefix("- ").split())
-    if "byte-preserved historical evidence" in rule.casefold():
-        # The scoped rule covers maintained code. A file copied into a campaign
-        # archive can have a source extension without being maintained code.
-        if target.partition("/")[0] not in {"src", "csrc", "test", "tests", "scripts", "config"}:
-            return False
-    return bool(re.fullmatch(
-        r"simplicity is 0/3 if the diff adds or rewrites (?:any|an) explanatory code comment"
-        r"(?: in maintained source, tests, scripts, or config)?\."
-        r"(?: Apply this check to changed source, tests, scripts, and config\.)?"
-        r"(?: License headers(?:, shebangs, tool directives, and required docstrings| and directives) are exempt\.)?"
-        r"(?: Treat byte-preserved historical evidence as data\.)?"
-        r"(?: Express (?:the underlying )?behavior through code, tests, or relevant docs\.)?", rule, re.I))
 
 
 def _unconditional_clause(source, statement):
@@ -440,11 +425,13 @@ async def apply_review_evidence(ctx, output, updates, *, partial=False, records=
             label += f" (provisional: {score['reason']})"
         text += ["", f"Advisory score · {label} (applicable weight {score['applicable_weight']}/100)",
                  f"Base {records.base or 'unknown'} · head {records.head or 'unknown'}"]
+        if score["comment_penalty"]:
+            text.append("Redundant comment deduction · −1/100")
         for key, entry in score["dimensions"].items():
             rating = entry["rating"]
-            value = f"{rating}/3" if type(rating) is int else rating
+            value = f"{rating}/{RATING_MAX}" if type(rating) is int else rating
             if entry.get("assessment_status") == "unassessed":
-                value = "unassessed (scored as 0/3)"
+                value = f"unassessed (scored as 0/{RATING_MAX})"
             source = f" ({entry['path']})" if entry.get("path") else ""
             text.append(f"- {key} · {value} · {entry['reason']}{source}")
     if any("acceptance_quote" in row for row in claims):

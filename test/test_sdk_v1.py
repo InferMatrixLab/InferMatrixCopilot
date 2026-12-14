@@ -129,10 +129,6 @@ def test_completion_is_bound_to_context_and_frozen_head():
 
 
 def test_direct_completion_scores_host_ratings_only_on_request():
-    from infermatrix_copilot.direct_routing import _SCORE_WEIGHTS
-    from infermatrix_copilot.engine.steps.review.claim_evidence import WEIGHTS
-
-    assert _SCORE_WEIGHTS == WEIGHTS
     client = DirectClient()
     plan = client.plan(_request("vllm-omni", "vllm_omni/core/sched/scheduler.py"))
     base = DirectCompletionRequest(
@@ -147,6 +143,7 @@ def test_direct_completion_scores_host_ratings_only_on_request():
 
     scored = client.validate(replace(base, include_score=True, dimension_ratings=missing_claim))
     assert scored.review_complete is True
+    assert (scored.review_score["score_version"], scored.review_score["rating_max"]) == (1, 3)
     assert scored.review_score["total"] == 70 and scored.review_score["reason"] == ""
     assert scored.review_score["applicable_weight"] == 100
     assert scored.review_score["reviewed_head_sha"] == HEAD
@@ -190,6 +187,36 @@ def test_direct_completion_scores_host_ratings_only_on_request():
     from infermatrix_copilot.sdk.v1 import InvalidRequestError
     with pytest.raises(InvalidRequestError, match="boolean"):
         replace(base, include_score="true")
+
+def test_direct_v2_is_explicit_and_agrees_with_offline_sdk():
+    from infermatrix_copilot.sdk.v1 import InvalidRequestError, direct_review_score
+
+    client = DirectClient()
+    plan = client.plan(_request("vllm-omni", "vllm_omni/core/sched/scheduler.py"))
+    weights = {"scope": 15, "correctness": 35, "validation": 25, "claim_evidence": 20, "simplicity": 5}
+    rows = tuple({"dimension": key, "rating": 10, "reason": "Checked.", "path": "src/runtime.py"}
+                 for key in weights)
+    request = DirectCompletionRequest(plan.review_context_id, HEAD, HEAD, "none", include_score=True,
+                                      dimension_ratings=rows, score_version=2, existing_feedback_status="checked")
+    score = client.validate(request).review_score
+    assert score == direct_review_score(rows, reviewed_head_sha=HEAD)
+    assert (score["score_version"], score["rating_max"], score["total"]) == (2, 10, 100)
+    assert {key: row["weight"] for key, row in score["dimensions"].items()} == weights
+    penalized = (*rows[:-1], {**rows[-1], "comment_penalty": True})
+    assert client.validate(replace(request, dimension_ratings=penalized)).review_score["total"] == 99
+    assert direct_review_score(penalized * 2)["total"] == 99
+    for overrides in ({"comment_kind": "necessary"}, {"path": ""}, {"comment_penalty": 1}):
+        assert direct_review_score((*rows[:-1], {**penalized[-1], **overrides}))["total"] == 100
+    assert direct_review_score([{**row, "rating": 3} for row in rows])["total"] == 30
+    for value in (True, -1, 11, "10", 1.5):
+        score = direct_review_score([{**rows[0], "rating": value}, *rows[1:]])
+        assert (score["status"], score["total"]) == ("provisional", 85)
+    for version in (True, 0, 3, "2"):
+        with pytest.raises(InvalidRequestError, match="score_version"):
+            replace(request, score_version=version)
+        with pytest.raises(ValueError, match="score_version"):
+            direct_review_score(rows, score_version=version)
+
 
 
 def test_completion_rejects_unknown_other_client_and_evicted_contexts():
@@ -255,7 +282,7 @@ def test_capabilities_identify_package_protocols_and_resources():
 
     assert caps.sdk_api_version == "1.0.0"
     assert caps.distribution_version == __version__
-    assert caps.direct_api_version == "1.2.0"
+    assert caps.direct_api_version == "1.3.0"
     assert caps.strict_api_version
     assert caps.quality_api_version == "1.0.0"
     assert caps.knowledge_api_version == KNOWLEDGE_API_VERSION == "1.1.0"
@@ -492,7 +519,7 @@ def test_strict_runtime_public_capabilities_smoke(tmp_path):
         caps = runtime.capabilities()
 
     assert caps.distribution_version == __version__
-    assert caps.strict_api_version == "1.5.0"
+    assert caps.strict_api_version == "1.6.0"
     assert caps.knowledge_api_version == KNOWLEDGE_API_VERSION
     assert caps.supports_knowledge_curation is True
 
