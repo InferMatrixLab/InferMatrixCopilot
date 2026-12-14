@@ -339,7 +339,7 @@ def test_a_key_reused_for_a_different_pr_is_refused(strict):
 
 def _scored_reciprocal_reply(*, status="success"):
     proof = {"path": "feature.py", "quote": "return 1 / x"}
-    ratings = {"scope": 3, "correctness": 0, "validation": 1, "claim_evidence": 3, "simplicity": 3}
+    ratings = {"scope": 10, "correctness": 0, "validation": 3, "claim_evidence": 10, "simplicity": 10}
     return _review_reply(
         status=status,
         review_comments=[FINDING],
@@ -389,10 +389,14 @@ def test_sdk_returns_pinned_claim_evidence_and_opt_in_score(
         score = response.review.review_score
         assert score["reviewed_head_sha"] == strict.head
         provisional = head_moves or draft_status == "needs_review"
-        assert score["total"] == 62
+        assert score["total"] == 48
+        assert (score["score_version"], score["rating_max"]) == (2, 10)
+        assert "integer ratings 0..10" in prompt
+        assert "Never award points just for deleting code" in prompt
+        assert "validation · 3/10" in response.payload["report"]
         assert score.get("status") == ("provisional" if provisional else None)
-        assert "62/100" in response.payload["report"]
-        assert ("62/100 (provisional:" in response.payload["report"]) is provisional
+        assert "48/100" in response.payload["report"]
+        assert ("48/100 (provisional:" in response.payload["report"]) is provisional
         if draft_status == "needs_review":
             assert "Part of the investigation was incomplete." in score["reason"]
         if head_moves:
@@ -441,6 +445,6 @@ def test_frozen_worker_finalizes_against_original_head(strict, tmp_path, monkeyp
     assert result.ok
     assert _git("rev-parse", "HEAD", cwd=worker_root / "repository") != strict.head
     assert result.outputs["review_score"]["reviewed_head_sha"] == strict.head
-    assert result.outputs["review_score"]["total"] == 62
+    assert result.outputs["review_score"]["total"] == 48
     assert result.outputs["review_claim_evidence"][0]["status"] == "verified"
     assert len(strict.llm.calls) == 1

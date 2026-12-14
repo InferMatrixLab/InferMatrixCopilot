@@ -66,11 +66,14 @@ def test_claim_checks_precede_default_scoring_in_the_delivered_workflow():
     assert score.splitlines()[2].startswith("Score every review after the normal review, unless the user asks")
     assert "Advisory score · NN/100 (applicable weight N/100)" in score
     assert "Advisory score · NN/100 (provisional: reason) (applicable weight N/100)" in score
-    assert "unassessed (scored as 0/3)" in score
+    assert "unassessed (scored as 0/10)" in score
     assert "zero at full weight" in score
+    assert "at most **1/100** once per PR" in score
+    assert "Comments never zero simplicity" in score
+    assert "just for deleting code" in score
     rows = re.findall(r"^\| ([^|]+?) \| (\d+) \|", score, re.MULTILINE)
     weights = {dimension: int(weight) for dimension, weight in rows}
     assert weights == {
-        "Scope and intent": 15, "Correctness and safety": 25, "Validation": 20,
-        "Claim evidence": 30, "Simplicity": 10,
+        "Scope and intent": 15, "Correctness and safety": 35, "Validation": 25,
+        "Claim evidence": 20, "Simplicity": 5,
     }

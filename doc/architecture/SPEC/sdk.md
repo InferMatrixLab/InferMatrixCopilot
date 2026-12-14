@@ -1,6 +1,6 @@
 # sdk/ —— 规范
 
-<!-- verified-against: 2026-12-10 -->
+<!-- verified-against: 2026-12-14 -->
 
 
 `Python SDK v1 · 跨仓库唯一 typed 边界 · refactor-status: ok`
@@ -157,12 +157,18 @@
   push、开 PR 或 schedule。ReviewBot 必须向 `KnowledgeCurator` 传 dedicated work
   checkout，并继续拥有重试、artifact 与本地补丁导出；SDK 也绝不写 packaged
   knowledge tree。自适应 DirectClient 仅管理知识上下文的运行账本，不代替知识出版治理。
-- SDK、Quality API 版本常量为 `1.0.0`；Direct 为 `1.2.0`（1.2 新增默认关闭的
-  `DirectCompletionRequest.include_score` 与宿主分项评级 `dimension_ratings`，以及可选的
-  `DirectCompletionDecision.review_score`：provider 只负责按 Strict 相同的权重与取整计算总分，
-  评级及其引用由宿主负责；任一维度未评、审查未完成或证据 head 不符时总分为 None 并给出原因；
-  未请求时为 None 且不出现在 `to_dict()` 中），Strict 为 `1.5.0`
-  （1.1 新增 `finding_dispositions`；1.2 新增 `findings`；1.3 新增显式 recheck；
+- SDK、Quality API 版本常量为 `1.0.0`。Direct 为 `1.3.0`，Strict 为 `1.6.0`。
+  Direct 1.2 的 `DirectCompletionRequest.include_score` 默认关闭。1.3 默认仍按 V1 汇总
+  `dimension_ratings`（0–3），传 `score_version=2` 选择 V2（0–10）。Strict 1.6 请求评分时使用 V2。
+  分项包含 `dimension`、整数或 `N/A` 的 `rating`、`reason` 与可选 `path`。宿主验证证据。
+  简洁性按结构打分。只有能指出新增冗余注释位置与理由时才另传 `comment_penalty=true`。
+  显式 `comment_kind` 仅接受 `redundant` 扣分。必要注释免扣分。
+  `review_score` 给出 `score_version`、`rating_max`、百分制总分及实际扣分 `comment_penalty`。
+  无版本的历史结果按 V1 读取。未请求时 Direct 结果为 None 并在序列化时省略。
+  维度未评、审查未完成或证据 head 不符时保留数值并给出暂定原因。
+  离线回放用 `sdk.v1.direct_review_score(dimension_ratings, reviewed_head_sha="", gap="", score_version=2)`。
+  调用方须指定与输入一致的量表。这个函数仅计算分数，不签发审查上下文或确认发布资格。
+- Strict 历史版本（1.1 新增 `finding_dispositions`；1.2 新增 `findings`；1.3 新增显式 recheck；
   1.4 新增 `StrictRuntimeConfig.max_workers`；1.5 新增 `StrictReviewRequest.include_score`，
   以及 `StrictReviewResult.review_claim_evidence` 与可选 `review_score`。读取旧结果时分别为空元组与 None），Knowledge 为 `1.1.0`
   （1.1 向后兼容地新增 `catalog_entries()` / `KnowledgeCatalogEntry` 与容量预检），

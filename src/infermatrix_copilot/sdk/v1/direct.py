@@ -984,7 +984,8 @@ class DirectClient:
             gap = "" if complete else "The Direct review is incomplete."
             if expected_head != evidence_head:
                 gap = "The evidence was not read at the pinned head."
-            score = direct_review_score(request.dimension_ratings, reviewed_head_sha=evidence_head, gap=gap)
+            score = direct_review_score(request.dimension_ratings, reviewed_head_sha=evidence_head, gap=gap,
+                                        score_version=request.score_version)
         return DirectCompletionDecision(
             protocol_version=DIRECT_API_VERSION,
             review_context_id=context_id,

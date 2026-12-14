@@ -6,8 +6,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 SDK_API_VERSION = "1.0.0"
-DIRECT_API_VERSION = "1.2.0"  # Optional advisory scores at completion
-STRICT_API_VERSION = "1.5.0"  # Claim evidence and optional advisory scores
+DIRECT_API_VERSION = "1.3.0"  # Versioned advisory scores at completion
+STRICT_API_VERSION = "1.6.0"  # Advisory scoring V2
 QUALITY_API_VERSION = "1.0.0"
 KNOWLEDGE_API_VERSION = "1.1.0"
 KNOWLEDGE_TRACE_API_VERSION = "1.0.0"
@@ -303,8 +303,12 @@ class DirectCompletionRequest(_Serializable):
     include_score: bool = False
     # Host ratings {dimension, rating, reason[, path]}; the provider totals them.
     dimension_ratings: tuple[dict[str, Any], ...] = ()
+    # Existing clients send 0..3. Select 2 explicitly when sending 0..10.
+    score_version: int = 1
 
     def __post_init__(self) -> None:
+        if type(self.score_version) is not int or self.score_version not in (1, 2):
+            raise InvalidRequestError("score_version must be 1 or 2")
         if not isinstance(self.include_score, bool):
             raise InvalidRequestError("include_score must be a boolean")
 

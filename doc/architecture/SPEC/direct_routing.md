@@ -1,6 +1,6 @@
 # direct_routing.py —— 规范
 
-<!-- verified-against: 2026-12-11 -->
+<!-- verified-against: 2026-12-14 -->
 
 `LOC ~880 · Direct 模式完整策略包与仓库中立的知识路由 · refactor-status: stable`
 
@@ -54,9 +54,10 @@ completion and publish-readiness decisions independent of the score.
   （`status="scope_fallback"`）。
 - `_direct_execution_budget` 是**硬顶**预算字典（`hard_ceiling=True`、
   一次有界扩展）；docs-only PR 走更便宜的 profile。
-- `direct_review_score` 把宿主提交的五维评级（0–3 或 `N/A`，各带理由）按 Strict 相同的权重与
-  取整合成 `review_score`；不校验评级真假，任一维度缺失或无效时总分为 None 并给出原因。
-  仅由 SDK `DirectClient.validate()` 在 `include_score` 时调用。
+- `direct_review_score` 从 `review_scoring` 导出，按宿主给出的分项和理由计算总分。
+  Direct SDK 请求省略版本时沿用 V1（0–3），指定 `score_version=2` 时与 Strict 一样采用
+  V2（0–10）。`N/A` 排除权重，缺失或无效的分项计零并将总分标为暂定。
+  `DirectClient.validate()` 仅在 `include_score` 时调用。SDK 也提供独立的离线计算入口。
 - `_direct_completion_result` 是**机械结构门**，不校验证据真假：
   单条最终评论、`subtraction_signal ∈ {none, triggered}`、
   `evidence_head_sha` 7–40 位十六进制、`existing_feedback_status` 枚举、

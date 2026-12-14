@@ -2,6 +2,7 @@
 
 from .direct import DirectClient, get_capabilities
 from ...knowledge_context import ContextBudget
+from ...review_scoring import direct_review_score
 from .knowledge import KnowledgeCurator, KnowledgeValidatorError
 from ...knowledge_service.containment import (
     ContainmentError, knowledge_maintenance_status, knowledge_usage_record,
@@ -123,6 +124,7 @@ __all__ = [
     "TraceStore",
     "UnsupportedRepositoryError",
     "get_capabilities",
+    "direct_review_score",
     "redact",
     "trace_context",
 ]
