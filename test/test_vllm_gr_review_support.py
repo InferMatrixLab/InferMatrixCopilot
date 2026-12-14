@@ -10,6 +10,7 @@ from infermatrix_copilot.sdk.v1 import (
     DirectCompletionRequest,
     DirectReviewRequest,
     RepositoryRef,
+    UnsupportedRepositoryError,
 )
 
 
@@ -89,3 +90,36 @@ def test_gr_mcp_and_sdk_use_the_same_repository_routes():
         route["owner"] for route in mcp["knowledge_routes"]
     ]
 
+
+@pytest.mark.parametrize("alias", ["vllm-project/vllm-gr", "JiusiServe/vllm-gr"])
+@pytest.mark.parametrize("path,owner", [
+    ("vllm_gr/v1/beam/session.py", "engine-core"),
+    ("vllm_gr/v1/worker/cuda/v2/gpu_prefill_graph_runner_v2.py", "worker"),
+    ("vllm_gr/v1/worker/npu/v2/acl_graph.py", "worker"),
+    ("tests/e2e/test_onerec_sessions_npu.py", "worker"),
+    ("vllm_gr/platforms/compat.py", "platforms"),
+    ("vllm_gr/ops/cuda/beam_radix_topk.py", "ops"),
+    ("vllm_gr/config/schema.py", "config"),
+    ("vllm_gr/constraints/artifact_compiler.py", "constraints"),
+    ("docs/assets/wechat.jpg", None),
+])
+def test_gr_full_name_routes_only_matching_components(alias, path, owner):
+    req = replace(request(alias, [path]), repository=RepositoryRef(alias=alias, full_name=alias))
+    plan = DirectClient().plan(req)
+    assert [r.owner for r in plan.knowledge_routes] == ([owner] if owner else [])
+    for route in plan.knowledge_routes:
+        assert route.quick_map_status == "ok"
+        assert route.document.document_id == f"repos/vllm-gr/components/{owner}/architecture.md"
+
+
+def test_unregistered_full_name_cannot_select_gr_by_basename():
+    with pytest.raises(UnsupportedRepositoryError):
+        DirectClient().plan(request("unregistered/vllm-gr", ["vllm_gr/ops/cuda/beam_radix_topk.py"]))
+
+
+def test_gr_description_selects_both_session_and_runner_for_cuda_v2_kv():
+    plan = DirectClient().plan(request(
+        "vllm-gr", ["vllm_gr/v1/worker/cuda/v2/model_runner.py", "vllm_gr/v1/core/user_kv_cache.py"],
+        title="Add KV residency on CUDA V2",
+    ))
+    assert {route.owner for route in plan.knowledge_routes} == {"worker", "engine-core"}
