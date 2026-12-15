@@ -36,10 +36,16 @@ Use unverified for checks you could not perform, including unsupported media or 
 Use a single not_applicable row with rationale only when there is no applicable claim."""
 RATINGS = """list of {dimension,rating,reason,path,quote}. Assess scope, correctness, validation,
 claim_evidence and simplicity exactly once, even on a clean review. Use integer ratings 0..10.
-10 = matching evidence throughout, 7 = bounded gap, 3 = material gap with some support,
+10 = matching evidence throughout, 8 = minor limitation, 7 = bounded gap, 3 = material gap with some support,
 0 = no usable support or a material contract violation. Cite a decisive line in the frozen
 source. Use N/A only outside scope and unverified for incomplete review. Explain each judgment,
 required artifacts and contributor vs reviewer checks. Charge each gap once. Never calculate a total.
+A queued check alone costs no points. Verify expected CI triggers and read absent files at the
+pinned revision before reporting a gap. Mark material unknowns unverified. Recheck old merge
+conflicts against the current base and head. Retire clean conflicts without demanding a regression
+test. Accept existing production-path tests that fail before and pass after without weakened assertions.
+Reuse equivalent measurements with the original revision and impact rationale. Retry existing
+records before escalating access issues. Do not request a rerun for an access failure or SHA alone.
 Rate simplicity on necessary abstractions, reuse and avoidable complexity, independently of comments.
 Never award points just for deleting code. Never zero simplicity for comments, even under an old rule.
 Only for a redundant added or rewritten ordinary comment set comment_penalty=true, comment_kind=redundant,
@@ -256,8 +262,10 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
         assessed = [r for r in candidates if type(r["rating"]) is int]
         dimension = min(assessed, key=lambda r: r["rating"]) if assessed else next(iter(candidates), {})
         if key == "claim_evidence":
-            if statuses.intersection({"missing", "mismatched", "inaccessible"}):
-                dimension = {"rating": 0, "reason": "Required artifact missing, inaccessible, or tied to a different revision."}
+            if statuses.intersection({"missing", "mismatched"}):
+                dimension = {"rating": 0, "reason": "Required artifact missing or tied to a different run."}
+            elif "inaccessible" in statuses:
+                dimension = {}  # Unassessed at full weight. A reviewer access failure cannot pass the gate.
             elif statuses == {"not_applicable"}:
                 dimension = {"rating": "N/A", "reason": claims[0]["reason"]}
             elif dimension.get("rating") == "N/A":
@@ -267,6 +275,10 @@ def score_review(proposals, claims, records, *, gap="", diff=""):
         dimensions[key] = dimension
     score = summarize_score(dimensions, reviewed_head_sha=records.head, base_sha=records.base, gap=gap,
                             comment_penalty=comment_penalty)
+    if "inaccessible" in statuses and not statuses.intersection({"missing", "mismatched"}):
+        message = "Reviewer access incomplete. Verify the existing records without rerunning."
+        score["dimensions"]["claim_evidence"]["reason"] = message
+        add_score_gap(score, message)
     if "unverified" in statuses and "verified" not in statuses:
         add_score_gap(score, "Claim verification is incomplete.")
     return score
