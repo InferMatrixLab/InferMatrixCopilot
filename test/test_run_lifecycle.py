@@ -47,7 +47,6 @@ def test_save_progress_crash_leaves_old_checkpoint(executor, monkeypatch):
 # -- same-run lock -------------------------------------------------------------
 
 def test_run_lock_excludes_second_holder(tmp_path):
-    pytest.importorskip("fcntl")  # exclusion exists only where flock does
     run_dir = tmp_path / "run"
     with RunLock(run_dir):
         with pytest.raises(RunLockHeld):
@@ -61,37 +60,55 @@ def test_run_lock_reacquirable_after_release(tmp_path):
         pass  # no raise
 
 
+def test_shared_worktree_locks_can_coexist_and_exclude_a_writer(tmp_path):
+    path = tmp_path / "worktree.lock"
+    locking = lifecycle.file_locking
+    with path.open("a+b") as first, path.open("a+b") as second, path.open("a+b") as writer:
+        assert locking.try_lock(first.fileno(), shared=True)
+        assert locking.try_lock(second.fileno(), shared=True)
+        assert not locking.try_lock(writer.fileno())
+        locking.unlock(first.fileno())
+        assert not locking.try_lock(writer.fileno())
+        locking.unlock(second.fileno())
+        assert locking.try_lock(writer.fileno())
+        locking.unlock(writer.fileno())
+
+
 def test_run_lock_excludes_across_processes(tmp_path):
     """The lock's whole point is cross-process exclusion (two --resume
-    invocations), so contend against a real second process holding the flock."""
-    pytest.importorskip("fcntl")  # POSIX-only; the lock degrades elsewhere
+    invocations), so contend against a real second process holding the lock."""
     import subprocess
     import sys
-    import time
+
+    from infermatrix_copilot.run_status import pid_alive
 
     run_dir = tmp_path / "run"
     run_dir.mkdir()
     holder = subprocess.Popen(
         [sys.executable, "-c",
-         "import fcntl,sys,time; f=open(sys.argv[1],'w'); "
-         "fcntl.flock(f, fcntl.LOCK_EX); print('held',flush=True); time.sleep(30)",
-         str(run_dir / ".lock")],
+         "import sys,time; from infermatrix_copilot.engine.lifecycle import RunLock; "
+         "lock=RunLock(sys.argv[1]).acquire(); print('held',flush=True); time.sleep(30)",
+         str(run_dir)],
         stdout=subprocess.PIPE, text=True)
     try:
         assert holder.stdout.readline().strip() == "held"
+        assert pid_alive(holder.pid)
         with pytest.raises(RunLockHeld):
             RunLock(run_dir).acquire()
     finally:
         holder.kill()
-        holder.wait()
-    time.sleep(0.05)  # kernel releases the flock with the process
+        holder.wait(timeout=10)
+    assert not pid_alive(holder.pid)
+    # Windows can finish releasing a terminated process's locks after wait().
+    with (run_dir / ".lock").open("a+b") as lock_file:
+        assert lifecycle.file_locking.lock(lock_file.fileno(), timeout=3)
+        lifecycle.file_locking.unlock(lock_file.fileno())
     RunLock(run_dir).acquire().release()
 
 
-def test_run_lock_degrades_without_fcntl(tmp_path, monkeypatch):
-    """Non-POSIX platforms have no fcntl (run_status.py precedent): the lock
-    becomes a no-op rather than an import error or a crash at acquire."""
-    monkeypatch.setattr(lifecycle, "fcntl", None)
+def test_run_lock_degrades_on_unsupported_platform(tmp_path, monkeypatch):
+    """The single-process CLI still runs on platforms without advisory locks."""
+    monkeypatch.setattr(lifecycle.file_locking, "supports_file_locking", lambda: False)
     lock = RunLock(tmp_path / "run").acquire()  # no raise, no lock file needed
     lock.release()
 
@@ -225,7 +242,6 @@ def test_duplicate_execute_reserved_leaves_status_untouched(settings, tmp_path):
     """The reserved-run race: a duplicate child losing the lock must return
     BLOCKED_EXIT without rewriting child_pid or marking run_status.json — a
     poller must never observe a terminal state while the winner is running."""
-    pytest.importorskip("fcntl")  # exclusion exists only where flock does
     import json as _json
 
     from infermatrix_copilot import run_status as rs

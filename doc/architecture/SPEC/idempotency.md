@@ -1,6 +1,6 @@
 # idempotency.py —— 规范
 
-<!-- verified-against: 2026-09-30 -->
+<!-- verified-against: 2026-12-01 -->
 
 `LOC ~293 · 持久 idempotency 索引：每键一个 run、一次执行 · refactor-status: ok`
 

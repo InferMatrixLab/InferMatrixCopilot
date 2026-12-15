@@ -1,6 +1,6 @@
 # run_status.py —— 规范
 
-<!-- verified-against: 2026-10-28 -->
+<!-- verified-against: 2026-12-01 -->
 
 `LOC ~345 · 持久化的单写者 run 生命周期记录 · refactor-status: ok`
 
@@ -33,7 +33,7 @@ owner_server_pid)`（`interrupted → queued` 重新武装）、
   `claim_for_execution` 赢下 CAS 并写入自己的 pid（非预约 run 走
   `mark_child_started`），然后 `planning → running → 终态`。父进程
   **只在 `.wait()` 之后**对账 —— 也就是在子进程已确认死亡之后。
-- **跨进程对账只发生在写者被确认死亡之后**，持 `flock` 进行，并保留 owner 字段。
+- **跨进程对账只发生在写者被确认死亡之后**，持操作系统排他锁进行，并保留 owner 字段。
 - **按属主对账**（`owner_server_id` / `owner_server_pid` / `child_pid`）：只有**属主**
   server 被确认死亡，才可以把一个非终态 run 标记为 `interrupted`。在多 server 模型下
   （Claude Code 和 Codex 各自拉起一个 server），正是这一条阻止了某个 server 去抢另一个
@@ -55,7 +55,7 @@ owner_server_pid)`（`interrupted → queued` 重新武装）、
 不拉起进程（那是 `mcp_server`）；不含策略；不渲染报告。
 
 ## 依赖（允许）
-仅 stdlib（`json`、`os`、`fcntl`/`flock`、`pathlib`）。
+依赖 stdlib 和 `file_locking`。Windows 用进程句柄检查存活状态，POSIX 使用 `kill(pid, 0)`。
 
 ## 测试
 `test_mcp.py`（单写者对账、属主判定）；`test_idempotency.py`

@@ -51,8 +51,9 @@ import sys
 import time
 from pathlib import Path
 
-from .run_trace import RunTrace
 from . import trace_store
+from .run_status import pid_alive
+from .run_trace import RunTrace
 from .scopes import PathScope, ToolScope
 from .tools import _PATH_ARGS, TOOLS, dispatch
 
@@ -391,15 +392,7 @@ def read_lifecycle_events(spec_path: Path) -> list[dict]:
 def _parent_alive(ppid: int) -> bool:
     """True while the launching harness process exists (reparenting to init
     or a reaper means it is gone)."""
-    if ppid <= 1 or os.getppid() != ppid:
-        return False
-    try:
-        os.kill(ppid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
+    return ppid > 1 and os.getppid() == ppid and pid_alive(ppid)
 
 
 def _offload(fn):
@@ -722,7 +715,10 @@ def install_bridge_signal_dispositions() -> None:
     engine's handler stops the harness in order), on a hangup of a terminal
     it never used, or on a write to a closed pipe (surfaces as an exception
     the transport handles). The harness closing stdin is the one exit."""
-    for signum in (signal.SIGINT, signal.SIGHUP, signal.SIGPIPE):
+    for name in ("SIGINT", "SIGHUP", "SIGPIPE"):
+        signum = getattr(signal, name, None)
+        if signum is None:
+            continue
         try:
             signal.signal(signum, signal.SIG_IGN)
         except (OSError, ValueError, AttributeError):

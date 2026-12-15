@@ -97,12 +97,14 @@ class CodexTransport(HarnessTransport):
         config-only, so nothing is written into the session tree."""
         package_root = Path(__file__).resolve().parents[2]
         args = json.dumps(["-m", "infermatrix_copilot.tool_bridge",
-                           "--spec", str(spec_path)])
+                           "--spec", str(spec_path)], ensure_ascii=False)
+        python = json.dumps(sys.executable, ensure_ascii=False)
+        pythonpath = json.dumps(str(package_root), ensure_ascii=False)
         return [
-            "-c", f'mcp_servers.{_BRIDGE_SERVER}.command="{sys.executable}"',
+            "-c", f"mcp_servers.{_BRIDGE_SERVER}.command={python}",
             "-c", f"mcp_servers.{_BRIDGE_SERVER}.args={args}",
             "-c", (f"mcp_servers.{_BRIDGE_SERVER}.env="
-                   f'{{PYTHONPATH = "{package_root}"}}'),
+                   f"{{PYTHONPATH = {pythonpath}}}"),
         ]
 
     def _run(self, text: str, *, cwd: str, timeout_s: float, model: str = "",
