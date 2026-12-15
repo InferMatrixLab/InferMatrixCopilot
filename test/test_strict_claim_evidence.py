@@ -258,3 +258,22 @@ def test_all_dimensions_inapplicable_produce_provisional_zero(records):
     assert (score["total"], score["status"], score["applicable_weight"], score["reason"]) == (
         0, "provisional", 0, "No applicable dimensions.")
     assert all(row["rating"] == "N/A" for row in score["dimensions"].values())
+
+
+@pytest.mark.parametrize("other", [None, "verified"])
+def test_inaccessible_record_is_provisional_even_at_submission_threshold(records, other):
+    claims = [claim("inaccessible")]
+    if other:
+        claims.append(claim(other))
+    score = evidence.score_review(ratings(), claims, records)
+    assert score["total"] == 80 and score["applicable_weight"] == 100
+    assert score["status"] == "provisional"
+    assert score["dimensions"]["claim_evidence"]["assessment_status"] == "unassessed"
+    assert "existing records" in score["reason"]
+
+
+@pytest.mark.parametrize("status", ["missing", "mismatched"])
+def test_proven_artifact_failure_is_not_erased_by_inaccessible_record(records, status):
+    score = evidence.score_review(ratings(), [claim("inaccessible"), claim(status)], records)
+    assert score["total"] == 80 and "status" not in score
+    assert "assessment_status" not in score["dimensions"]["claim_evidence"]

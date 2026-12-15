@@ -14,7 +14,7 @@ examining the available artifacts.
 | Simplicity | 5 | Necessity of abstractions, reuse and avoidable state or duplication. |
 
 Use integer ratings from 0 to 10 for applicable dimensions. Anchor 10 at matching
-evidence across the applicable checks, 7 at a bounded gap, 3 at a material gap
+evidence across the applicable checks, 8 at a minor limitation, 7 at a bounded gap, 3 at a material gap
 with some support and 0 at no usable support or a confirmed material contract
 violation. Use intermediate ratings when the evidence warrants them. Use `N/A`
 only for dimensions outside scope. Give an in-scope, unassessed dimension zero at full weight
@@ -22,7 +22,10 @@ and label it **unassessed (scored as 0/10)**. Explain the gap and leave its
 evidence citation blank.
 
 * Give Claim evidence **0/10** when any required output or raw benchmark record
-  is missing, inaccessible or tied to the wrong run. Summary metrics, hashes
+  is confirmed missing or tied to the wrong run. If a required record is
+  inaccessible to the reviewer, retry existing links or seek verification by
+  an authorized reviewer. Mark the dimension unassessed at full weight and
+  the total provisional even if the numeric floor reaches the gate. Summary metrics, hashes
   and green CI cannot fill that gap. An unverified claim caps this rating at
   7/10. Mark the total provisional when no applicable claim could be verified
   because checks were incomplete.
@@ -58,3 +61,15 @@ Advisory score · NN/100 (provisional: reason) (applicable weight N/100)
 ```
 
 Use the second form whenever the score is provisional.
+
+
+On follow-up, compare the actual delta against each measured path. Cite
+the original revision and preserve verification for equivalent claims,
+inputs and methods. Request only checks invalidated by a specific change.
+Recheck conflicts on the pinned base and head with `git merge-tree` and
+retire clean conflicts. Keep CI gates separate from ratings. Queue time
+alone costs no points. Verify triggers before treating a job as missing.
+Read absent paths at their pinned revisions before marking material gaps
+unassessed. Accept existing regression coverage when the same test
+reproduces the defect before the fix and passes afterward without weaker
+assertions. Tie each deduction to a concrete impact and minimal remedy.
