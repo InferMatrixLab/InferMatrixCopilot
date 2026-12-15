@@ -1,24 +1,24 @@
 ---
 title: EngineCore beam scheduling entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-14'
 type: index
 tags:
 - vllm-gr
 - scheduler
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/core.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/engine_core_patch.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/wire.py
+- vllm-project/vllm-gr@6c375e169da6d59fe9077cd89086e4cbd204347a:vllm_gr/v1/engine/core.py
+- vllm-project/vllm-gr@6c375e169da6d59fe9077cd89086e4cbd204347a:vllm_gr/v1/core/sched/beam_async_scheduler.py
+- vllm-project/vllm-gr@6c375e169da6d59fe9077cd89086e4cbd204347a:vllm_gr/v1/beam/session.py
 ---
 
 # EngineCore beam scheduling
 
 ## When to use this entry
 
-Python EngineCore admission, beam state and cache ownership, scheduler replies, and the CE side of the BeamProc wire boundary.
+EngineCore admission, Beam session state, scheduler decisions and KV cache ownership.
 
-Source scopes: `vllm_gr/v1/engine/`, `vllm_gr/v1/core/`.
+Source scopes: `vllm_gr/v1/engine/`, `vllm_gr/v1/core/`, `vllm_gr/v1/beam/`.
 
 ## Outside this owner
 
@@ -30,4 +30,4 @@ Other source owners are listed in the [component map](../_index.md); repository 
 |---|---|---|
 | Trace source, data flow and validation | [Architecture](architecture.md) | Pinned source map and compact Direct review map |
 
-Focused tests: `tests/test_beam_request_unit.py`, `tests/test_beamproc_scheduler_unit.py`.
+Focused tests: `tests/v1/beam/test_beam_dispatch_session.py`, `tests/v1/core/test_user_kv_cache.py`.

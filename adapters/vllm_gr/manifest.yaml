@@ -6,15 +6,16 @@ schema_version: 1
 capabilities: []
 repo:
   path: ${VLLM_GR_REPO}
-  full_name: JiusiServe/vllm-gr
+  full_name: vllm-project/vllm-gr
   aliases:
   - vllm-gr
   - vllm_gr
   - JiusiServe/vllm-gr
+  - vllm-project/vllm-gr
   default_branch: main
   language: python
 knowledge:
-  source: JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee
+  source: vllm-project/vllm-gr@6c375e169da6d59fe9077cd89086e4cbd204347a
   repo_subdir: repos/vllm-gr
   briefing_docs:
   - repos/vllm-gr/_index.md
@@ -23,6 +24,10 @@ modules:
     local_paths:
     - vllm_gr/v1/engine/
     - vllm_gr/v1/core/
+    - vllm_gr/v1/beam/
+    - tests/v1/beam/
+    - tests/v1/core/
+    - tests/v1/engine/
     wave: 1
     risk: high
   beam_proc:
@@ -53,6 +58,39 @@ modules:
     - .pre-commit-config.yaml
     - tools/pre_commit/
     - tests/packaging/
+    wave: 1
+    risk: high
+  worker:
+    local_paths:
+    - vllm_gr/v1/worker/
+    - tests/v1/worker/
+    - tests/e2e/test_onerec_sessions_npu.py
+    wave: 1
+    risk: high
+  platforms:
+    local_paths:
+    - vllm_gr/platforms/
+    - tests/v1/test_compat_npu.py
+    - docs/design/patch_inventory.yaml
+    wave: 1
+    risk: high
+  ops:
+    local_paths:
+    - vllm_gr/ops/
+    - tests/ops/
+    - tests/kernels/
+    wave: 1
+    risk: high
+  config:
+    local_paths:
+    - vllm_gr/config/
+    - tests/config/
+    wave: 1
+    risk: high
+  constraints:
+    local_paths:
+    - vllm_gr/constraints/
+    - tests/constraints/
     wave: 1
     risk: high
 review_routes:
@@ -104,6 +142,57 @@ review_routes:
 - prefix: tests/packaging/
   owner: packaging
   doc: repos/vllm-gr/components/packaging/architecture.md
+- prefix: vllm_gr/v1/worker/
+  owner: worker
+  doc: repos/vllm-gr/components/worker/architecture.md
+- prefix: tests/v1/worker/
+  owner: worker
+  doc: repos/vllm-gr/components/worker/architecture.md
+- prefix: tests/e2e/test_onerec_sessions_npu.py
+  owner: worker
+  doc: repos/vllm-gr/components/worker/architecture.md
+- prefix: vllm_gr/platforms/
+  owner: platforms
+  doc: repos/vllm-gr/components/platforms/architecture.md
+- prefix: tests/v1/test_compat_npu.py
+  owner: platforms
+  doc: repos/vllm-gr/components/platforms/architecture.md
+- prefix: docs/design/patch_inventory.yaml
+  owner: platforms
+  doc: repos/vllm-gr/components/platforms/architecture.md
+- prefix: vllm_gr/ops/
+  owner: ops
+  doc: repos/vllm-gr/components/ops/architecture.md
+- prefix: tests/ops/
+  owner: ops
+  doc: repos/vllm-gr/components/ops/architecture.md
+- prefix: tests/kernels/
+  owner: ops
+  doc: repos/vllm-gr/components/ops/architecture.md
+- prefix: vllm_gr/config/
+  owner: config
+  doc: repos/vllm-gr/components/config/architecture.md
+- prefix: tests/config/
+  owner: config
+  doc: repos/vllm-gr/components/config/architecture.md
+- prefix: vllm_gr/constraints/
+  owner: constraints
+  doc: repos/vllm-gr/components/constraints/architecture.md
+- prefix: tests/constraints/
+  owner: constraints
+  doc: repos/vllm-gr/components/constraints/architecture.md
+- prefix: vllm_gr/v1/beam/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: tests/v1/beam/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: tests/v1/core/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: tests/v1/engine/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
 validation:
   test_manifest_sources:
   - .github/workflows/

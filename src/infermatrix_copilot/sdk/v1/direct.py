@@ -428,7 +428,8 @@ class DirectClient:
         from ...direct_routing import _normalize_repo
         from ...kb_service.repo_spec import list_snapshot_repos, resolve_snapshot_repo
         binding = resolve_snapshot_repo(view, alias)
-        if binding is None and alias.replace("_", "-").casefold() not in {
+        canonical = _normalize_repo(alias, view)
+        if binding is None and canonical.casefold() not in {
             item.repo_id.casefold() for item in list_snapshot_repos(view)
         }:
             raise UnsupportedRepositoryError(f"unsupported repository: {alias!r}")
@@ -447,7 +448,7 @@ class DirectClient:
                     f"changed path must be repository-relative: {item.path!r}"
                 )
             changed_files.append(path.as_posix())
-        return _normalize_repo(alias, view), changed_files
+        return canonical, changed_files
 
     @with_containment
     def open_knowledge_context(self, request: DirectReviewRequest, *, budget=None) -> dict:
