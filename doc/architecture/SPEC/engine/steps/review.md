@@ -1,6 +1,6 @@
 # engine/steps/review/ —— 规范
 
-<!-- verified-against: 2026-12-14 -->
+<!-- verified-against: 2026-12-15 -->
 
 `patch gate + PR review + quality（9 个源文件） · step 库（评审） · refactor-status: ok`
 
@@ -162,8 +162,13 @@ isolated snapshot reviews perform no GitHub feedback lookup.
 
 The host verifies claim evidence against the pinned source or raw CI log
 records tied to the reviewed revision. A verified acceptance requirement can
-affect the verdict. When the caller requests `include_score`, missing required
-artifacts zero the claim-evidence dimension. An unverified claim beside a
+affect the verdict. When the caller requests `include_score`, confirmed missing or
+mismatched records zero the claim-evidence dimension. Otherwise an inaccessible
+required record leaves the dimension unassessed at full weight. The numeric
+lower bound remains provisional even at 80/100. Reviewers should verify
+existing records before requesting a new run. Queue time alone has no
+deduction. Recheck prior conflicts on the current pair and accept existing
+tests that reproduce the defect before the fix and pass afterward. An unverified claim beside a
 verified one caps that dimension at 7/10. An unassessed dimension contributes zero at its
 full weight and carries `assessment_status: "unassessed"` without an evidence
 citation. A scored review always has a numeric total, including 0 when all
