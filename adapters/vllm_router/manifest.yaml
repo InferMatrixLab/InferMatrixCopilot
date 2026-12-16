@@ -1,5 +1,4 @@
-# Points InferMatrixCopilot at the vllm-project/router issue-priority rules.
-# Source modules and a checkout pin are not declared here.
+# Keep the fallback review routes aligned with knowledge/repos/vllm-router/_routes.yaml.
 name: vllm_router
 status: active
 created_by: human
@@ -17,11 +16,457 @@ repo:
   default_branch: main
 
 knowledge:
-  source: vllm-project/router
+  source: vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f
   repo_subdir: repos/vllm-router
   briefing_docs:
   - repos/vllm-router/bug/rules.md
   - repos/vllm-router/_index.md
+
+modules:
+  kv_discovery:
+    local_paths:
+      - src/kv_index/source/
+      - tests/python/e2e/acc/test_kv_event
+      - tests/python/e2e/acc/test_kv_recovery
+      - tests/python/e2e/acc/kv_events.py
+    wave: 1
+    risk: high
+  kv_index:
+    local_paths:
+      - src/kv_index/config
+      - src/kv_index/layout/
+      - src/kv_index/mod.rs
+      - src/kv_index/observation/
+      - src/kv_index/request_hash.rs
+      - src/kv_index/routing_provider.rs
+      - src/kv_index/storage/
+      - src/kv_index/types.rs
+      - src/policies/kv_aware.rs
+      - docs/load_balancing/kv_
+      - tests/python/e2e/acc/test_kv_credit
+      - tests/python/e2e/acc/test_kv_hash
+      - tests/python/integration/load_balancing/test_kv_aware
+      - tests/python/integration/load_balancing/cases/kv_aware
+      - tests/python/e2e/function/kv_aware/
+      - tests/python/unit/test_kv_aware
+      - tests/rust/common/grpc_kv_fixture.rs
+      - tests/python/unit/test_deepseek_v4_tiny_checkpoint.py
+    wave: 1
+    risk: high
+  worker_layout:
+    local_paths:
+      - py_src/vllm_router/worker_kv_layout/
+      - tests/python/test_worker_kv_layout.py
+    wave: 1
+    risk: high
+  backend:
+    local_paths:
+      - src/backend/
+      - src/tokenizer/
+      - docs/backend/
+      - docs/benchmarks/grpc_
+      - scripts/backend/
+      - benches/backend/
+      - benches/tokenizer
+      - tests/rust/grpc_completion
+      - tests/rust/grpc_frontend
+      - tests/rust/grpc_policy
+      - tests/rust/grpc_vs_http
+      - tests/rust/completion_preparation.rs
+      - tests/rust/test_chat_template
+      - tests/rust/tokenizer
+      - tests/rust/common/mock_vllm_rs.rs
+      - tests/rust/common/grpc_frontend_fixture.rs
+    wave: 1
+    risk: high
+  pd_routing:
+    local_paths:
+      - src/routers/http/pd_
+      - src/routers/http/vllm_pd_router.rs
+      - src/routers/http/epd.rs
+      - src/routers/http/logprobs_merge.rs
+      - src/routers/http/usage_
+      - docs/epd.md
+      - tests/rust/grpc_pd_
+      - tests/rust/test_pd_routing.rs
+      - tests/rust/test_pd_warm_remote.rs
+      - tests/rust/test_epd_
+      - tests/rust/test_sticky_least_loaded_pd.rs
+      - tests/rust/common/epd/
+      - tests/python/e2e/pd_disagg_vllm/
+      - tests/python/e2e/test_pd_router.py
+      - tests/python/integration/test_grpc_pd_
+      - tests/python/integration/test_pd_
+      - tests/python/unit/test_pd_lifecycle.py
+      - tests/python/unit/test_grpc_pd_ports.py
+      - tests/python/unit/test_moriio_probe_options.py
+    wave: 1
+    risk: high
+  http_routing:
+    local_paths:
+      - src/routers/factory.rs
+      - src/routers/mod.rs
+      - src/routers/router_manager.rs
+      - src/routers/header_utils.rs
+      - src/data_connector/
+      - src/routers/http/completion_
+      - src/routers/http/dp_utils.rs
+      - src/routers/http/mod.rs
+      - src/routers/http/openai_router.rs
+      - src/routers/http/program_adapter.rs
+      - src/routers/http/response_usage.rs
+      - src/routers/http/router.rs
+      - src/routers/http/sse.rs
+      - tests/rust/responses_api_test.rs
+      - tests/rust/streaming_tests.rs
+      - tests/rust/test_openai_routing.rs
+      - tests/rust/test_transparent_proxy_routing.rs
+      - tests/rust/test_dp_routing.rs
+      - tests/python/e2e/test_regular_router.py
+      - tests/rust/routing_edge_cases_test.rs
+      - tests/python/unit/test_completion_validation.py
+    wave: 1
+    risk: high
+  workers:
+    local_paths:
+      - src/core/
+      - src/service_discovery.rs
+      - src/routers/http/vllm_service_discovery.rs
+      - tests/worker_health_
+      - tests/python/integration/test_worker_management.py
+      - tests/python/integration/test_service_discovery_shim.py
+      - tests/python/integration/test_circuit_breaker.py
+      - tests/python/integration/test_retries.py
+      - tests/python/integration/test_fault_tolerance.py
+      - tests/python/unit/test_worker_startup.py
+    wave: 1
+    risk: high
+  policies:
+    local_paths:
+      - src/policies/cache_aware.rs
+      - src/policies/consistent_hash.rs
+      - src/policies/factory.rs
+      - src/policies/hash_key.rs
+      - src/policies/least_load.rs
+      - src/policies/mod.rs
+      - src/policies/power_of_two.rs
+      - src/policies/random.rs
+      - src/policies/registry.rs
+      - src/policies/rendezvous_hash.rs
+      - src/policies/round_robin.rs
+      - src/policies/sticky_least_loaded.rs
+      - src/session_affinity.rs
+      - src/tree.rs
+      - src/request_identity.rs
+      - docs/load_balancing/README.md
+      - tests/rust/policy_registry_integration.rs
+      - tests/rust/test_consistent_hash_policy.rs
+      - tests/rust/cache_aware_backward_compat_test.rs
+      - tests/python/test_consistent_hash_policy.py
+      - tests/python/integration/load_balancing/test_cache_aware.py
+      - tests/python/integration/load_balancing/test_power_of_two.py
+      - tests/python/integration/load_balancing/test_random.py
+      - tests/python/integration/load_balancing/test_round_robin.py
+    wave: 1
+    risk: high
+  program_scheduling:
+    local_paths:
+      - src/program_scheduling/
+      - src/token_estimator.rs
+      - docs/program_scheduling/
+      - tests/rust/test_pd_program_scheduling.rs
+      - scripts/e2e_output_length_replay.py
+    wave: 1
+    risk: high
+  configuration:
+    local_paths:
+      - src/config/
+      - src/main.rs
+      - src/lib.rs
+      - py_src/vllm_router/__init__.py
+      - py_src/vllm_router/launch_router.py
+      - py_src/vllm_router/router.py
+      - py_src/vllm_router/router_args.py
+      - docs/cli_reference.md
+      - scripts/check_cli_reference.py
+      - tests/python/test_launch_router.py
+      - tests/python/unit/test_arg_parser.py
+      - tests/python/unit/test_router_config.py
+      - tests/python/unit/test_startup_sequence.py
+      - tests/python/unit/test_validation.py
+    wave: 1
+    risk: high
+  api:
+    local_paths:
+      - src/server.rs
+      - src/protocols/
+      - src/middleware.rs
+      - src/wasm_middleware.rs
+      - wit/
+      - examples/wasm_middleware/
+      - tests/rust/api_endpoints_test.rs
+      - tests/rust/request_formats_test.rs
+      - tests/rust/test_wasm_middleware.rs
+      - tests/rust/test_prompt_input.rs
+      - tests/python/integration/test_api_auth.py
+      - tests/python/integration/test_payload_size.py
+      - tests/python/integration/test_rate_limiting.py
+      - tests/python/integration/test_wasm_middleware.py
+      - tests/rust/test_admission_fallback.rs
+      - src/handler.rs
+      - src/types.rs
+      - src/routes/
+      - src/utils/
+      - tests/rust/test_extra_args_chat.rs
+      - tests/test_multimodal_content.rs
+    wave: 1
+    risk: high
+  observability:
+    local_paths:
+      - src/metrics.rs
+      - src/logging.rs
+      - src/otel_
+      - tests/rust/otel_
+      - benches/otel_disabled_path.rs
+      - src/logger.rs
+      - src/debug_pause.rs
+    wave: 1
+    risk: medium
+  mini_lb:
+    local_paths:
+      - py_src/vllm_router/mini_lb.py
+    wave: 1
+    risk: medium
+  ci:
+    local_paths:
+      - .buildkite/
+      - .github/workflows/
+      - .pre-commit-config.yaml
+      - Cargo.toml
+      - Cargo.lock
+      - pyproject.toml
+      - MANIFEST.in
+      - setup.py
+      - docker/
+      - py_src/vllm_router/version.py
+      - tools/pre_commit/
+      - tests/python/buildkite/
+      - tests/python/unit/test_check_test_marks.py
+      - tests/python/unit/test_rust_coverage_script.py
+      - tests/python/run_suite.py
+      - pytest.ini
+      - scripts/setup-sccache.sh
+      - tests/python/unit/test_mark.py
+    wave: 1
+    risk: high
+  performance:
+    local_paths:
+      - tests/python/e2e/perf/
+      - tests/python/unit/test_perf_
+      - tests/python/unit/test_router_policy_
+      - benches/request_processing.rs
+      - benches/routing_input.rs
+      - docs/benchmarks/router_overhead.md
+      - tests/rust/bench
+      - tests/rust/router_overhead_bench.rs
+      - tests/rust/common/bench_
+      - scripts/run_benchmarks.py
+      - scripts/post_benchmark_comment.py
+    wave: 1
+    risk: medium
+
+review_routes:
+  - {prefix: src/kv_index/source/, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/architecture.md}
+  - {prefix: tests/python/e2e/acc/test_kv_event, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/architecture.md}
+  - {prefix: tests/python/e2e/acc/test_kv_recovery, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/architecture.md}
+  - {prefix: tests/python/e2e/acc/kv_events.py, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/architecture.md}
+  - {prefix: src/metrics.rs, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: src/logging.rs, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: src/otel_, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: tests/rust/otel_, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: benches/otel_disabled_path.rs, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: src/logger.rs, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: src/debug_pause.rs, owner: observability, doc: repos/vllm-router/components/observability/architecture.md}
+  - {prefix: src/kv_index/config, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/layout/, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/mod.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/observation/, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/request_hash.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/routing_provider.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/storage/, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/kv_index/types.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: src/policies/kv_aware.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: docs/load_balancing/kv_, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/e2e/acc/test_kv_credit, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/e2e/acc/test_kv_hash, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/test_kv_aware, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/cases/kv_aware, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/e2e/function/kv_aware/, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/unit/test_kv_aware, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/rust/common/grpc_kv_fixture.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: tests/python/unit/test_deepseek_v4_tiny_checkpoint.py, owner: kv-index, doc: repos/vllm-router/components/kv-index/architecture.md}
+  - {prefix: py_src/vllm_router/worker_kv_layout/, owner: worker-layout, doc: repos/vllm-router/components/worker-layout/architecture.md}
+  - {prefix: tests/python/test_worker_kv_layout.py, owner: worker-layout, doc: repos/vllm-router/components/worker-layout/architecture.md}
+  - {prefix: src/backend/, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: src/tokenizer/, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: docs/backend/, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: docs/benchmarks/grpc_, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: scripts/backend/, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: benches/backend/, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: benches/tokenizer, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/grpc_completion, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/grpc_frontend, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/grpc_policy, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/grpc_vs_http, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/completion_preparation.rs, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/test_chat_template, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/tokenizer, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/common/mock_vllm_rs.rs, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: tests/rust/common/grpc_frontend_fixture.rs, owner: backend, doc: repos/vllm-router/components/backend/architecture.md}
+  - {prefix: src/routers/http/pd_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: src/routers/http/vllm_pd_router.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: src/routers/http/epd.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: src/routers/http/logprobs_merge.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: src/routers/http/usage_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: docs/epd.md, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/grpc_pd_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/test_pd_routing.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/test_pd_warm_remote.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/test_epd_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/test_sticky_least_loaded_pd.rs, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/rust/common/epd/, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/e2e/pd_disagg_vllm/, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/e2e/test_pd_router.py, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/integration/test_grpc_pd_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/integration/test_pd_, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/unit/test_pd_lifecycle.py, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/unit/test_grpc_pd_ports.py, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: tests/python/unit/test_moriio_probe_options.py, owner: pd-routing, doc: repos/vllm-router/components/pd-routing/architecture.md}
+  - {prefix: src/routers/factory.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/mod.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/router_manager.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/header_utils.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/data_connector/, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/completion_, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/dp_utils.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/mod.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/openai_router.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/program_adapter.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/response_usage.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/router.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/routers/http/sse.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/responses_api_test.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/streaming_tests.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/test_openai_routing.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/test_transparent_proxy_routing.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/test_dp_routing.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/python/e2e/test_regular_router.py, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/rust/routing_edge_cases_test.rs, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: tests/python/unit/test_completion_validation.py, owner: http-routing, doc: repos/vllm-router/components/http-routing/architecture.md}
+  - {prefix: src/core/, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: src/service_discovery.rs, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: src/routers/http/vllm_service_discovery.rs, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/worker_health_, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/integration/test_worker_management.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/integration/test_service_discovery_shim.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/integration/test_circuit_breaker.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/integration/test_retries.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/integration/test_fault_tolerance.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: tests/python/unit/test_worker_startup.py, owner: workers, doc: repos/vllm-router/components/workers/architecture.md}
+  - {prefix: src/policies/cache_aware.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/consistent_hash.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/factory.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/hash_key.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/least_load.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/mod.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/power_of_two.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/random.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/registry.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/rendezvous_hash.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/round_robin.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/policies/sticky_least_loaded.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/session_affinity.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/tree.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/request_identity.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: docs/load_balancing/README.md, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/rust/policy_registry_integration.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/rust/test_consistent_hash_policy.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/rust/cache_aware_backward_compat_test.rs, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/python/test_consistent_hash_policy.py, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/test_cache_aware.py, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/test_power_of_two.py, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/test_random.py, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: tests/python/integration/load_balancing/test_round_robin.py, owner: policies, doc: repos/vllm-router/components/policies/architecture.md}
+  - {prefix: src/program_scheduling/, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/architecture.md}
+  - {prefix: src/token_estimator.rs, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/architecture.md}
+  - {prefix: docs/program_scheduling/, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/architecture.md}
+  - {prefix: tests/rust/test_pd_program_scheduling.rs, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/architecture.md}
+  - {prefix: scripts/e2e_output_length_replay.py, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/architecture.md}
+  - {prefix: src/config/, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: src/main.rs, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: src/lib.rs, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: py_src/vllm_router/__init__.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: py_src/vllm_router/launch_router.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: py_src/vllm_router/router.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: py_src/vllm_router/router_args.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: docs/cli_reference.md, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: scripts/check_cli_reference.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: tests/python/test_launch_router.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: tests/python/unit/test_arg_parser.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: tests/python/unit/test_router_config.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: tests/python/unit/test_startup_sequence.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: tests/python/unit/test_validation.py, owner: configuration, doc: repos/vllm-router/components/configuration/architecture.md}
+  - {prefix: src/server.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/protocols/, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/middleware.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/wasm_middleware.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: wit/, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: examples/wasm_middleware/, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/api_endpoints_test.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/request_formats_test.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/test_wasm_middleware.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/test_prompt_input.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/python/integration/test_api_auth.py, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/python/integration/test_payload_size.py, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/python/integration/test_rate_limiting.py, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/python/integration/test_wasm_middleware.py, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/test_admission_fallback.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/handler.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/types.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/routes/, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: src/utils/, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/rust/test_extra_args_chat.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: tests/test_multimodal_content.rs, owner: api, doc: repos/vllm-router/components/api/architecture.md}
+  - {prefix: py_src/vllm_router/mini_lb.py, owner: mini-lb, doc: repos/vllm-router/components/mini-lb/architecture.md}
+  - {prefix: .buildkite/, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: .github/workflows/, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: .pre-commit-config.yaml, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: Cargo.toml, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: Cargo.lock, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: pyproject.toml, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: MANIFEST.in, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: setup.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: docker/, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: py_src/vllm_router/version.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tools/pre_commit/, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/buildkite/, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/unit/test_check_test_marks.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/unit/test_rust_coverage_script.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/run_suite.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: pytest.ini, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: scripts/setup-sccache.sh, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/unit/test_mark.py, owner: ci, doc: repos/vllm-router/ci/architecture.md}
+  - {prefix: tests/python/e2e/perf/, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: tests/python/unit/test_perf_, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: tests/python/unit/test_router_policy_, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: benches/request_processing.rs, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: benches/routing_input.rs, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: docs/benchmarks/router_overhead.md, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: tests/rust/bench, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: tests/rust/router_overhead_bench.rs, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: tests/rust/common/bench_, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: scripts/run_benchmarks.py, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
+  - {prefix: scripts/post_benchmark_comment.py, owner: performance, doc: repos/vllm-router/components/performance/architecture.md}
 
 push:
   default_remote: origin

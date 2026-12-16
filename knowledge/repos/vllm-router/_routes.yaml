@@ -1,0 +1,255 @@
+schema_version: 1
+# Direct keeps the first three description hits. Prefer specific event and
+# telemetry signals over policy names that often appear in test matrices.
+owners:
+  - owner: kv-discovery
+    path: repos/vllm-router/components/kv-discovery/architecture.md
+    signals: [KV event sources, KV event replay, external DP event ranks, KV subscriber]
+    scope_prefixes:
+      - src/kv_index/source/
+      - tests/python/e2e/acc/test_kv_event
+      - tests/python/e2e/acc/test_kv_recovery
+      - tests/python/e2e/acc/kv_events.py
+  - owner: observability
+    path: repos/vllm-router/components/observability/architecture.md
+    signals: [OpenTelemetry, OTEL, Prometheus, metric labels, metrics cardinality]
+    scope_prefixes:
+      - src/metrics.rs
+      - src/logging.rs
+      - src/otel_
+      - tests/rust/otel_
+      - benches/otel_disabled_path.rs
+      - src/logger.rs
+      - src/debug_pause.rs
+  - owner: kv-index
+    path: repos/vllm-router/components/kv-index/architecture.md
+    signals: [kv-aware, KV cache index, KV placement, KV credit, KV lookup]
+    scope_prefixes:
+      - src/kv_index/config
+      - src/kv_index/layout/
+      - src/kv_index/mod.rs
+      - src/kv_index/observation/
+      - src/kv_index/request_hash.rs
+      - src/kv_index/routing_provider.rs
+      - src/kv_index/storage/
+      - src/kv_index/types.rs
+      - src/policies/kv_aware.rs
+      - docs/load_balancing/kv_
+      - tests/python/e2e/acc/test_kv_credit
+      - tests/python/e2e/acc/test_kv_hash
+      - tests/python/integration/load_balancing/test_kv_aware
+      - tests/python/integration/load_balancing/cases/kv_aware
+      - tests/python/e2e/function/kv_aware/
+      - tests/python/unit/test_kv_aware
+      - tests/rust/common/grpc_kv_fixture.rs
+      - tests/python/unit/test_deepseek_v4_tiny_checkpoint.py
+  - owner: worker-layout
+    path: repos/vllm-router/components/worker-layout/architecture.md
+    signals: [worker kv layout, kv routing capabilities, KvCapabilitiesPlugin]
+    scope_prefixes:
+      - py_src/vllm_router/worker_kv_layout/
+      - tests/python/test_worker_kv_layout.py
+  - owner: backend
+    path: repos/vllm-router/components/backend/architecture.md
+    signals: [grpc backend, grpc frontend, encode cache, tokenizer cache, grpc chat, grpc completions, FinishInfo]
+    scope_prefixes:
+      - src/backend/
+      - src/tokenizer/
+      - docs/backend/
+      - docs/benchmarks/grpc_
+      - scripts/backend/
+      - benches/backend/
+      - benches/tokenizer
+      - tests/rust/grpc_completion
+      - tests/rust/grpc_frontend
+      - tests/rust/grpc_policy
+      - tests/rust/grpc_vs_http
+      - tests/rust/completion_preparation.rs
+      - tests/rust/test_chat_template
+      - tests/rust/tokenizer
+      - tests/rust/common/mock_vllm_rs.rs
+      - tests/rust/common/grpc_frontend_fixture.rs
+  - owner: pd-routing
+    path: repos/vllm-router/components/pd-routing/architecture.md
+    signals: [pd disaggregation, prefill decode, epd, pd dispatch, pd routing, disaggregated prefill, prefill and decode]
+    scope_prefixes:
+      - src/routers/http/pd_
+      - src/routers/http/vllm_pd_router.rs
+      - src/routers/http/epd.rs
+      - src/routers/http/logprobs_merge.rs
+      - src/routers/http/usage_
+      - docs/epd.md
+      - tests/rust/grpc_pd_
+      - tests/rust/test_pd_routing.rs
+      - tests/rust/test_pd_warm_remote.rs
+      - tests/rust/test_epd_
+      - tests/rust/test_sticky_least_loaded_pd.rs
+      - tests/rust/common/epd/
+      - tests/python/e2e/pd_disagg_vllm/
+      - tests/python/e2e/test_pd_router.py
+      - tests/python/integration/test_grpc_pd_
+      - tests/python/integration/test_pd_
+      - tests/python/unit/test_pd_lifecycle.py
+      - tests/python/unit/test_grpc_pd_ports.py
+      - tests/python/unit/test_moriio_probe_options.py
+  - owner: http-routing
+    path: repos/vllm-router/components/http-routing/architecture.md
+    signals: [transparent proxy, HTTP routing, regular HTTP, HTTP completion, SSE forwarding]
+    scope_prefixes:
+      - src/routers/factory.rs
+      - src/routers/mod.rs
+      - src/routers/router_manager.rs
+      - src/routers/header_utils.rs
+      - src/data_connector/
+      - src/routers/http/completion_
+      - src/routers/http/dp_utils.rs
+      - src/routers/http/mod.rs
+      - src/routers/http/openai_router.rs
+      - src/routers/http/program_adapter.rs
+      - src/routers/http/response_usage.rs
+      - src/routers/http/router.rs
+      - src/routers/http/sse.rs
+      - tests/rust/responses_api_test.rs
+      - tests/rust/streaming_tests.rs
+      - tests/rust/test_openai_routing.rs
+      - tests/rust/test_transparent_proxy_routing.rs
+      - tests/rust/test_dp_routing.rs
+      - tests/python/e2e/test_regular_router.py
+      - tests/rust/routing_edge_cases_test.rs
+      - tests/python/unit/test_completion_validation.py
+  - owner: workers
+    path: repos/vllm-router/components/workers/architecture.md
+    signals: [worker registry, worker registration, health check, circuit breaker, service discovery, worker load, worker lifecycle]
+    scope_prefixes:
+      - src/core/
+      - src/service_discovery.rs
+      - src/routers/http/vllm_service_discovery.rs
+      - tests/worker_health_
+      - tests/python/integration/test_worker_management.py
+      - tests/python/integration/test_service_discovery_shim.py
+      - tests/python/integration/test_circuit_breaker.py
+      - tests/python/integration/test_retries.py
+      - tests/python/integration/test_fault_tolerance.py
+      - tests/python/unit/test_worker_startup.py
+  - owner: policies
+    path: repos/vllm-router/components/policies/architecture.md
+    signals: [consistent hash, rendezvous hash, least load, session affinity, round robin, power of two, sticky least loaded]
+    scope_prefixes:
+      - src/policies/cache_aware.rs
+      - src/policies/consistent_hash.rs
+      - src/policies/factory.rs
+      - src/policies/hash_key.rs
+      - src/policies/least_load.rs
+      - src/policies/mod.rs
+      - src/policies/power_of_two.rs
+      - src/policies/random.rs
+      - src/policies/registry.rs
+      - src/policies/rendezvous_hash.rs
+      - src/policies/round_robin.rs
+      - src/policies/sticky_least_loaded.rs
+      - src/session_affinity.rs
+      - src/tree.rs
+      - src/request_identity.rs
+      - docs/load_balancing/README.md
+      - tests/rust/policy_registry_integration.rs
+      - tests/rust/test_consistent_hash_policy.rs
+      - tests/rust/cache_aware_backward_compat_test.rs
+      - tests/python/test_consistent_hash_policy.py
+      - tests/python/integration/load_balancing/test_cache_aware.py
+      - tests/python/integration/load_balancing/test_power_of_two.py
+      - tests/python/integration/load_balancing/test_random.py
+      - tests/python/integration/load_balancing/test_round_robin.py
+  - owner: program-scheduling
+    path: repos/vllm-router/components/program-scheduling/architecture.md
+    signals: [program scheduling, program scheduler, progress ttl, RequestPool, global queue]
+    scope_prefixes:
+      - src/program_scheduling/
+      - src/token_estimator.rs
+      - docs/program_scheduling/
+      - tests/rust/test_pd_program_scheduling.rs
+      - scripts/e2e_output_length_replay.py
+  - owner: configuration
+    path: repos/vllm-router/components/configuration/architecture.md
+    signals: [RouterArgs, ConfigValidator, CLI reference, router config, PyO3]
+    scope_prefixes:
+      - src/config/
+      - src/main.rs
+      - src/lib.rs
+      - py_src/vllm_router/__init__.py
+      - py_src/vllm_router/launch_router.py
+      - py_src/vllm_router/router.py
+      - py_src/vllm_router/router_args.py
+      - docs/cli_reference.md
+      - scripts/check_cli_reference.py
+      - tests/python/test_launch_router.py
+      - tests/python/unit/test_arg_parser.py
+      - tests/python/unit/test_router_config.py
+      - tests/python/unit/test_startup_sequence.py
+      - tests/python/unit/test_validation.py
+  - owner: api
+    path: repos/vllm-router/components/api/architecture.md
+    signals: [WASM middleware, request validation, request body limit, rate limiting, API key validation]
+    scope_prefixes:
+      - src/server.rs
+      - src/protocols/
+      - src/middleware.rs
+      - src/wasm_middleware.rs
+      - wit/
+      - examples/wasm_middleware/
+      - tests/rust/api_endpoints_test.rs
+      - tests/rust/request_formats_test.rs
+      - tests/rust/test_wasm_middleware.rs
+      - tests/rust/test_prompt_input.rs
+      - tests/python/integration/test_api_auth.py
+      - tests/python/integration/test_payload_size.py
+      - tests/python/integration/test_rate_limiting.py
+      - tests/python/integration/test_wasm_middleware.py
+      - tests/rust/test_admission_fallback.rs
+      - src/handler.rs
+      - src/types.rs
+      - src/routes/
+      - src/utils/
+      - tests/rust/test_extra_args_chat.rs
+      - tests/test_multimodal_content.rs
+  - owner: mini-lb
+    path: repos/vllm-router/components/mini-lb/architecture.md
+    signals: [MiniLB, mini lb, MiniLoadBalancer]
+    scope_prefixes:
+      - py_src/vllm_router/mini_lb.py
+  - owner: ci
+    path: repos/vllm-router/ci/architecture.md
+    signals: [Buildkite pipeline, CI pipeline, wheel build, release pipeline, upload_pipeline]
+    scope_prefixes:
+      - .buildkite/
+      - .github/workflows/
+      - .pre-commit-config.yaml
+      - Cargo.toml
+      - Cargo.lock
+      - pyproject.toml
+      - MANIFEST.in
+      - setup.py
+      - docker/
+      - py_src/vllm_router/version.py
+      - tools/pre_commit/
+      - tests/python/buildkite/
+      - tests/python/unit/test_check_test_marks.py
+      - tests/python/unit/test_rust_coverage_script.py
+      - tests/python/run_suite.py
+      - pytest.ini
+      - scripts/setup-sccache.sh
+      - tests/python/unit/test_mark.py
+  - owner: performance
+    path: repos/vllm-router/components/performance/architecture.md
+    signals: [performance baseline, benchmark baseline, baseline metrics, performance thresholds, benchmark harness]
+    scope_prefixes:
+      - tests/python/e2e/perf/
+      - tests/python/unit/test_perf_
+      - tests/python/unit/test_router_policy_
+      - benches/request_processing.rs
+      - benches/routing_input.rs
+      - docs/benchmarks/router_overhead.md
+      - tests/rust/bench
+      - tests/rust/router_overhead_bench.rs
+      - tests/rust/common/bench_
+      - scripts/run_benchmarks.py
+      - scripts/post_benchmark_comment.py
