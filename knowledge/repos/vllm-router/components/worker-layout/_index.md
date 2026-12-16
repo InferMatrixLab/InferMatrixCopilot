@@ -17,6 +17,7 @@ sources:
 
 | 任务 | 入口 |
 |---|---|
+| 逐 rank 报告、哈希契约和尾部丢弃的判定条件 | [评审规则](rules.md) |
 | vLLM 引擎的逐 rank 报告与 HTTP 能力端点 | [架构与验证](architecture.md) |
 | 核对其他模块的职责 | [组件索引](../_index.md) |
 

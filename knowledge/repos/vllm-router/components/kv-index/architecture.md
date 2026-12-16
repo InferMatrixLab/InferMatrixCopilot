@@ -37,9 +37,9 @@ KV 索引把[已接入的事件源](../kv-discovery/architecture.md)提供的页
 
 ## Direct review map
 
-- 改动 `src/kv_index/request_hash.rs` 或 `routing_provider.rs` 时，核对根哈希、分块、LoRA、图像身份和 provider。用相同 tokens、不同 provider 的用例检查请求内缓存隔离。
+- 改动 `src/kv_index/request_hash.rs` 或 `routing_provider.rs` 时，核对根哈希、分块、LoRA、图像身份和匹配提供者。
 - 在 `src/kv_index/layout/restore.rs` 追踪缓存组边界缩短后的窗口重算。对照 `layout/tests.rs` 的 `sliding_window_is_rechecked_after_checkpoint_rewinds`。在 `storage/source_transaction.rs` 检查同一来源的多组快照一致性。
-- 从 `src/policies/kv_aware.rs` 的 `select_worker_inner` 追到 `pin_credit` 和预留。检查亲和命中时有无本 worker 的缓存证据，注册更换或证据撤销后是否重算，区分缺失输入与已知空输入。P/D 还要核对 Prefill 与 Decode 各自的计价与验证分支。
+- 从 `src/policies/kv_aware.rs` 的 `select_worker_inner` 追到 `pin_credit` 和预留。亲和命中需要核对本 worker 的缓存证据，P/D 分别核对 Prefill 与 Decode 的计价分支。计价回退与复用边界见[评审规则](rules.md)。
 
 ## 怎样验证
 

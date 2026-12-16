@@ -25,6 +25,7 @@ sources:
 
 | 遇到什么 | 查看哪里 |
 |---|---|
+| 框架头优先级、多轮接入证据、重试与取消 | [Program 评审规则](rules.md) |
 | 请求排队不前、同一 Program 跨轮错绑、过期观测或取消后容量异常 | [Program 请求与放置生命周期](architecture.md) |
 | HTTP 请求字段映射、流式响应结算、P/D 传输 | [组件地图](../_index.md) 中的 http-routing 或 pd-routing |
 

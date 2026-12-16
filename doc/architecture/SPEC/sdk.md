@@ -1,11 +1,15 @@
 # sdk/ —— 规范
 
-<!-- verified-against: 2026-12-14 -->
+<!-- verified-against: 2026-12-16 -->
 
 
 `Python SDK v1 · 跨仓库唯一 typed 边界 · refactor-status: ok`
 
 ## 职责
+
+Direct 使用与 MCP 一致的仓库名解析。优先选择当前知识视图登记的仓库，再解析适配器
+声明的别名或完整仓库名。解析结果须在当前视图中可用。适配器声明完整仓库名且请求
+提供 `full_name` 时，完整名和别名必须解析到同一仓库，防止其他组织的同名仓库误命中。
 
 `DirectReviewPlan.related_knowledge` 是有默认空字典的增量字段，与 MCP 提供同一有界背景。
 每个相关文档另带内容寻址的 `document` 引用，路径保持知识相对 ID；后续读取使用原

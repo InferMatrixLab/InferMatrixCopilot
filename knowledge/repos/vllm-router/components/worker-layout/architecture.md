@@ -27,7 +27,7 @@ sources:
 ## Direct review map
 
 - 在 `py_src/vllm_router/worker_kv_layout/engine_layout.py` 追踪运行时 block size、混合缓存组、尾部丢弃策略以及未知布局的处理。
-- 在 `http_endpoint.py` 验证事件端点已有实现、报告重复、发布者重启和来源短暂失效。核对无可用来源的 404、无效报告或布局冲突的 422，确保恢复后读到新布局。
+- 检查 `http_endpoint.py` 如何保留已有事件端点、核对发布者和刷新缓存。导出契约与失败响应见[评审规则](rules.md)。
 
 ## 怎样验证
 

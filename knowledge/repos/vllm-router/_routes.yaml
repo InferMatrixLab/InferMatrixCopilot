@@ -3,7 +3,7 @@ schema_version: 1
 # telemetry signals over policy names that often appear in test matrices.
 owners:
   - owner: kv-discovery
-    path: repos/vllm-router/components/kv-discovery/architecture.md
+    path: repos/vllm-router/components/kv-discovery/rules.md
     signals: [KV event sources, KV event replay, external DP event ranks, KV subscriber]
     scope_prefixes:
       - src/kv_index/source/
@@ -11,7 +11,7 @@ owners:
       - tests/python/e2e/acc/test_kv_recovery
       - tests/python/e2e/acc/kv_events.py
   - owner: observability
-    path: repos/vllm-router/components/observability/architecture.md
+    path: repos/vllm-router/components/observability/rules.md
     signals: [OpenTelemetry, OTEL, Prometheus, metric labels, metrics cardinality]
     scope_prefixes:
       - src/metrics.rs
@@ -22,7 +22,7 @@ owners:
       - src/logger.rs
       - src/debug_pause.rs
   - owner: kv-index
-    path: repos/vllm-router/components/kv-index/architecture.md
+    path: repos/vllm-router/components/kv-index/rules.md
     signals: [kv-aware, KV cache index, KV placement, KV credit, KV lookup]
     scope_prefixes:
       - src/kv_index/config
@@ -44,13 +44,13 @@ owners:
       - tests/rust/common/grpc_kv_fixture.rs
       - tests/python/unit/test_deepseek_v4_tiny_checkpoint.py
   - owner: worker-layout
-    path: repos/vllm-router/components/worker-layout/architecture.md
+    path: repos/vllm-router/components/worker-layout/rules.md
     signals: [worker kv layout, kv routing capabilities, KvCapabilitiesPlugin]
     scope_prefixes:
       - py_src/vllm_router/worker_kv_layout/
       - tests/python/test_worker_kv_layout.py
   - owner: backend
-    path: repos/vllm-router/components/backend/architecture.md
+    path: repos/vllm-router/components/backend/rules.md
     signals: [grpc backend, grpc frontend, encode cache, tokenizer cache, grpc chat, grpc completions, FinishInfo]
     scope_prefixes:
       - src/backend/
@@ -58,7 +58,6 @@ owners:
       - docs/backend/
       - docs/benchmarks/grpc_
       - scripts/backend/
-      - benches/backend/
       - benches/tokenizer
       - tests/rust/grpc_completion
       - tests/rust/grpc_frontend
@@ -70,7 +69,7 @@ owners:
       - tests/rust/common/mock_vllm_rs.rs
       - tests/rust/common/grpc_frontend_fixture.rs
   - owner: pd-routing
-    path: repos/vllm-router/components/pd-routing/architecture.md
+    path: repos/vllm-router/components/pd-routing/rules.md
     signals: [pd disaggregation, prefill decode, epd, pd dispatch, pd routing, disaggregated prefill, prefill and decode]
     scope_prefixes:
       - src/routers/http/pd_
@@ -93,7 +92,7 @@ owners:
       - tests/python/unit/test_grpc_pd_ports.py
       - tests/python/unit/test_moriio_probe_options.py
   - owner: http-routing
-    path: repos/vllm-router/components/http-routing/architecture.md
+    path: repos/vllm-router/components/http-routing/rules.md
     signals: [transparent proxy, HTTP routing, regular HTTP, HTTP completion, SSE forwarding]
     scope_prefixes:
       - src/routers/factory.rs
@@ -118,7 +117,7 @@ owners:
       - tests/rust/routing_edge_cases_test.rs
       - tests/python/unit/test_completion_validation.py
   - owner: workers
-    path: repos/vllm-router/components/workers/architecture.md
+    path: repos/vllm-router/components/workers/rules.md
     signals: [worker registry, worker registration, health check, circuit breaker, service discovery, worker load, worker lifecycle]
     scope_prefixes:
       - src/core/
@@ -132,7 +131,7 @@ owners:
       - tests/python/integration/test_fault_tolerance.py
       - tests/python/unit/test_worker_startup.py
   - owner: policies
-    path: repos/vllm-router/components/policies/architecture.md
+    path: repos/vllm-router/components/policies/rules.md
     signals: [consistent hash, rendezvous hash, least load, session affinity, round robin, power of two, sticky least loaded]
     scope_prefixes:
       - src/policies/cache_aware.rs
@@ -160,7 +159,7 @@ owners:
       - tests/python/integration/load_balancing/test_random.py
       - tests/python/integration/load_balancing/test_round_robin.py
   - owner: program-scheduling
-    path: repos/vllm-router/components/program-scheduling/architecture.md
+    path: repos/vllm-router/components/program-scheduling/rules.md
     signals: [program scheduling, program scheduler, progress ttl, RequestPool, global queue]
     scope_prefixes:
       - src/program_scheduling/
@@ -169,7 +168,7 @@ owners:
       - tests/rust/test_pd_program_scheduling.rs
       - scripts/e2e_output_length_replay.py
   - owner: configuration
-    path: repos/vllm-router/components/configuration/architecture.md
+    path: repos/vllm-router/components/configuration/rules.md
     signals: [RouterArgs, ConfigValidator, CLI reference, router config, PyO3]
     scope_prefixes:
       - src/config/
@@ -187,7 +186,7 @@ owners:
       - tests/python/unit/test_startup_sequence.py
       - tests/python/unit/test_validation.py
   - owner: api
-    path: repos/vllm-router/components/api/architecture.md
+    path: repos/vllm-router/components/api/rules.md
     signals: [WASM middleware, request validation, request body limit, rate limiting, API key validation]
     scope_prefixes:
       - src/server.rs
@@ -212,12 +211,12 @@ owners:
       - tests/rust/test_extra_args_chat.rs
       - tests/test_multimodal_content.rs
   - owner: mini-lb
-    path: repos/vllm-router/components/mini-lb/architecture.md
+    path: repos/vllm-router/components/mini-lb/rules.md
     signals: [MiniLB, mini lb, MiniLoadBalancer]
     scope_prefixes:
       - py_src/vllm_router/mini_lb.py
   - owner: ci
-    path: repos/vllm-router/ci/architecture.md
+    path: repos/vllm-router/ci/rules.md
     signals: [Buildkite pipeline, CI pipeline, wheel build, release pipeline, upload_pipeline]
     scope_prefixes:
       - .buildkite/
@@ -239,9 +238,11 @@ owners:
       - scripts/setup-sccache.sh
       - tests/python/unit/test_mark.py
   - owner: performance
-    path: repos/vllm-router/components/performance/architecture.md
-    signals: [performance baseline, benchmark baseline, baseline metrics, performance thresholds, benchmark harness]
+    path: repos/vllm-router/components/performance/rules.md
+    signals: [performance baseline, benchmark baseline, baseline metrics, performance thresholds, benchmark harness, prefix KV benchmark]
     scope_prefixes:
+      - benches/backend/
+      - tests/python/test_bench_prefix_kvhit.py
       - tests/python/e2e/perf/
       - tests/python/unit/test_perf_
       - tests/python/unit/test_router_policy_

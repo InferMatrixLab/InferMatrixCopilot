@@ -425,13 +425,21 @@ class DirectClient:
         if not alias:
             raise InvalidRequestError("repository alias must not be empty")
         view = view if view is not None else self._view()
-        from ...direct_routing import _normalize_repo
+        from ...direct_routing import _adapter_for_repo, _normalize_repo
         from ...kb_service.repo_spec import list_snapshot_repos, resolve_snapshot_repo
         binding = resolve_snapshot_repo(view, alias)
-        if binding is None and alias.replace("_", "-").casefold() not in {
+        canonical = _normalize_repo(alias, view)
+        if binding is None and canonical.casefold() not in {
             item.repo_id.casefold() for item in list_snapshot_repos(view)
         }:
             raise UnsupportedRepositoryError(f"unsupported repository: {alias!r}")
+        # A host may derive the alias from the last segment of a forge name.
+        # For adapters that declare a namespace, check the original name too.
+        full_name = request.repository.full_name.strip()
+        if full_name and _normalize_repo(full_name, view) != canonical:
+            adapter = _adapter_for_repo(canonical)
+            if adapter and adapter.manifest["repo"].get("full_name"):
+                raise UnsupportedRepositoryError(f"repository name does not match alias: {full_name!r}")
         head = request.expected_head_sha.strip()
         if not _FULL_SHA.fullmatch(head) and not (allow_sha256 and re.fullmatch(r"[0-9a-fA-F]{64}", head)):
             raise InvalidRequestError(
@@ -447,7 +455,7 @@ class DirectClient:
                     f"changed path must be repository-relative: {item.path!r}"
                 )
             changed_files.append(path.as_posix())
-        return _normalize_repo(alias, view), changed_files
+        return canonical, changed_files
 
     @with_containment
     def open_knowledge_context(self, request: DirectReviewRequest, *, budget=None) -> dict:

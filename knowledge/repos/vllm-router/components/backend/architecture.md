@@ -38,7 +38,7 @@ sources:
 
 - 从 `src/backend/frontend.rs` 的 `prepare` 或 `prepare_completions` 跟到 `src/backend/grpc.rs` 的 `dispatch_prepared`。对比截断后参与前缀选择的 ID 和实际发给 worker 的 ID。`src/routers/http/router.rs` 在常规 gRPC Completion 批量输入进入分词前返回 400，单条文本与单组 ID 均有入口。
 - 修改 `src/backend/encode_cache.rs` 时检查模型实例、特殊 token 开关和 `cache_salt` 的隔离，并比较启用与关闭缓存的编码输出。检查 `src/backend/preprocess.rs` 的 HTTP 探测是否共用同一截止时间，延迟返回的渲染结果应按超时处理。
-- 检查 `src/backend/mod.rs` 的 `OutputFrameProducer` 和 `OutputFrameConsumer` 是否按相同顺序统计成功数据帧。仅有提示信息或中止消息时应继续等待真实输出。回归入口为 `aborted_response_does_not_notify_first_output` 和 `queued_output_does_not_transition_an_earlier_metadata_frame`。
+- 流式路径由 `src/backend/mod.rs` 的 `OutputFrameProducer` 和 `OutputFrameConsumer` 按成功数据帧的顺序配对，回归入口为 `queued_output_does_not_transition_an_earlier_metadata_frame`。聚合路径另见[首次输出通知规则](rules.md)。
 
 ## 怎样验证
 

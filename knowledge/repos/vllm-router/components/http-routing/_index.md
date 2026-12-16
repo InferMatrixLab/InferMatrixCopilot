@@ -22,5 +22,6 @@ sources:
 
 ## 目录内容
 
+- [评审规则](rules.md)核对双向头部过滤和透明响应。被动追踪见[可观测性](../observability/_index.md)。
 - [架构与验证](architecture.md)说明重试、原始请求体和输出检测。
 - 聚焦测试在 `src/routers/http/router.rs`、`src/routers/http/completion_output.rs` 和 `src/data_connector/response_memory_store.rs` 的测试模块。

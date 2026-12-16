@@ -22,5 +22,6 @@ sources:
 
 ## 目录内容
 
+- [评审规则](rules.md)核对顺序和并发交接、Decode 头部过滤及响应体改写。
 - [架构与验证](architecture.md)说明阶段准入、KV 交接、取消及用量合并。
 - 场景测试入口为 `tests/rust/grpc_pd_routing.rs`、`tests/rust/test_pd_routing.rs` 和 `tests/rust/test_epd_failure_timing.rs`。

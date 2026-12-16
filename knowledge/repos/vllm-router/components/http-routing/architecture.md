@@ -33,7 +33,7 @@ sources:
 ## Direct review map
 
 - `src/routers/http/router.rs` 的 `route_completion_raw` 根据生效的模型策略和节点内 DP 大小决定是否保留原始字节。检查 HTTP、DP=1 且 KV-aware 时 `src/routers/http/completion_route.rs` 的 `forward_request` 能在重试中复用原始内容。若注入了内部 usage 选项，同时检查响应端是否按客户端原始请求返回。
-- 追踪每次尝试独有的 `RequestLoadGuard`。检查切换 worker、上游报错、流结束和客户端丢弃响应时的释放路径。其他并发请求持有的负载应继续存在。`src/routers/header_utils.rs` 中检查逐跳头、`Connection` 指定字段和重复的 `Set-Cookie`。
+- 追踪每次尝试独有的 `RequestLoadGuard`。检查切换 worker、上游报错、流结束和客户端丢弃响应时的释放路径。其他并发请求持有的负载应继续存在。`src/routers/header_utils.rs` 的共享过滤逻辑见[头部转发规则](rules.md)。
 - `src/routers/http/completion_output.rs` 对每个响应单独判断完整 SSE 事件。`echo`、非成功状态、元数据和未结束的片段都不足以证明模型已输出。存储改动沿 `MemoryResponseStorage::store_response` 核对覆盖相同 ID 后旧用户索引的清理。
 
 ## 怎样验证

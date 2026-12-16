@@ -29,7 +29,7 @@ def _resolve_adapter(ctx: StepContext):
     try:
         adapter = registry.resolve(repo_path=ctx.state.get("repo_path") or None)
         if adapter is None and spec.get("repo"):
-            adapter = registry.resolve(name=str(spec["repo"]).replace("-", "_"))
+            adapter = registry.resolve(name=str(spec["repo"]))
         return adapter
     except Exception:
         return None

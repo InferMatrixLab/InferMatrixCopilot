@@ -25,4 +25,5 @@ sources:
 
 | 遇到什么 | 查看哪里 | 验证入口 |
 |---|---|---|
+| 注册、布局准入与重放的判定条件 | [评审规则](rules.md) | `RTR-KVE-01` 至 `RTR-KVE-03` |
 | 注册替换、rank 校验、重放、乱序与过期订阅 | [注册、订阅与事件流](architecture.md) | `src/kv_index/source/discovery/tests.rs`、`src/kv_index/source/events/subscriber_tests.rs`、`src/kv_index/source/binding_tests.rs` |

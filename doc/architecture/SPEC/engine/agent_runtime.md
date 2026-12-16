@@ -1,10 +1,14 @@
 # engine/agent_runtime/ —— 规范
 
-<!-- verified-against: 2026-11-25 -->
+<!-- verified-against: 2026-12-16 -->
 
-`LOC ~1690（7 个文件） · 引擎（受治理的 agent 运行时） · refactor-status: ok`
+`引擎（受治理的 agent 运行时） · refactor-status: ok`
 
 ## 职责
+
+`_resolve_adapter` 优先匹配 checkout 路径。路径未命中时，按原样把任务中的仓库名交给
+`AdapterRegistry`，由它识别适配器名、短别名和完整仓库名。保留组织名和仓库名中的
+连字符，确保无已登记 checkout 的评审也能加载目标仓库的检查清单。
 
 含 `_repositories.yaml` 的固定快照默认采用 `knowledge_context_profile="adaptive"`；
 旧快照默认 legacy，也可显式选择。`doc_search` / `doc_read` / `doc_related`、规则与

@@ -17,6 +17,7 @@ sources:
 
 | 任务 | 入口 |
 |---|---|
+| 旧位置参数及跨入口数值边界 | [评审规则](rules.md) |
 | Rust CLI、Python 参数、PyO3 绑定与校验 | [架构与验证](architecture.md) |
 | 核对其他模块的职责 | [组件索引](../_index.md) |
 

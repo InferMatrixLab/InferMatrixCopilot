@@ -22,5 +22,6 @@ sources:
 
 ## 目录内容
 
+- [评审规则](rules.md)检查选点输入与派发 token、中止消息和首次有效输出。
 - [架构与验证](architecture.md)给出分词、协议转换、首个模型输出的检查点。
 - 集成测试入口为 `tests/rust/grpc_completion_frontend.rs`、`tests/rust/tokenizer_cache_integration.rs`。

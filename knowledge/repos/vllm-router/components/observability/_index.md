@@ -17,6 +17,7 @@ sources:
 
 | 任务 | 入口 |
 |---|---|
+| 负载发布、并发替换和被动追踪过滤 | [评审规则](rules.md) |
 | Prometheus、日志、OpenTelemetry 和请求上下文 | [架构与验证](architecture.md) |
 | 核对其他模块的职责 | [组件索引](../_index.md) |
 

@@ -1,5 +1,6 @@
 """Router review routes must agree across the adapter, knowledge tree and SDK."""
 
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -8,12 +9,14 @@ import yaml
 
 from infermatrix_copilot.adapters import load_adapter
 from infermatrix_copilot.direct_routing import direct_review_plan
+from infermatrix_copilot.knowledge_service.lifecycle import Page
 from infermatrix_copilot.sdk.v1 import (
     ChangedPath,
     DirectClient,
     DirectCompletionRequest,
     DirectReviewRequest,
     RepositoryRef,
+    UnsupportedRepositoryError,
 )
 
 SLUG = "vllm-project/router"
@@ -44,6 +47,19 @@ def test_router_manifest_and_direct_routes_agree():
     assert [(r["prefix"], r["owner"], r["doc"]) for r in adapter.review_routes] == expected
     for prefix, owner, _ in expected:
         assert adapter.module_for_path(prefix) == owner.replace("-", "_")
+    checklist = root / "knowledge" / adapter.manifest["knowledge"]["review_checklist"]
+    text = checklist.read_text(encoding="utf-8")
+    assert len(text) <= 8_000
+    linked = {(checklist.parent / link).resolve() for link in re.findall(r"\]\(([^)]+)\)", text)}
+    rule_ids = set()
+    for row in owners:
+        path = root / "knowledge" / row["path"]
+        assert path.resolve() in linked
+        rules = Page.parse(path.read_text(encoding="utf-8")).rules()
+        assert rules, row["owner"]
+        for rule in rules:
+            assert rule.rule_id not in rule_ids
+            rule_ids.add(rule.rule_id)
 
 
 @pytest.mark.parametrize(("path", "owner"), [
@@ -60,10 +76,13 @@ def test_router_manifest_and_direct_routes_agree():
     ("src/config/validation.rs", "configuration"),
     ("src/server.rs", "api"),
     ("src/metrics.rs", "observability"),
+    ("src/otel_http.rs", "observability"),
     ("py_src/vllm_router/mini_lb.py", "mini-lb"),
     ("py_src/vllm_router/worker_kv_layout/http_endpoint.py", "worker-layout"),
     (".buildkite/scripts/upload_pipeline.py", "ci"),
     ("tests/python/e2e/perf/baseline.py", "performance"),
+    ("benches/backend/bench_prefix_kvhit.py", "performance"),
+    ("tests/python/test_bench_prefix_kvhit.py", "performance"),
 ])
 def test_router_path_routes_to_pinned_knowledge(path, owner, tmp_path):
     client = DirectClient(trace_root=tmp_path)
@@ -72,14 +91,19 @@ def test_router_path_routes_to_pinned_knowledge(path, owner, tmp_path):
     route, = plan.knowledge_routes
     assert route.owner == owner
     assert route.document.document_id.startswith("repos/vllm-router/")
+    assert route.document.document_id.endswith("/rules.md")
     assert route.quick_map_status == "ok" and route.quick_map
     page = client.read_document(
         route.document.document_id, review_context_id=plan.review_context_id,
     )
     assert page.sha256 == route.document.sha256
+    assert Page.parse(route.quick_map).rules()
+    assert [s.rule_id for s in Page.parse(route.quick_map).rules()] == [
+        s.rule_id for s in Page.parse(page.content).rules()
+    ]
 
 
-@pytest.mark.parametrize("alias", ["vllm-router", "vllm_router"])
+@pytest.mark.parametrize("alias", ["vllm-router", "vllm_router", "router", SLUG])
 def test_router_cross_module_and_head_validation(alias, tmp_path):
     paths = ["src/backend/preprocess.rs", "src/policies/kv_aware.rs", "src/routers/http/router.rs"]
     client = DirectClient(trace_root=tmp_path)
@@ -97,6 +121,23 @@ def test_router_cross_module_and_head_validation(alias, tmp_path):
     )
     assert client.validate(completion).review_complete
     assert not client.validate(replace(completion, evidence_head_sha="b" * 40)).review_complete
+
+
+@pytest.mark.parametrize("alias", ["unregistered/router", "router", "vllm-router"])
+def test_router_rejects_unregistered_repository_with_same_basename(alias, tmp_path):
+    client = DirectClient(trace_root=tmp_path)
+    repo = RepositoryRef(alias=alias, full_name="unregistered/router")
+    review = replace(request("src/server.rs"), repository=repo)
+    with pytest.raises(UnsupportedRepositoryError):
+        client.plan(review)
+
+
+def test_adapter_alias_cannot_enable_an_unserved_slice(tmp_path, monkeypatch):
+    (tmp_path / "AGENTS.md").write_text("# Empty view\n", encoding="utf-8")
+    monkeypatch.setenv("KNOWLEDGE_ROOT", str(tmp_path))
+    client = DirectClient(trace_root=tmp_path / "trace")
+    with pytest.raises(UnsupportedRepositoryError):
+        client.plan(request("src/server.rs", alias="router"))
 
 
 def test_router_signal_priority_and_path_mentions(tmp_path):

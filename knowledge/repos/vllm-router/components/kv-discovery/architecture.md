@@ -36,9 +36,9 @@ sources:
 
 ## Direct review map
 
-- 注册改动从 `src/kv_index/source/discovery/registration.rs` 的 `install_observed_worker` 追到 `publish_registration`。复核探测期间同 URL 被重新注册的情况。检查实时流的端点与 topic 组合唯一，重放端点也需独立。外部 DP 场景分别追踪事件发布 rank、索引查询 rank 和实际请求 rank 的来源。
+- 注册路径从 `src/kv_index/source/discovery/registration.rs` 的 `install_observed_worker` 追到 `publish_registration`。外部 DP 场景分别追踪事件发布 rank、索引查询 rank 和实际请求 rank 的来源。
 - 批次改动对照 `src/kv_index/source/events/decode.rs` 与 `apply.rs`。检查缺失或错误的 DP rank、尾随字节和中途非法事件能否泄漏部分命中。
-- 在 `src/kv_index/source/events/subscriber.rs` 对照 `ReplayWatermarks` 与 `event_stream.rs` 的租约校验。检查重放提前结束、同序号不同载荷、旧订阅延迟写入及退出。对应回归为 `replay_requires_continuous_history_and_valid_topic_rank_and_payload` 和 `retired_subscriber_cannot_change_replacement_replay`。
+- `events/subscriber.rs` 的 `ReplayWatermarks` 与 `event_stream.rs` 的租约共同控制状态可见性。准入与替换边界见[评审规则](rules.md)。
 
 ## 怎样验证
 

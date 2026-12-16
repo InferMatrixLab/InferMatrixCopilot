@@ -26,6 +26,7 @@ sources:
 
 | 遇到什么 | 查看哪里 |
 |---|---|
+| 初始健康指标、同 URL 替换和并发索引可见性 | [Worker 注册和替换检查](rules.md) |
 | 替换或摘除实例后路由到旧地址、负载泄漏、重试次数错误 | [Worker 生命周期与发现](architecture.md) |
 | 候选排序、会话绑定或 KV 事件源资格 | [组件地图](../_index.md) 中的 policies 或 kv-discovery |
 

@@ -27,6 +27,7 @@ sources:
 
 | 遇到什么 | 查看哪里 |
 |---|---|
+| 独立策略的会话释放、有效候选和重试排除 | [策略评审规则](rules.md) |
 | 路由结果与负载、前缀或会话身份不符 | [策略选择和会话生命周期](architecture.md) |
 | `src/policies/kv_aware.rs` 的 KV 命中计分、worker 注册替换 | [组件地图](../_index.md) 中的 kv-index 或 workers |
 

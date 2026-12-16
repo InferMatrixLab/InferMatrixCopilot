@@ -44,6 +44,7 @@ Python 测试的 CI 层级、设备和卡数标记见 `pytest.ini`、`tests/pyth
 
 | 遇到什么 | 查看哪里 | 说明 |
 |---|---|---|
+| 任务依赖、改名与未知变更 | [评审规则](rules.md) | 确认应保留和可跳过的任务 |
 | 文档跳过、PR 文件筛选、测试注册和硬件预设 | [CI 调度与筛选](architecture.md) | 追踪实际上传和运行路径 |
 | 性能指标、基线重试与产物可比性 | [性能基线](../components/performance/_index.md) | 对照负载和测量条件 |
 | 发版门禁、tag/版本一致性、PyPI 与 Docker 发布顺序、发布产物核对 | [发布规范](release-gates.md) | 硬门禁与质量门槛分栏，区分 wheel smoke 与镜像运行证据，含常见失败模式 |

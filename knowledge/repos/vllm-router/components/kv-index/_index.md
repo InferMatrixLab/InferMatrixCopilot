@@ -25,4 +25,5 @@ sources:
 
 | 遇到什么 | 查看哪里 | 验证入口 |
 |---|---|---|
+| 请求内缓存、回退计价与预留的判定条件 | [评审规则](rules.md) | `RTR-KV-01` 至 `RTR-KV-03` |
 | 混合布局、多层缓存匹配、KV-aware 选择与估算回退 | [索引查询与负载预留](architecture.md) | `src/kv_index/layout/tests.rs`、`src/kv_index/routing_provider.rs`、`src/policies/kv_aware.rs` 的单元测试 |

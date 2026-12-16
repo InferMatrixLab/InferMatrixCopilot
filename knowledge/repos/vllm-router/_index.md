@@ -16,7 +16,7 @@ sources:
 
 - 上游仓库：`vllm-project/router`。PyPI 包 `vllm-router`，Python 模块 `vllm_router`，console
   script 与 Rust 二进制都叫 `vllm-router`；默认分支 `main`，tag 形如 `v0.1.17`。
-- 适配器登记了 GitHub 仓库短名 `router`。调用 Direct SDK 时传 `vllm-router` 或 `vllm_router`。
+- Direct SDK 接受适配器登记的 `vllm-router`、`vllm_router`、`router` 和 `vllm-project/router`。
 - 代码评审基线为 `main@c8703ba0`。先核对 PR 实际 head 和变更路径。
   Issue 分诊、CI 与发布各有独立入口，历史发版事实见发布页所列版本。
 
@@ -39,7 +39,8 @@ sources:
 
 | 遇到什么 | 查看哪里 | 说明 |
 |---|---|---|
-| PR 改动涉及哪些源码入口、运行约束与测试 | [代码模块](components/_index.md) | 按实现职责选择架构页 |
+| 评审应核对哪些契约与证据 | [代码评审](review/_index.md) | 先确认触发条件，再核对跨模块行为 |
+| PR 改动涉及哪些源码入口、运行约束与测试 | [代码模块](components/_index.md) | 按实现职责查评审规则或架构页 |
 | 变更文件怎样命中评审知识 | [Direct 路由](_routes.yaml) | 模块标识、路径前缀及检索信号 |
 | 给 `vllm-project/router` 的 issue 定级或打标 | [issue 分级规则](bug/rules.md) | 致命 / 高 / 中 / 低；先看影响，再看特性 |
 | 查看本仓库的 Bug 主题入口 | [bug](bug/_index.md) | 只路由到分级规则 |
@@ -48,7 +49,6 @@ sources:
 
 ## 评审时的版本与证据
 
-SDK 使用 `vllm-router` 或 `vllm_router`，GitHub 全名为 `vllm-project/router`。
 评审前固定目标分支、merge base 与 PR head。对照该版本的源码、协议和测试核实知识页。
 CI 结果须匹配评审版本。需要按 Router 量表评分时，从可信目标版本读取
 `.agents/skills/review-pr/references/review-score.md`，标注量表和证据缺口。
