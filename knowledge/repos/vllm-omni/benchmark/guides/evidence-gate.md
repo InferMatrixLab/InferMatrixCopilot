@@ -1,10 +1,13 @@
 ---
 title: "vLLM-Omni Benchmark 证据门禁"
 created: 2026-07-10
-updated: 2026-07-16
+updated: 2026-12-16
 type: guide
 tags: [vllm-omni, benchmark]
-sources: ["#4464"]
+sources:
+  - "#4464"
+  - https://github.com/vllm-project/vllm-omni/blob/0d98ed365503e8d29661fed4d0ce62dedf106445/.claude/skills/review-pr/references/checks/perf-verification.md#required-output-artifacts-by-modality
+  - https://github.com/vllm-project/vllm-omni/pull/12374#discussion_r4940759782
 ---
 
 # vLLM-Omni Benchmark 证据门禁
@@ -103,6 +106,18 @@ Model Guard Split:
 | `completed-scope-aligned` | scope lock、日志、result JSON、completed/failed 都匹配当前请求 | 可作为证据 |
 
 目录名、PR body 旧表格和历史摘要都只能当线索，不能直接当证据。
+
+### PR 评审：分项核对混合证据
+
+[上游验证规则](https://github.com/vllm-project/vllm-omni/blob/0d98ed365503e8d29661fed4d0ce62dedf106445/.claude/skills/review-pr/references/checks/perf-verification.md#required-output-artifacts-by-modality) 允许用附件或稳定链接交付产物。分别查证每项性能和输出断言：
+原始 benchmark 记录与实际生成物各自标明「已核对／已提供但审阅方打不开／缺失／属于另一运行」。
+保存附件的提交不必等于实际运行的提交；先核对记录内的运行 SHA、配置、输入和 seed，再判定是否适用于被审版本。
+不在当前 diff 内，不等于未提供。只要求补齐仍缺的文件；能核对既有产物时，不要求重跑。
+
+[#12374 的作者说明](https://github.com/vllm-project/vllm-omni/pull/12374#discussion_r4940759782) 链接到独立提交上的 [32 条原始记录](https://github.com/wangqiankun13/vllm-omni/blob/e6800db07824a4f509365601013da580797101e9/tests/assets/qwen_image_21/issue12026/bench_results.json)，
+其中 18 条对应运行提交 `0d98ed365503`。评审可单独核对这些记录，但缩小后的 JPEG 预览和 SHA-256
+不能替代原始 PNG，不能独立证明 PNG 逐字节相同。保留输出一致性的证据缺口，不把已提供的 benchmark 记录也报成缺失。
+这不改变上游评分规则，也不放宽下方实际执行的 scope lock。
 
 ### Result gate
 
