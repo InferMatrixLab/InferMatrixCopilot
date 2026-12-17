@@ -158,3 +158,11 @@ confidence: high
   [resident 条件](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/vllm_omni/engine/duplex/session/runner.py#L2990-L3025)、
   [回退](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/vllm_omni/engine/duplex/session/runner.py#L1091-L1099)
   与[CPU 场景测试](https://github.com/vllm-project/vllm-omni/blob/3edf4f64367e0729443b7a1e3d9537e2877da013/tests/engine/duplex/test_resident_interruption.py#L154-L222)。^[PR #11293]
+
+## MCPMO-4l — 播放感知回滚只保留已听边界前的 assistant 历史
+
+- 触发：包含 [#12023 合入提交](https://github.com/vllm-project/vllm-omni/commit/eda43c0bdbb12ea562d399e6c113f176a86851a0) 的 MiniCPM-o 4.5 native audio duplex 中断、Stage 0 窗口驱逐或 silence continuation 变更。MCPMO-4k 的 resident 保留是 request、epoch 和有效前缀保留，不保证未听 assistant 尾部仍在 KV 中。
+- 强制：按 `ModelChannel` 的单元播放账本计算 `rollback_after_seq`。第一条 ACK 前按已发送音频，之后按有任意已确认音频的最后单元；保留更早的硬截断或中断边界。窗口驱逐和 worker reanchor 必须保留仍可回滚单元的调度/采样检查点，直到播放边界前移或单元确定不需要回滚。不要把合并后仍驻留的首个单元的采样历史当作被驱逐单元的历史。
+- 强制：丢弃未听 synthetic silence 单元及其生成历史；仍在窗口内的真实媒体用缓存的 Stage 0 纯输入 embedding 重放并闭合 LISTEN，不重新运行媒体 encoder。可用时原地截断尾部 KV，否则替换 prompt；缺失计划所需输入或采样边界时，仅失败当前请求。
+- 配置：`silence_continuation_max_lead_units` 省略时，未收到 ACK 不限，首条 ACK 后会话内默认 2；正整数立即生效，`0` 或 `false` 禁用。只在 `response.done` 回 ACK 的客户端不要使用自适应上限。Thinker-only 不套用音频背压与播放回滚。
+- 验收：检查播放 ACK 与逐单元边界、跨驱逐的 unheard assistant 单元、真实媒体保留及 synthetic silence 删除、采样历史与 scheduler/worker KV 一致；连续无中断的性能回放不能代替这些覆盖。见[固定版本设计](https://github.com/vllm-project/vllm-omni/blob/eda43c0bdbb12ea562d399e6c113f176a86851a0/docs/design/fullduplex.md#L1069-L1132)及[API 配置](https://github.com/vllm-project/vllm-omni/blob/eda43c0bdbb12ea562d399e6c113f176a86851a0/docs/serving/realtime_duplex_api.md#L1394-L1410)。^[PR #12023]
