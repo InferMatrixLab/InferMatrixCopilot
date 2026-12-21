@@ -1,22 +1,23 @@
 ---
 title: vLLM-GR repository entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-14'
 type: index
 tags:
 - vllm-gr
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:README.md
+- vllm-project/vllm-gr@6c375e169da6d59fe9077cd89086e4cbd204347a:README.md
 ---
 
 # vLLM-GR repository entry
 
 ## When to use this entry
 
-Repository: `JiusiServe/vllm-gr`; aliases `vllm-gr` and `vllm_gr`.
-Default branch: `main`. Source map baseline: `a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee`.
-The baseline supports vLLM `0.22.1` and vLLM-Ascend `0.22.1rc1`; inspect the target revision's own constraints before validation.
-This repository implements generative recommendation inference, including OneRec beam/catalog paths, Pangu passthrough and GPU/NPU execution.
+Repository: `vllm-project/vllm-gr`. The legacy `JiusiServe/vllm-gr`, `vllm-gr` and `vllm_gr` aliases remain supported.
+Default branch: `main`. Source map baseline: `6c375e169da6d59fe9077cd89086e4cbd204347a`.
+For review, use the trusted GR checkout's `.agents/skills/vllm-gr-pr-review/SKILL.md`.
+Check dependencies and runtime contracts at the reviewed head. Older component
+pages are pinned to earlier trees and may describe retired transports.
 
 ## Outside this entry
 
@@ -28,6 +29,6 @@ This map describes the pinned main branch; new transports and APIs must be verif
 
 | Task | Entry | Boundary |
 |---|---|---|
-| Select a source owner and focused tests | [Components](components/_index.md) | EngineCore, BeamProc, serving, attention and packaging |
+| Select a source owner and focused tests | [Components](components/_index.md) | Beam scheduling, runners, platforms, operators, configuration, constraints, serving and packaging |
 
 Direct owner signals and source scopes are declared in `_routes.yaml`; adapter aliases and briefing live in `adapters/vllm_gr/manifest.yaml`.

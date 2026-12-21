@@ -10,9 +10,16 @@ owners:
   - beam plan
   - beam cache
   - ce
+  - user kv
+  - kv residency
+  - beam session
   scope_prefixes:
   - vllm_gr/v1/engine/
   - vllm_gr/v1/core/
+  - vllm_gr/v1/beam/
+  - tests/v1/beam/
+  - tests/v1/core/
+  - tests/v1/engine/
 - owner: beam-proc
   path: repos/vllm-gr/components/beam-proc/architecture.md
   signals:
@@ -73,3 +80,59 @@ owners:
   - .pre-commit-config.yaml
   - tools/pre_commit/
   - tests/packaging/
+- owner: worker
+  path: repos/vllm-gr/components/worker/architecture.md
+  signals:
+  - model runner
+  - graph replay
+  - acl graph
+  - prefill graph
+  - runner v2
+  - cuda v2
+  - ascend v2
+  scope_prefixes:
+  - vllm_gr/v1/worker/
+  - tests/v1/worker/
+  - tests/e2e/test_onerec_sessions_npu.py
+- owner: platforms
+  path: repos/vllm-gr/components/platforms/architecture.md
+  signals:
+  - platform compatibility
+  - runtime patch
+  - patch inventory
+  - vllm upgrade
+  - upgrade vllm
+  scope_prefixes:
+  - vllm_gr/platforms/
+  - tests/v1/test_compat_npu.py
+  - docs/design/patch_inventory.yaml
+- owner: ops
+  path: repos/vllm-gr/components/ops/architecture.md
+  signals:
+  - bounded top k
+  - topk
+  - top-k
+  - beam selection
+  - kv reorder
+  scope_prefixes:
+  - vllm_gr/ops/
+  - tests/ops/
+  - tests/kernels/
+- owner: config
+  path: repos/vllm-gr/components/config/architecture.md
+  signals:
+  - gr config
+  - config validation
+  - beam widths
+  scope_prefixes:
+  - vllm_gr/config/
+  - tests/config/
+- owner: constraints
+  path: repos/vllm-gr/components/constraints/architecture.md
+  signals:
+  - constraint catalog
+  - constraint table
+  - artifact compiler
+  scope_prefixes:
+  - vllm_gr/constraints/
+  - tests/constraints/
