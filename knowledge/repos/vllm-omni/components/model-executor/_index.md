@@ -1,7 +1,7 @@
 ---
 title: "Model Executor"
 created: 2026-07-10
-updated: 2026-10-06
+updated: 2026-12-22
 type: index
 tags: [vllm-omni, components, model-executor]
 sources: []
@@ -59,7 +59,7 @@ sources: []
 - [settled row predicate与preemption replay fallback](rules-settled-preprocess.md)。
 
 - [AutoRound NVFP4 method dispatch 合同](rules-autoround-dispatch.md)。
-- [数值精确性与平台可移植性规则](rules-numeric-exactness.md)
+- [数值精确性与平台可移植性规则](rules-numeric-exactness.md)（cuDNN flags 默认值、batch-invariant precision getter、Triton 舍入与 graph oracle）
 - [Model Executor — NPU KV cache 布局规则](rules-npu-kv-layout.md)
 - [Model Executor — Dynamo/cudagraph compile guard rules](rules-compile-guard.md)
 - [Model Executor — INC/AutoRound 量化配置规则](rules-inc-autoround.md)

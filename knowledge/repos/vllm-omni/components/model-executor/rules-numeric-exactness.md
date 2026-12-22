@@ -1,10 +1,10 @@
 ---
 title: "数值精确性与平台可移植性规则"
 created: 2026-10-10
-updated: 2026-10-10
+updated: 2026-12-22
 type: rule
 tags: [vllm-omni, components, model-executor]
-sources: ["PR #8562"]
+sources: ["PR #8562", "PR #12775"]
 ---
 
 # 数值精确性与平台可移植性规则
@@ -26,3 +26,26 @@ sources: ["PR #8562"]
 - 验收：31→32 bucket 用例按 workspace/noise 对齐后的 live-row 精确比较通过；`temperature > 0` 断言 `entry.noise` 非空且逐元素等于 reference，`temperature == 0` 断言为 `None`；同一 graph_key 复用同一 `BreezeDepthGraph` 与输出所有权断言仍在。^[PR #8562]
 
 <!-- kb:rule status=active since=v0.30.0 -->
+
+## EXEC-NUM-CUDNN-FLAGS — 按实际 torch 版本核对 cuDNN context 的默认值与 precision getter
+
+- 触发：修改或评审 reference encoder 等调用 `torch.backends.cudnn.flags(...)`、
+  `cudnn.enabled` 或 batch-invariant 模式下 TF32/FP32 precision 的 AR 模型。
+- 强制：以目标 torch 版本的函数 signature 与 getter 实现为准，而非从函数名称推断
+  kernel backend。PyTorch [v2.14.0 的 flags/set_flags](https://github.com/pytorch/pytorch/blob/v2.14.0/torch/backends/cudnn/__init__.py#L154-L213)
+  中 `flags(enabled=False, ...)` 默认关闭 cuDNN；`flags(allow_tf32=False)` 未显式传
+  `enabled` 时亦如此。`set_flags` 在设置任何 flag 前无条件读取 legacy
+  `_get_cudnn_allow_tf32()`；传 `allow_tf32=None` 只跳过 setter，不跳过 getter。
+  vLLM [v0.35.0 init_batch_invariance](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/determinism/batch_invariant.py#L1521-L1531)
+  使用 conv/rnn 的新 API 设置 `fp32_precision="ieee"`；PyTorch
+  [v2.14.0 Context::allowTF32CuDNN](https://github.com/pytorch/pytorch/blob/v2.14.0/aten/src/ATen/Context.cpp#L219-L239)
+  在无具体 op 时要求两者与 legacy flag 一致，不一致即抛错。
+- 禁止：把仅切换 `enabled=False` 的 scoped 替换描述为从默认 cuDNN=True 切到 native
+  的必然回归；反之也不得认定所有版本、所有显式 `enabled=True` 调用或全部算子都等价。
+  不得将 process-global backend 标志永久改变或在可能重叠的调用中假定 scoped restore
+  自动提供隔离。
+- 验收：若调用只需要关闭 cuDNN，则核对替代只读取/设置 `enabled`，在成功及异常退出时恢复
+  原值且不改 precision；覆盖初始开/关、warmup/encode 和目标 batch-invariant 配置。
+  kernel/output parity 与性能仍须独立验证，单卡单样本不代表并发/跨平台。Breeze
+  [#12775 候选](https://github.com/vllm-project/vllm-omni/pull/12775) 是此版本路径的实例，
+  并非其它模型已修复或代码已合并的证明。^[PR #12775]
