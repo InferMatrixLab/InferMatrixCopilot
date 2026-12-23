@@ -1,10 +1,10 @@
 ---
 title: "Distributed 传输规则"
 created: 2026-08-05
-updated: 2026-10-26
+updated: 2026-12-23
 type: rule
 tags: [vllm-omni, components, distributed]
-sources: ["PR #5744", "PR #5976", "PR #6001", "PR #6089", "PR #6834", vllm_omni/diffusion/distributed/parallel_state.py, tests/diffusion/distributed/test_expert_parallel_layout.py, vllm_omni/distributed/omni_connectors/adapter.py, vllm_omni/distributed/omni_connectors/kv_transfer_manager.py, vllm_omni/distributed/omni_connectors/transfer_adapter/chunk_transfer_adapter.py, vllm_omni/distributed/omni_connectors/transfer_adapter/base.py, vllm_omni/worker/omni_connector_model_runner_mixin.py, tests/distributed/omni_connectors/test_kv_recv_tp_consensus.py, tests/distributed/omni_connectors/test_chunk_transfer_adapter.py, tests/worker/test_omni_connector_mixin.py, "PR #5146", "PR #6021", "PR #6033", "PR #6360", "PR #6406", "PR #6626", "PR #6529", "PR #7136", "PR #6889", "PR #6093", "PR #7870", "PR #7166", "PR #8082", "PR #7733", "PR #9406"]
+sources: ["PR #5744", "PR #5976", "PR #6001", "PR #6089", "PR #6834", vllm_omni/diffusion/distributed/parallel_state.py, tests/diffusion/distributed/test_expert_parallel_layout.py, vllm_omni/distributed/omni_connectors/adapter.py, vllm_omni/distributed/omni_connectors/kv_transfer_manager.py, vllm_omni/distributed/omni_connectors/transfer_adapter/chunk_transfer_adapter.py, vllm_omni/distributed/omni_connectors/transfer_adapter/base.py, vllm_omni/worker/omni_connector_model_runner_mixin.py, tests/distributed/omni_connectors/test_kv_recv_tp_consensus.py, tests/distributed/omni_connectors/test_chunk_transfer_adapter.py, tests/worker/test_omni_connector_mixin.py, "PR #5146", "PR #6021", "PR #6033", "PR #6360", "PR #6406", "PR #6626", "PR #6529", "PR #7136", "PR #6889", "PR #6093", "PR #7870", "PR #7166", "PR #8082", "PR #7733", "PR #9406", "vllm-project/vllm-omni@726536fbed886318a741b606eb83274a899c9aa5:vllm_omni/diffusion/worker/diffusion_model_runner.py", "vllm-project/vllm-omni@726536fbed886318a741b606eb83274a899c9aa5:vllm_omni/distributed/omni_connectors/model_runner/omni_connector_runtime.py", "vllm-project/vllm-omni@726536fbed886318a741b606eb83274a899c9aa5:vllm_omni/diffusion/worker/diffusion_worker.py", "vllm-project/vllm-omni@726536fbed886318a741b606eb83274a899c9aa5:vllm_omni/diffusion/worker/stage_payload.py"]
 confidence: high
 ---
 
@@ -45,15 +45,40 @@ confidence: high
 
 - 触发：修改 AR/DiT 解耦、stage connector role、`custom_process_next_stage_input_func`、
   runner connector 初始化或 KV-only edge。
-- 强制：receiver/非 sender 即使无 downstream hook 也创建 payload connector；sender 只在
-  `custom_process_next_stage_input_func` 是非空字符串时创建，空值或非字符串都表示
-  KV manager 独自拥有该 edge。KV manager 与 payload connector 必须独立初始化和关闭。
+- 历史 #5744 创建矩阵（当时的非 synchronous predicate）：receiver/非 sender 即使无
+  downstream hook 也允许创建 payload connector；sender 只在
+  `custom_process_next_stage_input_func` 是非空字符串时允许创建，空值或非字符串表示
+  KV manager 独自拥有该 edge。当时的独立初始化、关闭要求不能泛化至下面的 Diffusion
+  synchronous 借用模式。
+- 当前 pin 的非 synchronous 入口应先确认 edge 已配置且符合所有权 predicate：
+  `_should_create_payload_connector` 显式拒绝 role `none`，其余非 sender 允许调用
+  factory，sender 仍需非空字符串 hook；`_create_connector` 在 `stage_connector_config`
+  缺省时返回 `None`。predicate 为真不等于实际创建成功。
+  [Predicate](https://github.com/vllm-project/vllm-omni/blob/726536fbed886318a741b606eb83274a899c9aa5/vllm_omni/distributed/omni_connectors/model_runner/omni_connector_runtime.py#L52-L65)，
+  [Factory](https://github.com/vllm-project/vllm-omni/blob/726536fbed886318a741b606eb83274a899c9aa5/vllm_omni/distributed/omni_connectors/model_runner/omni_connector_runtime.py#L595-L599)。
 - 禁止：不得只因已配 connector/role 就创建 payload transport；不得从“无 outgoing
-  hook”推导 receiver 也不需要 connector；不得用 consumer-side hook 反推 sender 所有权。
-- 验收：参数化锁定 sender+空/非字符串→不创建、sender+非空字符串→创建、
-  receiver/非 sender+无 hook→创建，并覆盖安全 shutdown。Bagel/Hunyuan KV-only 和
-  Qwen3-Omni/MiniCPM-o payload 路径各做真实拓扑 smoke。该矩阵不证明 issue #5595 中独立的
-  shutdown/orphan 问题已解决。 ^[PR #5744]
+  hook”推导已配置的 receiver 也不需要 connector；不得用 consumer-side hook 反推 sender 所有权。
+- 验收：在 #5744 历史矩阵下参数化锁定 sender+空/非字符串→不创建、
+  sender+非空字符串→允许创建、receiver/非 sender+无 hook→允许创建；当前 pin 需额外
+  验证 role `none` 和未配置 edge 不创建，并覆盖安全 shutdown。Bagel/Hunyuan KV-only
+  和 Qwen3-Omni/MiniCPM-o payload 路径各做真实拓扑 smoke。该矩阵不证明 issue #5595
+  中独立的 shutdown/orphan 问题已解决。 ^[PR #5744]
+- 版本边界（仅在目标 revision 保留同一合同的情况下适用）：在 upstream main
+  `726536fbed886318a741b606eb83274a899c9aa5` 及 PR #12735 的已审 head
+  `a7fc727a74c7af970d062466b3fbaf97ee234292`，`DiffusionModelRunner.__init__`
+  创建 `payload_transfer_manager`，即使配置 native `kv_transfer_config` 令公开的
+  `self.kv_transfer_manager` 为 `None`，仍传给 `init_omni_connectors(..., synchronous=True)`。
+  `omni_connector_runtime.py::init_omni_connectors` 保存在 `self._kv_transfer_manager`，
+  synchronous 模式借用 manager 的 lazy connector，不另建 `_omni_connector`、不启动后台
+  transport 线程、不替换其 KV callbacks；`stage_payload.py` 的收发使用该私有 manager。
+  `DiffusionWorker` 正常关闭时先取公开 manager，为空再取私有 manager 并 `close()`；native
+  connector 的进程级关闭是另一条路径。由公开属性为空不能推出 payload manager 已丢失、
+  不可达或一定泄漏，也不能只用该属性限制 payload connector 初始化。评审时分别追踪
+  实际 data-transfer rank、正常及异常关闭、native connector 与 payload owner；静态确认
+  正常关闭的连接关系不等于异常构造回滚或真实多 rank 拓扑已通过测试。
+  [Runner 初始化](https://github.com/vllm-project/vllm-omni/blob/726536fbed886318a741b606eb83274a899c9aa5/vllm_omni/diffusion/worker/diffusion_model_runner.py#L300-L302)，
+  [Mixin 合同](https://github.com/vllm-project/vllm-omni/blob/726536fbed886318a741b606eb83274a899c9aa5/vllm_omni/distributed/omni_connectors/model_runner/omni_connector_runtime.py#L186-L209)，
+  [Worker 关闭](https://github.com/vllm-project/vllm-omni/blob/726536fbed886318a741b606eb83274a899c9aa5/vllm_omni/diffusion/worker/diffusion_worker.py#L1907-L1926)。
 
 ## DIST-1d — async-chunk 发送失败必须保留内部请求身份并可观测
 
