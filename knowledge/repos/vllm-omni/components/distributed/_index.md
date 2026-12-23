@@ -1,7 +1,7 @@
 ---
 title: "Distributed（跨 stage 通信与数据搬运）"
 created: 2026-07-16
-updated: 2026-10-09
+updated: 2026-12-23
 type: index
 tags: [vllm-omni, components, distributed]
 sources: [vllm_omni/distributed/omni_connectors/, vllm_omni/distributed/omni_coordinator/, docs/design/feature/disaggregated_inference.md]
@@ -36,6 +36,7 @@ sources: [vllm_omni/distributed/omni_connectors/, vllm_omni/distributed/omni_coo
 | async sender boundary、segment generation、chunk dedup watermark | `distributed/omni_connectors/transfer_adapter/chunk_transfer_adapter.py::save_async` | DIST-1g/1j |
 | Mooncake、RDMA/TCP fallback、object decode | `connectors/mooncake_transfer_engine_connector.py::MooncakeTransferEngineConnector` | connector pitfalls |
 | KV transfer、connector lifecycle | `distributed/omni_connectors/kv_transfer_manager.py::OmniKVTransferManager` | architecture |
+| Diffusion synchronous payload、native KV、公开 manager 为 `None` | `diffusion/worker/diffusion_model_runner.py`；`distributed/omni_connectors/model_runner/omni_connector_runtime.py::init_omni_connectors`；`diffusion/worker/diffusion_worker.py` | [DIST-1c](rules.md) |
 | coordinator、replica selection、负载均衡 | `distributed/omni_coordinator/load_balancer.py::LoadBalancer` 及具体 balancer | architecture |
 | `Address already in use`、route/handshake/input/output port | `engine/stage_engine_startup.py::_port_from_zmq_address`、`OmniMasterServer._allocate_route_locked`、`_alloc_unique_ports` | connector pitfalls |
 
