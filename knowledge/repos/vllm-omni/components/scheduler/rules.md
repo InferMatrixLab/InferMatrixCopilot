@@ -301,8 +301,8 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 
 - 触发：新增或修改只在 request end 消费完整上游 sequence 的 stage，或修改 full-payload waiting coordinator。
 - 强制：以 pipeline 解析的 `requires_full_payload_input` 驱动 stage_id > 0 的 non-async coordinator；async-chunk stage 走 streamed connector，不创建 full-payload wait。完成前零传输，完成时只 enqueue 一次完整 sequence。
-- 禁止：按模型名、architecture/stage key 或旧 allowlist 猜测能力；扩大到整个模型家族；把 stage-0 async sender 因没有 full-payload input 而不初始化 chunk adapter；逐 token 重复搬运完整 payload。
-- 验收：覆盖 stage 0、async-chunk consumer、未声明 consumer 和声明的 sync consumer 四个 gates；另覆盖 stage-0 async sender 与 stage-1 receiver 都保有 adapter、完成时一次传输和 abort 无残留。^[PR #5957] ^[PR #6149]
+- 禁止：按模型名、architecture/stage key 或旧 allowlist 猜测能力；扩大到整个模型家族；把 stage-0 async sender 因没有 full-payload input 而不初始化发送侧数据通路；逐 token 重复搬运完整 payload。
+- 验收：覆盖 stage 0、async-chunk consumer、未声明 consumer 和声明的 sync consumer 四个 gates；另覆盖 stage-0 async sender 与 stage-1 receiver 都有各自的数据通路、完成时一次传输和 abort 无残留。^[PR #5957] ^[PR #6149]
 
 - 机制与边界见 [architecture](architecture.md)；跨 stage 数据面见
   [Distributed 组件](../distributed/_index.md)。
@@ -310,7 +310,7 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 ## SCHED-6c — payload transport 的发送与接收能力必须分开验证
 
 - 触发：新增 async-chunk processor、full-payload consumer，或变更 runner connector 初始化。
-- 强制：`requires_full_payload_input` 只声明同步 downstream receive/wait；`async_chunk` 独立保留 producer 与 receiver 的 chunk adapter。connector 需求还可来自 downstream processor hook 或 explicit connector role，且每个选择的 GPU/NPU/XPU worker 的 `model_runner_cls` 必须实现 `OmniConnectorModelRunnerMixin`，在 worker 启动前 fail fast。
+- 强制：`requires_full_payload_input` 只声明同步 downstream receive/wait；`async_chunk` 仍分别验证 producer 与 receiver，但在包含 [#12823](https://github.com/vllm-project/vllm-omni/pull/12823) 的原生 MRv2 路径中，`OmniRunnerDataPlane` 负责 connector I/O 与请求级 chunk 状态，两个 scheduler 共用 `OmniSchedulingCoordinator` 处理输入等待、接收注册与队列恢复；不要再按历史 scheduler-side chunk adapter 审查这条路径。见[合入时的传输与调度契约](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/docs/design/feature/async_chunk.md#L179-L207)。connector 需求还可来自 downstream processor hook 或 explicit connector role，且每个选择的 GPU/NPU/XPU worker 的 `model_runner_cls` 必须实现 `OmniConnectorModelRunnerMixin`，在 worker 启动前 fail fast。
 - 禁止：从 consumer capability 倒推出 sender；把 Nemotron token-only thinker→talker 设为 full-payload；让没有 connector mixin 的平台 worker 在运行时才挂起；让非 async deploy 逐 token 搬完整 code stack，或让 async terminal chunk 缺少 finished/empty-terminal 语义。
 - 验收：对一个支持和一个不支持 connector 的显式 worker、以及 platform-resolved worker 断言启动前成功/`ValueError`；验证 GPU、NPU 和 XPU worker 公开正确 runner class，并覆盖 sync request-end payload、streaming 累计/terminal chunk、requeue 和 abort cleanup。^[PR #5842] ^[PR #6149]
 
