@@ -207,7 +207,7 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 - 触发：模型在等待下一 chunk 时保留 runner state，或 full-payload connector 负责把下
   一段重新送入 generation stage。
 - 强制：`retains_state_across_chunks` 为真时，把 connector 中等待 chunk 的 request
-  计入 `max_num_seqs`；full-payload consumer 在 chunk 到达时重新进入 waiting queue，
+  计入 `max_num_seqs`；full-payload consumer 在完整 payload 到达时重新进入 waiting queue，
   不要被 base scheduler 提前停放。
 - 禁止：只按 `running` list 计数导致超额 admission；把 connector-fed chunk 当成 API
   streaming update；仅在 abort 路径释放 receiver。
