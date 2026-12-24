@@ -261,7 +261,7 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 ## SCHED-5f — async-chunk 等待必须有可配置的截止时间
 
 - 触发：async-chunk 请求进入 `WAITING_FOR_CHUNK`，或配置/测试设置 `VLLM_OMNI_INPUT_WAIT_TIMEOUT_S`。
-- 强制：统一校验超时值，拒绝负数和非有限值，`0` 仅作为显式禁用并记录 warning；chunk adapter 在请求停等时开始计时、每次收到 chunk 后重置，并由 scheduler 及时结束超时且仍在 `self.requests` 中的请求。
+- 强制：统一校验超时值，拒绝负数和非有限值，`0` 仅作为显式禁用并记录 warning；等待计时必须跟随当前停等窗口。历史 non-native async 路径（例如 [v0.34.0 tag 的 adapter 分支](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/core/sched/omni_scheduler_mixin.py#L370-L402)）由 chunk adapter 记录等待、收 chunk 后重置；该 tag 的 native 路径已有 coordinator；[版本比较](https://github.com/vllm-project/vllm-omni/compare/v0.34.0...742ccbe90e1d94ab3a0f85d68df9dcf627c49a18) 表明 tag 不含 #12823。在包含 #12823 的原生 MRv2 路径中，由 `OmniSchedulingCoordinator` 维护等待时间，[scheduler 在 idle tick 也收集超时 ID](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/core/sched/omni_scheduler_mixin.py#L824-L833)，结束超时且仍在 `self.requests` 中的请求。
 - 强制：stall diagnostic 在 scheduler import 前设置 `0 < server wait < client wait`。
 - 禁止：只保护 full-payload 的 `WAITING_FOR_INPUT`；让负数、`nan` 或 `inf` 静默关闭 deadline；按 stream 总生命周期计时；对已离开 scheduler 的请求调用 `finish_requests`；把 server error 当 client delivery/生产预算。
 - 验收：覆盖解析、stall/reset、完成/abort 与健康同批请求；超时为 `FINISHED_ERROR`。Nemotron 固定
@@ -300,9 +300,9 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 ## SCHED-6b — full-payload admission 是解析后的 downstream capability
 
 - 触发：新增或修改只在 request end 消费完整上游 sequence 的 stage，或修改 full-payload waiting coordinator。
-- 强制：以 pipeline 解析的 `requires_full_payload_input` 驱动 stage_id > 0 的 non-async coordinator；async-chunk stage 走 streamed connector，不创建 full-payload wait。完成前零传输，完成时只 enqueue 一次完整 sequence。
+- 强制：以 pipeline 解析的 `requires_full_payload_input` 驱动 stage_id > 0 的 non-async coordinator；async-chunk stage 走 streamed connector，不创建 full-payload wait。仅在该同步 full-payload 传输中，完成前零传输，完成时只 enqueue 一次完整 sequence。
 - 禁止：按模型名、architecture/stage key 或旧 allowlist 猜测能力；扩大到整个模型家族；把 stage-0 async sender 因没有 full-payload input 而不初始化发送侧数据通路；逐 token 重复搬运完整 payload。
-- 验收：覆盖 stage 0、async-chunk consumer、未声明 consumer 和声明的 sync consumer 四个 gates；另覆盖 stage-0 async sender 与 stage-1 receiver 都有各自的数据通路、完成时一次传输和 abort 无残留。^[PR #5957] ^[PR #6149]
+- 验收：覆盖 stage 0、async-chunk consumer、未声明 consumer 和声明的 sync consumer 四个 gates；另覆盖 stage-0 async sender 与 stage-1 receiver 都有各自的数据通路、同步 full-payload 完成时一次传输、streaming 按 chunk 传输，均覆盖 abort 无残留。^[PR #5957] ^[PR #6149]
 
 - 机制与边界见 [architecture](architecture.md)；跨 stage 数据面见
   [Distributed 组件](../distributed/_index.md)。
@@ -310,9 +310,9 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 ## SCHED-6c — payload transport 的发送与接收能力必须分开验证
 
 - 触发：新增 async-chunk processor、full-payload consumer，或变更 runner connector 初始化。
-- 强制：`requires_full_payload_input` 只声明同步 downstream receive/wait；`async_chunk` 仍分别验证 producer 与 receiver，但在包含 [#12823](https://github.com/vllm-project/vllm-omni/pull/12823) 的原生 MRv2 路径中，`OmniRunnerDataPlane` 负责 connector I/O 与请求级 chunk 状态，两个 scheduler 共用 `OmniSchedulingCoordinator` 处理输入等待、接收注册与队列恢复；不要再按历史 scheduler-side chunk adapter 审查这条路径。见[合入时的传输与调度契约](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/docs/design/feature/async_chunk.md#L179-L207)。connector 需求还可来自 downstream processor hook 或 explicit connector role，且每个选择的 GPU/NPU/XPU worker 的 `model_runner_cls` 必须实现 `OmniConnectorModelRunnerMixin`，在 worker 启动前 fail fast。
-- 禁止：从 consumer capability 倒推出 sender；把 Nemotron token-only thinker→talker 设为 full-payload；让没有 connector mixin 的平台 worker 在运行时才挂起；让非 async deploy 逐 token 搬完整 code stack，或让 async terminal chunk 缺少 finished/empty-terminal 语义。
-- 验收：对一个支持和一个不支持 connector 的显式 worker、以及 platform-resolved worker 断言启动前成功/`ValueError`；验证 GPU、NPU 和 XPU worker 公开正确 runner class，并覆盖 sync request-end payload、streaming 累计/terminal chunk、requeue 和 abort cleanup。^[PR #5842] ^[PR #6149]
+- 强制：`requires_full_payload_input` 只声明同步 downstream receive/wait；`async_chunk` 仍分别验证 producer 与 receiver，但在包含 [#12823](https://github.com/vllm-project/vllm-omni/pull/12823) 的原生 MRv2 路径中，`OmniRunnerDataPlane` 负责 connector I/O 与请求级 chunk 状态，两个 scheduler 共用 `OmniSchedulingCoordinator` 处理输入等待、排队接收注册 handle 与队列恢复，runner 数据面实际注册、轮询。只在有 incoming chunk edge 的 downstream stage 停等 streamed input；stage 0 及无 incoming edge 的 sender-only stage 不等待上游 chunk；不要再按历史 scheduler-side chunk adapter 审查这条路径。见[合入时的传输与调度契约](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/docs/design/feature/async_chunk.md#L179-L207)；[coordinator 等待判定](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/core/sched/omni_scheduling_coordinator.py#L146-L170)、[runner 注册](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/worker_v2/omni_model_runner.py#L427-L443)。`requires_full_payload_input` 的非 streaming 停等 gate 仅适用声明该能力的 downstream stage（[精确判定](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/core/sched/omni_scheduling_coordinator.py#L43-L55)）。[Engine args](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/engine/arg_utils.py#L545-L557) 在 full-payload input、next-stage processing hook 或显式 connector role 要求 connector 时执行 fail-fast 校验，不以 `async_chunk` 单独触发；[validator](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/worker/omni_connector_validation.py#L10-L33) 接受 `model_runner_cls` 为 `OmniConnectorModelRunnerMixin` 或 `OmniGPUModelRunner` 的子类，不要求 native runner 继承 legacy mixin。
+- 禁止：从 consumer capability 倒推出 sender；把 Nemotron token-only thinker→talker 设为 full-payload；让不具备所需 connector capability 的 worker 在运行时才挂起；让非 async deploy 逐 token 搬完整 code stack，或让 async terminal chunk 缺少 finished/empty-terminal 语义。
+- 验收：对一个支持和一个不支持 connector 的显式 worker、以及 platform-resolved worker 断言启动前成功/`ValueError`；在涉及的目标平台验证 worker 对应的 runner class；覆盖 [native GPU AR/generation 的正向校验](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/tests/engine/test_arg_utils.py#L932-L939)，以及 sync request-end payload、streaming 累计/terminal chunk、requeue 和 abort cleanup。^[PR #5842] ^[PR #6149]
 
 ## SCHED-6d — 显式 prompt replacement 必须一次性释放旧状态并回到 admission
 
@@ -324,9 +324,9 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 ## SCHED-6e — 流式 segment 边界必须在 request mutation 前冻结发送 watermark
 
 - 触发：`OmniARScheduler.update_from_output` 停止 resumable async-chunk request，且同一处理周期可能由 streaming update 替换或重置该 mutable `Request`。
-- 强制：在 `_handle_stopped_request` 及任何会重置 computed-token 状态的 transition 前，从 chunk adapter 取得 confirmed computed-token watermark；将该冻结值显式传给 `save_async`。后续 segment 只能建立自己的 watermark，不能让旧边界任务读取已重置 request。
+- 强制：在仍使用 scheduler-side adapter 的历史 non-native async 路径，`_handle_stopped_request` 及任何重置 computed-token 状态的 transition 前，从 adapter 取得 confirmed computed-token watermark，再显式传给 `save_async`；这不是 native MRv2 API。在包含 #12823 的 native resumable AR 路径，按[合入实现](https://github.com/vllm-project/vllm-omni/blob/742ccbe90e1d94ab3a0f85d68df9dcf627c49a18/vllm_omni/core/sched/omni_ar_scheduler.py#L2287-L2304) 发出 `OmniChunkCommit`，携带本轮 accepted token IDs、segment/request finished 和 discard 标记，由 runner 提交；旧 segment 边界不可从已 reset 的 mutable request 重算。
 - 禁止：在 request replacement 后重新计算旧 segment 的 send watermark；以当前 `num_computed_tokens` 推断已确认旧边界；把模型专用 Code2Wav batching/wait policy 塞进通用 generation scheduler。
-- 验收：模拟 stop handler 将同一 request 重置为新 segment，断言 queued old boundary 使用 transition 前的 confirmed token 数；并验证 generation scheduler 没有新增 MiniCPM/Code2Wav-specific coalescing state。^[PR #6021]
+- 验收：历史 adapter 分支模拟 stop handler 重置 request，断言 queued old boundary 使用 transition 前的 confirmed token 数；native 分支针对真实 commit 接口验证 accepted IDs、segment/request finished、discard 和后续 segment 隔离；并验证 generation scheduler 没有新增 MiniCPM/Code2Wav-specific coalescing state。^[PR #6021]
 
 ## SCHED-6f — stale output 必须同时耗尽 scheduled 与 async 两类计数
 
