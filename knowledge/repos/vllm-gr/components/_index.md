@@ -1,7 +1,7 @@
 ---
 title: vLLM-GR component map
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-25'
 type: index
 tags:
 - vllm-gr
@@ -28,3 +28,5 @@ Repository identity and supported versions belong to the [repository entry](../_
 | OpenAI beam serving | [serving](serving/_index.md) | `vllm_gr/entrypoints/` |
 | Beam attention runtime | [attention](attention/_index.md) | `vllm_gr/v1/attention/` |
 | Native packaging and validation | [packaging](packaging/_index.md) | `setup.py` |
+| Platform selection and model isolation | [platforms](platforms/_index.md) | `vllm_gr/platforms/`, `tests/platforms/` |
+| Worker readiness, IPC and graph replay | [model-runner](model-runner/_index.md) | `vllm_gr/v1/worker/` |
