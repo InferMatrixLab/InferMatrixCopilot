@@ -1,23 +1,23 @@
 ---
 title: OpenAI beam serving entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-25'
 type: index
 tags:
 - vllm-gr
 - serving
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/serving_engine.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/serving_models.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/beam_search_patch.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/beam_proc_manager.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/entrypoints/openai/serving_engine.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/entrypoints/openai/protocol.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/entrypoints/openai/beam_search_patch.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/entrypoints/openai/completion_batch_patch.py
 ---
 
 # OpenAI beam serving
 
 ## When to use this entry
 
-OpenAI-facing beam request and response handling, BeamProc startup, API-server final delivery, metrics and cancellation.
+OpenAI-facing beam request and response handling, API-server final delivery, metrics and cancellation.
 
 Source scopes: `vllm_gr/entrypoints/`.
 
@@ -29,6 +29,7 @@ Other source owners are listed in the [component map](../_index.md); repository 
 
 | Task | Entry | Purpose |
 |---|---|---|
-| Trace source, data flow and validation | [Architecture](architecture.md) | Pinned source map and compact Direct review map |
+| Trace source, data flow and validation | [Architecture](architecture.md) | Source entrypoints and Direct review map |
+| 请求渲染、输入校验与延迟输出 | [Validation rules](rules.md) | GR runtime changes |
 
-Focused tests: `tests/test_serving_beam_lifecycle.py`, `tests/test_serving_models_beamproc_startup.py`, `tests/test_prometheus_beam_search_metrics.py`.
+Focused tests: `tests/entrypoints/openai/test_serving_beam_search.py`, `tests/entrypoints/openai/test_completion_batch_patch.py`, `tests/entrypoints/openai/test_openai_beam_params.py`.

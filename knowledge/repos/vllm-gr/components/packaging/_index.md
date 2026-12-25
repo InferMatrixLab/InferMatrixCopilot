@@ -1,26 +1,26 @@
 ---
 title: Native packaging and validation entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-25'
 type: index
 tags:
 - vllm-gr
 - ci
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:setup.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:pyproject.toml
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:rust/Cargo.toml
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:tests/packaging/test_install_metadata.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:.github/workflows/pre-commit.yml
+- https://github.com/vllm-project/vllm-gr/blob/main/setup.py
+- https://github.com/vllm-project/vllm-gr/blob/main/pyproject.toml
+- https://github.com/vllm-project/vllm-gr/blob/main/MANIFEST.in
+- https://github.com/vllm-project/vllm-gr/blob/main/tests/packaging/test_install_metadata.py
+- https://github.com/vllm-project/vllm-gr/blob/main/.github/workflows/pre-commit.yaml
 ---
 
 # Native packaging and validation
 
 ## When to use this entry
 
-Platform-dependent installation metadata, Rust builds, native artifact inclusion and the repository validation entrypoints.
+Platform-dependent installation metadata, native artifact inclusion and the repository validation entrypoints.
 
-Source scopes: `setup.py`, `pyproject.toml`, `MANIFEST.in`, `requirements/`, `rust/Cargo.`, `.github/workflows/`, `.pre-commit-config.yaml`, `tools/pre_commit/`, `tests/packaging/`.
+Source scopes: `setup.py`, `pyproject.toml`, `MANIFEST.in`, `requirements/`, `.github/workflows/`, `.pre-commit-config.yaml`, `tools/pre_commit/`, `tests/packaging/`.
 
 ## Outside this owner
 
@@ -30,6 +30,8 @@ Other source owners are listed in the [component map](../_index.md); repository 
 
 | Task | Entry | Purpose |
 |---|---|---|
-| Trace source, data flow and validation | [Architecture](architecture.md) | Pinned source map and compact Direct review map |
+| Trace source, data flow and validation | [Architecture](architecture.md) | Source entrypoints and Direct review map |
+| Check static gates, rollback, ranking, deployment caches and performance | [Validation rules](rules.md) | Evidence required for a GR change |
+| Plan a vLLM version upgrade | [Runtime upgrade checklist](runtime-upgrade.md) | Baseline capture through rollback |
 
 Focused tests: `tests/packaging/test_install_metadata.py`.

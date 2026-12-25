@@ -1,15 +1,15 @@
 ---
 title: EngineCore beam scheduling entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-25'
 type: index
 tags:
 - vllm-gr
 - scheduler
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/core.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/engine_core_patch.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/wire.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/v1/engine/core.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/v1/engine/engine_core_patch.py
+- https://github.com/vllm-project/vllm-gr/blob/main/vllm_gr/v1/engine/wire.py
 ---
 
 # EngineCore beam scheduling
@@ -28,6 +28,7 @@ Other source owners are listed in the [component map](../_index.md); repository 
 
 | Task | Entry | Purpose |
 |---|---|---|
-| Trace source, data flow and validation | [Architecture](architecture.md) | Pinned source map and compact Direct review map |
+| Trace source, data flow and validation | [Architecture](architecture.md) | Source entrypoints and Direct review map |
+| 批路由、启动协议与调度恢复 | [Validation rules](rules.md) | GR runtime changes |
 
-Focused tests: `tests/test_beam_request_unit.py`, `tests/test_beamproc_scheduler_unit.py`.
+Focused tests: `tests/v1/beam/test_beam_request_unit.py`, `tests/v1/engine/test_gr_async_scheduler.py`.
