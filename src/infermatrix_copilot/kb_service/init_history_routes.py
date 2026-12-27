@@ -63,6 +63,9 @@ def model_scope_valid(owner: str, text: str, paths: list[str], models: list[dict
     if owner.startswith("model:"):
         if owner not in {m["owner"] for m in models} or specific and owner not in specific:
             return False
+        # A source path cannot authorize a different model's named contract.
+        if named and owner not in named:
+            return False
         return specific == {owner} or named == {owner}
     # A single-model implementation/contract belongs to that model. Shared
     # contracts covering several models may stay with the component owner.

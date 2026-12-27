@@ -993,6 +993,10 @@ def test_single_model_evidence_does_not_license_a_component_rule(workspace):
     assert not result.accepted and "model scope" in result.rejected[0].reason
     model = "knowledge/repos/x/models/qwen-omni/rules.md"
     assert curator.validate_proposals(_document(_rule(page=model, section=section)), batch).accepted
+    contradiction = _rule(page=model, section=section.replace("Qwen3-Omni", "Zulu"))
+    rejected = curator.validate_proposals(_document(contradiction), batch)
+    assert not rejected.accepted and "model scope" in rejected.rejected[0].reason
+    assert curator.validate_proposals(_document(_rule(page=model, section=SECTION)), batch).accepted
     shared = replace(event, changed_paths=(*event.changed_paths, "model_executor/models/zulu/foo.py"))
     assert curator.validate_proposals(_document(_rule(section=section + " Also applies to Zulu.")),
                                       replace(batch, events=(shared,))).accepted

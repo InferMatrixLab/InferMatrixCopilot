@@ -1,6 +1,12 @@
 # knowledge_service/containment.py — contract
 
-<!-- verified-against: 2026-10-08 -->
+<!-- verified-against: 2026-12-27 -->
+
+A Direct plan may reference a document already present in a route with an
+empty excerpt and a truncation flag. This is valid only for entry, route
+or related references that otherwise match the supplied document exactly.
+The route digest and its excerpt are checked against pinned bytes before
+issuing a receipt. A set of empty references cannot issue a receipt.
 
 External opt-in containment protocol for immutable knowledge and issued review contexts. The module is inert by default and imports crypto only after enforcement is enabled.
 
