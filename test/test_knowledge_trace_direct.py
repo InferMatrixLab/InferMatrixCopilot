@@ -180,6 +180,62 @@ def test_quick_map_references_require_existing_heading_ids():
     assert _quick_map_rule_ids(content, source) == ["TEST-1aa", "TEST-1ab"]
 
 
+def test_direct_rule_ids_are_visible_definitions_even_with_tracing_off(monkeypatch):
+    from infermatrix_copilot import direct_routing
+    from infermatrix_copilot.sdk.v1 import KnowledgeRoute
+
+    original = direct_routing.direct_review_plan
+
+    def shared_pages(*args, **kwargs):
+        plan = original(*args, **kwargs)
+        primary = plan["knowledge_routes"][0]
+        plan["knowledge_routes"].append({**primary, "owner": "other"})
+        plan["related_knowledge"]["documents"] = [
+            {"path": kwargs["view"].relative(primary["path"])},
+            {"path": "repos/vllm-omni/models/magi2/rules.md"},
+        ]
+        return plan
+
+    monkeypatch.setattr(direct_routing, "direct_review_plan", shared_pages)
+    client = DirectClient(trace_mode="off")
+    plan = client.plan(replace(request(), title="config and HunyuanImage3 settings",
+        changed_paths=(ChangedPath("vllm_omni/config/registry.py"),)))
+    primary, configuration, alias = plan.knowledge_routes
+    assert "VOMNI-CFG-1f" in configuration.rule_ids
+    assert "HY3-6j" in primary.rule_ids
+    assert primary.rule_ids == alias.rule_ids
+    assert primary.document.excerpt and not alias.document.excerpt
+    assert KnowledgeRoute("legacy", primary.document, "", "", "", False).rule_ids == ()
+    wire = json.loads(json.dumps(plan.to_dict()))
+    assert "HY3-6j" in wire["knowledge_routes"][0]["rule_ids"]
+    shared, unique = wire["related_knowledge"]["documents"]
+    assert not shared["document"]["excerpt"] and not shared["rule_ids"]
+    assert "MAGI2-MOE-1a" in unique["rule_ids"] and "MAGI-2" not in unique["rule_ids"]
+    assert json.dumps(wire).count(json.dumps(primary.document.excerpt)) == 1
+
+
+def test_direct_ids_exclude_mentions_and_undelivered_bodies():
+    from infermatrix_copilot.sdk.v1 import DocumentRef
+    from infermatrix_copilot.sdk.v1.direct import _document_rule_ids
+
+    text = "## TEST-1\nSee TEST-3 and TEST-4.\n## TEST-2\n"
+    assert _document_rule_ids(DocumentRef("rules.md", "hash", text, True)) == ("TEST-1",)
+
+
+def test_direct_diff_changes_binding_without_leaking_the_patch(tmp_path):
+    client = DirectClient(trace_root=tmp_path)
+    initial = client.plan(request())
+    changed = replace(request(), diff="+# patch-token-a1")
+    first = client.plan(changed)
+    second = client.plan(replace(changed, diff="+# patch-token-b2"))
+    plans = initial, first, second
+    assert len({plan.review_context_id for plan in plans}) == 3
+    assert len({plan.knowledge_trace["trace_id"] for plan in plans}) == 3
+    assert "+# patch-token-a1" not in json.dumps(first.to_dict())
+    assert client.plan(changed).review_context_id == first.review_context_id
+    assert client.plan(replace(request(), diff="")).review_context_id == initial.review_context_id
+
+
 def test_mcp_review_records_only_embedded_payloads_with_specific_map_refs(tmp_path, monkeypatch):
     monkeypatch.setenv("KNOWLEDGE_TRACE_ROOT", str(tmp_path / "traces"))
     tools = fake_mcp(monkeypatch)

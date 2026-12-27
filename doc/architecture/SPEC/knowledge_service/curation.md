@@ -4,7 +4,7 @@
 
 The default limit is 2,000 catalog pages. Task-specific prompt windows
 are independent of the global rule ID check. The check reserves IDs on all
-declared rule pages, including legacy names. The proposal and read-back
+declared rule pages, including legacy names and bold list definitions. The proposal and read-back
 checks require the same source citation and unambiguous rule boundary.
 
 `KnowledgeCurator.reviewed_rule_evidence(page_text, rule_id=..., source_reference=...)`

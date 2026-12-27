@@ -7,6 +7,8 @@ import json
 import re
 from pathlib import PurePosixPath
 
+from ..knowledge_service.lifecycle import RULE_HEADING
+
 
 class KnowledgeTraceError(ValueError):
     """Invalid knowledge trace input or unavailable required recording."""
@@ -37,45 +39,68 @@ def document_scope(document_id: str, repository: str) -> str:
 
 
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
-_RULE = re.compile(r"^`?([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*-\d+[a-z]*)`?(?=\s|[—–:：]|$)")
+_NUMBERED_ID = r"[A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*-\d+[a-z0-9]*"
+_RULE = re.compile(rf"^`?({_NUMBERED_ID})`?(?=\s|[—–:：]|$)")
+_BULLET = re.compile(rf"^[-*+] [*][*]({_NUMBERED_ID})[ \t]+[—–-][ \t]+\S.*?[*][*]")
+_FENCE = re.compile(r"^(`{3,}|~{3,})")
 
 
 def extract_rule_sections(content: str) -> list[dict]:
-    """Only exact heading IDs count; prose and quick-map mentions never do.
+    """Identify rule headings and explicit bold rule definitions in lists.
 
-    Positions are Unicode code points within the supplied visible text. Fenced
-    examples are ignored, and a section stops at the next peer/ancestor heading.
-    A section reaching the end of an excerpt is not evidence of completeness.
+    Offsets are Unicode code points. H1 names the page (often a model number).
+    A list definition owns its inline text and indented continuations only.
+    Ending at the excerpt boundary never proves a section is complete.
     """
+    # Index pages and guides can name models and cite other owners' IDs.
+    if front := re.match(r"\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", content, re.M | re.S):
+        kind = re.search(r"^type:[ \t]*([^\s#]+)", front[1], re.M)
+        if kind and kind[1].strip("\"'") != "rule":
+            return []
     headings = []
-    fenced = False
-    fence_character = ""
+    sections = []
+    fence = ""
+    bullet = None
     offset = 0
+
+    def add(rule_id, start, body_start, end):
+        sections.append({"rule_id": rule_id, "start": start, "end": end,
+                         "body_start": body_start, "has_body": bool(content[body_start:end].strip()),
+                         "closed_by_heading": end < len(content),
+                         "section_sha256": digest(content[start:end])})
+
     for line in content.splitlines(keepends=True):
         stripped = line.lstrip()
-        if stripped.startswith(("```", "~~~")):
-            char = stripped[0]
-            if not fenced:
-                fenced, fence_character = True, char
-            elif char == fence_character:
-                fenced = False
-            offset += len(line)
-            continue
-        match = _HEADING.match(line.rstrip("\r\n")) if not fenced else None
-        if match:
-            headings.append((offset, len(match.group(1)), match.group(2), offset + len(line)))
+        if bullet and stripped == line:
+            add(*bullet, offset)
+            bullet = None
+        marker = _FENCE.match(stripped)
+        if marker:
+            if not fence:
+                fence = marker[1]
+            elif marker[1].startswith(fence) and not stripped[marker.end():].strip():
+                fence = ""
+        elif not fence:
+            if match := _HEADING.match(line.rstrip("\r\n")):
+                # Use the lifecycle grammar for generated IDs, and keep the
+                # shorter colon/bare-ID syntax of older hand-written rules.
+                rule_id = ""
+                if (canonical := RULE_HEADING.match(line)) and "-" in canonical["rule"]:
+                    rule_id = canonical["rule"]
+                elif legacy := _RULE.match(match[2]):
+                    rule_id = legacy[1]
+                headings.append((offset, len(match[1]), rule_id, offset + len(line)))
+            elif match := _BULLET.match(line):
+                bullet = (match[1], offset, offset + match.end())
         offset += len(line)
-    sections = []
-    for position, (start, level, title, body_start) in enumerate(headings):
-        match = _RULE.match(title)
-        if not match:
+    if bullet:
+        add(*bullet, offset)
+    for position, (start, level, rule_id, body_start) in enumerate(headings):
+        if level == 1 or not rule_id:
             continue
         following = next((h[0] for h in headings[position + 1:] if h[1] <= level), len(content))
-        sections.append({"rule_id": match.group(1), "start": start, "end": following,
-                         "body_start": body_start, "has_body": bool(content[body_start:following].strip()),
-                         "closed_by_heading": following < len(content),
-                         "section_sha256": digest(content[start:following])})
-    return sections
+        add(rule_id, start, body_start, following)
+    return sorted(sections, key=lambda section: section["start"])
 
 
 def knowledge_reference(document_id: str, repository: str, snapshot: str, document_sha256: str,
@@ -85,6 +110,6 @@ def knowledge_reference(document_id: str, repository: str, snapshot: str, docume
                 "snapshot_id": snapshot, "document_sha256": document_sha256,
                 "section_sha256": section_sha256}
     # An excerpt's section hash is evidence about that exposure, not a new
-    # rule identity. The versioned document and exact heading own the identity.
+    # rule identity. The versioned document and exact rule ID own the identity.
     identity_fields = {k: v for k, v in identity.items() if k != "section_sha256"}
     return {"knowledge_ref_id": "kr-" + digest(identity_fields)[:32], **identity}
