@@ -45,8 +45,18 @@ _FULL_SHA = re.compile(r"[0-9a-fA-F]{40}")
 _CONTEXT_ID = re.compile(r"sha256:[0-9a-f]{64}")
 
 
+def _document_rule_ids(document: DocumentRef) -> tuple[str, ...]:
+    """Never count a mention, withheld rule, or undisclosed tail as delivered."""
+    from ...knowledge_trace import extract_rule_sections
+
+    return tuple(dict.fromkeys(
+        section["rule_id"] for section in extract_rule_sections(document.excerpt)
+        if section["has_body"]
+    ))
+
+
 def _quick_map_rule_ids(content: str, source_content: str) -> list[str]:
-    """Resolve explicit map references against actual heading IDs in the page.
+    """Resolve explicit map references against actual definitions in the page.
 
     Maps sometimes abbreviate adjacent IDs (``SCHED-1a/1b``). Only expansions
     that exist as actual source sections are accepted; prose never invents IDs.
@@ -54,10 +64,10 @@ def _quick_map_rule_ids(content: str, source_content: str) -> list[str]:
     from ...knowledge_trace import extract_rule_sections
 
     known = {section["rule_id"] for section in extract_rule_sections(source_content)}
-    found = set()
-    for match in re.finditer(r"(?<![\w-])([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*-)(\d+[a-z]*)(?![\w-])((?:\s*/\s*\d+[a-z]*)*)(?![\w-])", content):
+    found = known.intersection(re.findall(r"(?<![\w-])[\w-]+(?![\w-])", content))
+    for match in re.finditer(r"(?<![\w-])([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*-)(\d+[a-z0-9]*)(?![\w-])((?:\s*/\s*\d+[a-z0-9]*)+)(?![\w-])", content):
         prefix, first, suffix = match.groups()
-        for number in [first, *re.findall(r"\d+[a-z]*", suffix)]:
+        for number in [first, *re.findall(r"\d+[a-z0-9]*", suffix)]:
             rule_id = prefix + number
             if rule_id in known:
                 found.add(rule_id)
@@ -702,17 +712,19 @@ class DirectClient:
                 route_docs[document_id] = doc
             return doc
 
-        routes = tuple(
-            KnowledgeRoute(
+        def route(item):
+            document = reference(str(item["path"]), route=True)
+            return KnowledgeRoute(
                 owner=str(item.get("owner") or "unknown"),
-                document=reference(str(item["path"]), route=True),
+                document=document,
                 reason=str(item.get("reason") or ""),
                 quick_map=str(item.get("quick_map") or ""),
                 quick_map_status=str(item.get("quick_map_status") or "unavailable"),
                 read_required=bool(item.get("read_required")),
+                rule_ids=_document_rule_ids(route_docs[document.document_id]),
             )
-            for item in raw.get("knowledge_routes") or []
-        )
+
+        routes = tuple(route(item) for item in raw.get("knowledge_routes") or [])
         from ...kb_service.repo_spec import resolve_snapshot_repo
         binding = resolve_snapshot_repo(view, alias)
         repo_name = binding.knowledge_slice.removeprefix("repos/") if binding else alias.replace("_", "-")
@@ -733,6 +745,10 @@ class DirectClient:
             "carried_findings": carried,
             "resource_revision": revision,
         }
+        # Diff-derived retrieval and untested-API candidates can change even
+        # with the same filenames. Preserve the context IDs of no-diff hosts.
+        if request.diff:
+            context_payload["diff_sha256"] = _sha256(request.diff.encode("utf-8"))
         if configuration()["enabled"]:
             from ...knowledge_service.containment import knowledge_maintenance_status
             current = knowledge_maintenance_status()
@@ -754,8 +770,12 @@ class DirectClient:
         # content digest and ID, so read_document still resolves them in this
         # exact snapshot. A related snippet has its own selection semantics.
         entry = reference(raw["knowledge_entry"])
-        related["documents"] = [{**item, "document": reference(view.path(item["path"])).to_dict()}
-                                for item in related.get("documents") or []]
+        related_documents = []
+        for item in related.get("documents") or []:
+            document = reference(view.path(item["path"]))
+            related_documents.append({**item, "document": document.to_dict(),
+                                      "rule_ids": _document_rule_ids(document)})
+        related["documents"] = related_documents
         if shared:
             navigation_policy["excerpts_in_knowledge_routes"] = sorted(shared)
         plan = DirectReviewPlan(

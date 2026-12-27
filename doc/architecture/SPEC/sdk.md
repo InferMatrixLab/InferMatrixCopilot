@@ -8,6 +8,12 @@
 `truncated` 为真。按 ID 与 SHA 匹配已有路由后再决定是否补读。相关页的检索片段、
 选择理由、后续读取授权与快照约束保持不变。
 
+Direct 在 `knowledge_routes[].rule_ids` 中列出已提供正文里的规则编号。
+同一文档的多个路由共享这组编号。`related_knowledge.documents[].rule_ids`
+仅列出该项 `document.excerpt` 中有正文的规则，复用路由正文时为空。
+这两个字段都只表示内容可用，实际采纳仍需评审方报告。非空 `diff` 的摘要
+参与 `review_context_id` 计算，未传补丁时保留原有计算方式。
+
 
 `Python SDK v1 · 跨仓库唯一 typed 边界 · refactor-status: ok`
 

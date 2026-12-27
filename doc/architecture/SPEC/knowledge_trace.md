@@ -1,6 +1,6 @@
 # knowledge_trace/ — Knowledge-use trace, issue #442
 
-<!-- verified-against: 2026-11-04 -->
+<!-- verified-against: 2026-12-27 -->
 
 Issue: https://github.com/InferMatrixLab/InferMatrixCopilot/issues/442
 
@@ -65,8 +65,8 @@ There is no additional service, message queue, model call, or retrieval pass.
 
 Package ownership and public contract:
 
-- `references.py`: knowledge identities, scoped document paths, content hashes,
-  explicit rule-heading sections and conservative source ranges.
+- `references.py` defines knowledge identities, scoped document paths, content
+  hashes and source ranges for explicit rule definitions.
 - `recorder.py`: `KnowledgeTrace.start_session`, `retrieve`, `provide`,
   `record_events`, `finish_session`, `report` and `query`; protocol validation,
   append ordering and writer serialization.
@@ -114,8 +114,11 @@ Offsets refer to served visible text, not original disk lines after retired-rule
 filtering. Unknown or disjoint ranges are empty with `range_status: unknown`, not
 fabricated zero offsets. UTF-8 byte slices preserve their original source length
 even when decoding introduces replacement characters. Keep document identity and
-served-content hashes distinct from the redacted archive blob hash. Only explicit
-rule headings attest rule-body delivery.
+served-content hashes distinct from the redacted archive blob hash. A rule
+definition begins at a level 2–6 rule heading or a top-level list item such
+as `- **DEMO-1a — Preserve zero** Keep explicit zero.`. The latter covers the
+inline body and its indented continuations. Level 1 titles, fenced examples
+and bare mentions provide no rule definition.
 
 ### EvidenceRef
 

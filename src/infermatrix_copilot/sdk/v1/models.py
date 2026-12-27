@@ -98,6 +98,9 @@ class KnowledgeRoute(_Serializable):
     quick_map: str
     quick_map_status: str
     read_required: bool
+    # Definitions delivered in this document's plan excerpt. This describes
+    # availability only. Callers report application separately.
+    rule_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

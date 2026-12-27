@@ -176,6 +176,35 @@ def test_rule_parser_ignores_mentions_and_fenced_examples():
     assert all(nested[s["end"]:].startswith("## Next") for s in sections)
 
 
+def test_rule_parser_distinguishes_page_titles_definitions_and_mentions():
+    content = (
+        "# MODEL-2 runtime\n## Routing — overview\n"
+        "| DEMO-1x | reference only |\n- **DEMO-1y** in prose\n"
+        "````md\n```\n- **DEMO-1z — Example** Ignore.\n````\n"
+        "- **DEMO-1a — 规则。** Keep false.\r\n"
+        "- **DEMO-1a2 — Second rule**\n  - Indented evidence.\n"
+        "Unrelated text.\n## GENERIC-TypedName — A generated rule\nBody.\n"
+    )
+    sections = extract_rule_sections(content)
+    assert [s["rule_id"] for s in sections] == ["DEMO-1a", "DEMO-1a2", "GENERIC-TypedName"]
+    assert [content[s["body_start"]:s["end"]].strip() for s in sections] == [
+        "Keep false.", "- Indented evidence.", "Body.",
+    ]
+    assert all(s["has_body"] for s in sections)
+    assert content[sections[1]["end"]:].startswith("Unrelated text.")
+
+
+def test_bold_definition_is_traceable_but_an_unseen_body_is_not_complete(tmp_path):
+    recorder, trace_id = session(tmp_path)
+    content = "- **DEMO-1a — Preserve zero** Keep explicit zero.\n- **DEMO-1b — More**"
+    result = recorder.provide(trace_id, step_id="read", document_id=DOC, content=content,
+        boundary="provider_response", representation="full_document", truncated=True)["result"]
+    assert [(ref["rule_id"], ref["coverage"]) for ref in result["rule_refs"]] == [
+        ("DEMO-1a", "body_complete"), ("DEMO-1b", "reference_only"),
+    ]
+    assert not recorder.report(trace_id)["assessments"]
+
+
 @pytest.mark.parametrize("path", ["../general/rules.md", "/general/rules.md", "repos/other/rules.md", "general/../rules.md", "general\\rules.md"])
 def test_repository_scope_cannot_be_escaped(tmp_path, path):
     recorder, trace_id = session(tmp_path)
@@ -333,3 +362,22 @@ def test_off_storage_failures_required_policy_and_report_paging(tmp_path):
     for limit in (0, -1, 1001, True):
         with pytest.raises(KnowledgeTraceError):
             recorder.report(trace_id, limit=limit)
+
+
+@pytest.mark.parametrize("kind", ["guide", "'index'", '"guide"'])
+def test_non_rule_pages_cannot_own_identifiers(kind):
+    text = f"---\ntype: {kind}\n---\n## LTX-2 FP8\n\nA model.\n- **DIFF-1af — A reference.**\n"
+    assert extract_rule_sections(text) == []
+
+
+def test_legacy_bullets_reserve_identifiers_for_curation(tmp_path):
+    from infermatrix_copilot.sdk.v1 import KnowledgeCurator
+
+    page = tmp_path / "knowledge" / DOC
+    page.parent.mkdir(parents=True)
+    (tmp_path / "knowledge/AGENTS.md").write_text("Guidance", encoding="utf-8")
+    bullet = "- **TEST-1f — Keep zero.**\n"
+    page.write_text("---\ntype: rule\n---\n" + bullet, encoding="utf-8")
+    curator = KnowledgeCurator(tmp_path)
+    assert curator._existing_rule_ids()["TEST-1f"] == "knowledge/" + DOC
+    assert curator._has_nested_rule("## OTHER-1 — Outer\n\n" + bullet)

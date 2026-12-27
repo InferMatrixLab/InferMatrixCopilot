@@ -54,6 +54,7 @@ class ProposalMixin:
         Direct routing resolves a rule by exact ID, so an ID is unique
         tree-wide, not per page or per repository: a proposal may not
         reuse an ID that any other page already heads."""
+        from ..knowledge_trace import extract_rule_sections
         from .ops import TOMBSTONES_NAME, all_tombstoned_ids
 
         existing: dict[str, str] = {}
@@ -73,13 +74,20 @@ class ProposalMixin:
                 continue
             path = self._document_path(document)
             if self._declares_rules(path):
-                for match in _RULE_HEADING_ID.finditer(path.read_text(encoding="utf-8")):
+                text = path.read_text(encoding="utf-8")
+                for match in _RULE_HEADING_ID.finditer(text):
                     existing.setdefault(match.group("rule"), document)
+                for section in extract_rule_sections(text):
+                    existing.setdefault(section["rule_id"], document)
         return existing
 
     @staticmethod
     def _has_nested_rule(section: str) -> bool:
+        from ..knowledge_trace import extract_rule_sections
         from .ops import _without_fences
+
+        if any(entry["start"] > 0 for entry in extract_rule_sections(section)):
+            return True
 
         # Include deep headings and malformed titles which the lifecycle
         # reader would otherwise absorb into their parent rule.
