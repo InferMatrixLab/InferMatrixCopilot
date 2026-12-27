@@ -4,7 +4,7 @@ created: 2026-07-10
 updated: 2026-12-27
 type: index
 tags: [vllm-omni, ci]
-sources: [.buildkite/cuda/pipeline.yml, docs/contributing/ci/test_system_overview.md, tests/diffusion/quantization/test_svdquant_config.py, tests/diffusion/quantization/test_svdquant_linear.py, tests/diffusion/quantization/test_svdquant_tp_loading.py, tests/diffusion/quantization/test_wan_autoround_mxfp4.py, tests/e2e/offline_inference/test_wan21_autoround_mxfp4.py, "PR #5544", "PR #6162", "PR #6170", "PR #6303", "PR #6390", "PR #6613", .buildkite/cuda/test-nightly.yml, tests/e2e/online_serving/run_minicpmo_realtime_duplex_server_vad.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex_expansion.py, tests/e2e/online_serving/test_qwen_image_expansion.py, tests/examples/offline_inference/test_mage_vl.py, tests/platforms/npu/test_diffusion_attn_backend_selector.py, "PR #6054", .buildkite/cuda/test-merge.yml, .buildkite/cuda/test-ready.yml, tests/e2e/online_serving/test_hunyuan_video_15_expansion.py, tests/dfx/stability/tests/test_hunyuanvideo15.json, "PR #6349", .buildkite/amd/scripts/bootstrap-amd-omni.sh, .buildkite/amd/test-amd-merge.yml, .buildkite/amd/test-amd-ready.yml, tests/diffusion/distributed/test_tensor_parallel.py, tests/diffusion/offloader/test_diffusion_layerwise_offload.py, tests/helpers/clean.py, "PR #6704", tests/model_executor/models/minicpmo_4_5/test_pipeline.py, tests/model_executor/stage_input_processors/test_minicpmo_4_5_async_chunk.py, "PR #5464", "PR #6730", "PR #6745", "PR #6727", tests/diffusion/quantization/test_quantization_quality.py, "PR #5831", tests/dfx/perf/tests/test_qwen3_omni_async_chunk.json, tests/dfx/perf/tests/test_qwen3_omni_no_async_chunk.json, "PR #6743", tests/diffusion/models/minimax_h3/test_minimax_h3_quantization_quality.py, "PR #6742", "PR #6650", pyproject.toml, tests/helpers/mark.py, tests/helpers/tests/test_mark.py, tools/pre_commit/check_test_marks.py, "PR #6174", .buildkite/cuda/test-weekly.yml, "PR #7655", "PR #6556", tests/e2e/online_serving/minimax_h3/]
+sources: [.buildkite/cuda/pipeline.yml, docs/contributing/ci/test_system_overview.md, tests/diffusion/quantization/test_svdquant_config.py, tests/diffusion/quantization/test_svdquant_linear.py, tests/diffusion/quantization/test_svdquant_tp_loading.py, tests/diffusion/quantization/test_wan_autoround_mxfp4.py, tests/e2e/offline_inference/test_wan21_autoround_mxfp4.py, "PR #5544", "PR #6162", "PR #6170", "PR #6303", "PR #6390", "PR #6613", .buildkite/cuda/test-nightly.yml, tests/e2e/online_serving/run_minicpmo_realtime_duplex_server_vad.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex_expansion.py, tests/e2e/online_serving/test_qwen_image_expansion.py, vllm-project/vllm-omni@44d3ae100afa8411770b8b4d9442318bc5e897b3:tests/dfx/perf/tests/test_qwen_image_vllm_omni.json, tests/platforms/npu/test_diffusion_attn_backend_selector.py, "PR #6054", .buildkite/cuda/test-merge.yml, .buildkite/cuda/test-ready.yml, tests/e2e/online_serving/test_hunyuan_video_15_expansion.py, tests/dfx/stability/tests/test_hunyuanvideo15.json, "PR #6349", .buildkite/amd/scripts/bootstrap-amd-omni.sh, .buildkite/amd/test-amd-merge.yml, .buildkite/amd/test-amd-ready.yml, tests/diffusion/distributed/test_tensor_parallel.py, tests/diffusion/offloader/test_diffusion_layerwise_offload.py, tests/helpers/clean.py, "PR #6704", tests/model_executor/models/minicpmo_4_5/test_pipeline.py, tests/model_executor/stage_input_processors/test_minicpmo_4_5_async_chunk.py, "PR #5464", "PR #6730", "PR #6745", "PR #6727", tests/diffusion/quantization/test_quantization_quality.py, "PR #5831", tests/dfx/perf/tests/test_qwen3_omni_async_chunk.json, tests/dfx/perf/tests/test_qwen3_omni_no_async_chunk.json, "PR #6743", tests/diffusion/models/minimax_h3/test_minimax_h3_quantization_quality.py, "PR #6742", "PR #6650", pyproject.toml, tests/helpers/mark.py, tests/helpers/tests/test_mark.py, tools/pre_commit/check_test_marks.py, "PR #6174", .buildkite/cuda/test-weekly.yml, "PR #7655", "PR #6556", tests/e2e/online_serving/minimax_h3/, "tests/dfx/perf/tests/test_qwen_image_21_vllm_omni.json", "tests/dfx/perf/tests/test_qwen_image_21_turbo_vllm_omni.json"]
 ---
 
 # vLLM-Omni CI
@@ -138,36 +138,21 @@ sources: [.buildkite/cuda/pipeline.yml, docs/contributing/ci/test_system_overvie
   fallback behavior. It is selector regression coverage only: it neither requires an NPU or
   MindIE-SD install nor establishes CANN registration or real Ascend-kernel execution. ^[PR #6054]
 
-## Qwen-Image nightly coverage and step-execution perf sharing
+## Qwen-Image 功能与性能覆盖
 
-- The Qwen-Image online-serving expansion keeps nine feature pytest IDs, but assigns one
-  checkpoint to each case: Qwen-Image covers CPU offload, TeaCache, Ulysses degree 2,
-  CFG parallel size 2, and HSDP shard size 2; Qwen-Image-2512 covers step execution,
-  layerwise offload, Ring degree 2, and VAE patch parallel size 2. Single-card versus
-  two-card H100 marks remain attached to those cases. This is a nightly coverage matrix,
-  not evidence that either checkpoint is interchangeable for runtime behavior or numeric
-  output.
-- The Qwen-Image step-execution perf config uses one H100 server with profiler,
-  `step-execution`, and `max-num-seqs: 8` for sequential 512x512/20-step and
-  1536x1536/35-step cases plus the 512x512/20-step concurrency 1/2/4/8 sweep. Keep the
-  three `benchmark_params` under that shared server and retain their existing H100 baseline
-  artifacts; the JSON change itself does not establish a performance result or an active
-  regression threshold. ^[PR #6613]
+- `tests/e2e/online_serving/test_qwen_image_expansion.py` 按九个 feature 分配两个 checkpoint。
+  Qwen-Image 覆盖 CPU offload、TeaCache、Ulysses、CFG、HSDP，Qwen-Image-2512 覆盖 step execution、
+  layerwise offload、Ring、VAE patch parallel。按单卡或双卡 mark 检查实际收集数，不能声称每个 checkpoint 都跑遍九项。^[PR #6613]
+- `44d3ae10` 的 `test_qwen_image_vllm_omni.json` 曾将 sequential 与并发 sweep 共用一个 server。
+  当前 `a42ea47c` 的 CUDA nightly 分别引用 `test_qwen_image_21_vllm_omni.json` 和
+  `test_qwen_image_21_turbo_vllm_omni.json`。两者属于 Qwen-Image 2.1，按作业与实际硬件核对
+  `--assert-baseline` 是否匹配阈值，详见本目录 OMNI-CI-3a。
 
-## HunyuanVideo-1.5 ready/merge and nightly coverage
+## HunyuanVideo-1.5 的 CUDA 验证范围
 
-- The basic one-H100 CPU-offload T2V online-serving row is marked `core_model` and
-  `advanced_model`, and the ready and merge Buildkite jobs select it with the matching
-  run level. The CacheDiT + layerwise CPU-offload one-card row and CacheDiT + TP=2 +
-  VAE patch-parallel=2 (with VAE tiling) two-card row are `full_model` only, so their
-  function coverage remains in the nightly H100×2 lane. This is deliberately a
-  scope split, not evidence that the richer combinations run in ready/merge. ^[PR #6349]
-- The dedicated nightly DFX job runs separate T2V and I2V JSON configs: random data,
-  ten prompts at concurrency one, seed 42, negative prompt, and 832×480 / 33-frame /
-  four-step / 24-fps requests. Each has a one-H100 baseline and a two-H100
-  CacheDiT/TP2/VAE-patch-parallel=2/tiling case. It uploads result JSON and logs but
-  configures no threshold, so it is benchmark-report/artifact collection rather than
-  a performance regression gate. ^[PR #6349]
+- `a42ea47c` 的 `.buildkite/cuda/test-weekly.yml` 对 `test_hunyuan_video_15_expansion.py`
+  使用 `slow and cuda and diffusion`，分 `cards_1`、`cards_2` 运行。T2V 与 I2V 相似度另有 weekly
+  准确性作业。历史 PR #6349 的 ready/merge 与 nightly 拆分不能证明当前选择器或性能门禁。^[PR #6349]
 
 ## XPU base-image resolution and support-table boundary
 

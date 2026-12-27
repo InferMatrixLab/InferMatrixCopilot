@@ -80,8 +80,11 @@ rules. The deterministic validators already ran. Return one JSON object:
 {"verdict": "approve" | "request_changes", "findings": ["<actionable finding>"],
  "summary": "<what you checked>"}.
 Approve only if no actionable findings remain. Review the whole diff, not
-just the last commit. Use only the supplied complete packet; do not call tools
-or discover repositories. The caller binds this verdict to the exact base/head."""
+just the last commit. Only unchanged baseline pages may span batches. Each
+batch includes the entire diff, all upgrades, routes and pinned evidence.
+Compare it against this baseline subset. Every batch must pass independently.
+Use only the supplied packet. Do not call tools or discover repositories.
+The caller binds this verdict to the exact base/head."""
 
 
 class _CheckpointBudget(Budget):
@@ -130,6 +133,39 @@ def _validate_review(data: dict) -> None:
         raise ValueError("review needs verdict, findings and summary")
     if data["verdict"] == "approve" and data["findings"]:
         raise ValueError("an approval cannot carry actionable findings")
+
+
+def _review_prompts(payload: dict, baseline_pages: dict[str, str]) -> list[str]:
+    """Only partition baseline pages. Preflight every full-diff packet before dispatch."""
+    # InitRecord writes sorted mapping keys. Use the same order on the first
+    # attempt so an unchanged retry has the exact reviewed bytes.
+    payload = json.loads(json.dumps(payload, sort_keys=True, ensure_ascii=False))
+    complete = _fence({**payload, "baseline_rule_pages": baseline_pages})
+    if len(complete.encode()) <= MAX_REVIEW_BYTES:
+        return [complete]
+
+    items = sorted(baseline_pages.items())
+    prompts, start = [], 0
+    while start < len(items):
+        # Measure actual fenced UTF-8, including JSON escaping, rather than
+        # budgeting by characters or cutting a rule midway through its text.
+        low, high, best = start + 1, len(items), None
+        while low <= high:
+            end = (low + high) // 2
+            candidate = _fence({**payload, "baseline_offset": start, "baseline_total": len(items),
+                                "baseline_rule_pages": dict(items[start:end])})
+            if len(candidate.encode()) <= MAX_REVIEW_BYTES:
+                best, low = (end, candidate), end + 1
+            else:
+                high = end - 1
+        if best is None:
+            raise InitError(f"complete aggregate diff and {items[start][0]} exceed the Codex review "
+                            "context bound; no truncated review")
+        start, prompt = best
+        prompts.append(prompt)
+    if not prompts:
+        raise InitError("the complete aggregate diff exceeds the Codex review context bound; no truncated review")
+    return prompts
 
 
 def _body_key(body: str) -> str:
@@ -567,9 +603,8 @@ class _PrHistory(_Stage):
         directories = {str(Path(record.verdicts[rid]["page"]).parent)
                        for c in record.history["commits"] for rid in c["rule_ids"]}
         baseline = self.rt.knowledge.knowledge_files(base)
-        payload["baseline_rule_pages"] = {p: t for p, t in baseline.items()
-                                          if p.endswith(".md") and str(Path(p).parent) in directories
-                                          and Page.parse(t).rules()}
+        baseline_pages = {p: t for p, t in baseline.items()
+                          if p.endswith(".md") and str(Path(p).parent) in directories and Page.parse(t).rules()}
         try:
             manifest = yaml.safe_load(self.rt.knowledge.show(base, self._manifest_path()) or "") or {}
             _, owners = owner_table(baseline.get(f"{self.lifecycle.knowledge_dir}/{ROUTES_NAME}"), manifest)
@@ -580,17 +615,33 @@ class _PrHistory(_Stage):
         payload["owner_routes"] = [{"owner": o.owner, "page": o.path, "scope_prefixes": list(o.prefixes)}
                                    for o in owners]
         payload["model_routes"] = models
-        prompt = _fence(payload)
-        if len(prompt.encode()) > MAX_REVIEW_BYTES:
-            raise InitError("the complete aggregate diff exceeds the Codex review context bound; no truncated review")
-        with self.budget.reserve(self.lifecycle.init.judge_call_usd) as reservation:
-            reply = self.rt.gateway.call_json(self.reviewer, system=SYSTEM_REVIEW, prompt=prompt,
-                                              validate=_validate_review)
-            reservation.charge(self.lifecycle.init.judge_call_usd)
-        record.review = {**identity, **reply.data, "model": self.reviewer.label(), "served_model": reply.served_model}
+        prompts = _review_prompts(payload, baseline_pages)
+        previous = record.review.get("approved_batches", [])
+        approved = []
+        for i, prompt in enumerate(prompts):
+            digest = hashlib.sha256((SYSTEM_REVIEW + prompt).encode()).hexdigest()
+            if i < len(previous) and previous[i]["prompt_sha256"] == digest:
+                approved.append(previous[i])
+                continue
+            with self.budget.reserve(self.lifecycle.init.judge_call_usd) as reservation:
+                reply = self.rt.gateway.call_json(self.reviewer, system=SYSTEM_REVIEW, prompt=prompt,
+                                                  validate=_validate_review)
+                reservation.charge(self.lifecycle.init.judge_call_usd)
+            if reply.data["verdict"] != "approve":
+                record.review = {**identity, "model": self.reviewer.label(), "served_model": reply.served_model,
+                                 "approved_batches": approved, "verdict": "request_changes",
+                                 "summary": reply.data["summary"], "findings": reply.data["findings"]}
+                record.save(self.rt.state_dir)
+                raise InitError("aggregate Codex review requested changes: " + "; ".join(reply.data["findings"]))
+            approved.append({"prompt_sha256": digest, "served_model": reply.served_model,
+                             "summary": reply.data["summary"]})
+            if i + 1 < len(prompts):
+                record.review = {**identity, "verdict": "incomplete", "approved_batches": approved}
+                record.save(self.rt.state_dir)
+        record.review = {**identity, "model": self.reviewer.label(), "served_model": approved[-1]["served_model"],
+                         "approved_batches": approved, "verdict": "approve", "findings": [],
+                         "summary": "\n".join(item["summary"] for item in approved)}
         record.save(self.rt.state_dir)
-        if reply.data["verdict"] != "approve":
-            raise InitError("aggregate Codex review requested changes: " + "; ".join(reply.data["findings"]))
 
     def _finish(self, record: InitRecord, publisher: InitPublisher) -> InitRecord:
         self.record = record

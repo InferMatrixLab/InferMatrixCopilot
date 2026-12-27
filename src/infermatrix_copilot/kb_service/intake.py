@@ -29,7 +29,8 @@ from ..knowledge_service.ops import (
     KnowledgeOperation, OperationsResult, all_rule_ids, all_tombstoned_ids,
     apply_operations, page_over_capacity,
 )
-from .init_history_routes import matched_pages, rule_destination
+from ..knowledge_service.relevance import RuleQuery
+from .init_history_routes import matched_pages, owner_rule_pages, rule_destination
 from .models import ModelGateway, ModelRole, ModelUnavailable
 from .sources import prompt_evidence
 
@@ -105,10 +106,24 @@ def routes_for(files: dict[str, str], repo_dir: str) -> dict:
 
 def related_pages(files: dict[str, str], repo_dir: str, changed_files: list[str],
                   text: str) -> list[str]:
-    """All matched owners, before limiting prompt bodies."""
-    pages = matched_pages(files, repo_dir, changed_files, text)
+    """Rank complete topics within each owner, then interleave owners."""
+    entries = matched_pages(files, repo_dir, changed_files, text)
     fallback = f"{repo_dir}/rules.md"
-    return pages or ([fallback] if fallback in files else [])
+    if not entries and fallback in files:
+        entries = [fallback]
+    query = RuleQuery(changed_files, text)
+    groups = []
+    for entry in entries:
+        pages = owner_rule_pages(files, entry)
+        if entry not in pages:
+            pages.append(entry)  # keep an unavailable entry visible in omissions
+        # Several topics may inherit the same page-level sources. On ties,
+        # prefer a concrete topic name matching a touched module.
+        pages.sort(key=lambda p: (p not in files, -query.score(files.get(p, "")),
+                                  -query.score(PurePosixPath(p).stem), p != entry, p))
+        groups.append(pages)
+    return list(dict.fromkeys(group[i] for i in range(max(map(len, groups), default=0))
+                              for group in groups if i < len(group)))
 
 
 def page_summary(files: dict[str, str], path: str) -> dict:

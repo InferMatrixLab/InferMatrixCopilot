@@ -4,7 +4,7 @@ created: 2026-09-05
 updated: 2026-12-27
 type: rule
 tags: [vllm-omni, benchmark]
-sources: ["PR #7648", "PR #6817", tests/dfx/perf/scripts/run_benchmark.py, tests/benchmarks/test_omniinteract.py, "PR #7130", "PR #7259", "PR #7624", "PR #7504", "PR #8107", "PR #7312", "PR #6538", "PR #8770", "PR #8645"]
+sources: ["PR #7648", "PR #6817", tests/dfx/perf/scripts/run_benchmark.py, tests/benchmarks/test_omniinteract.py, "PR #7130", "PR #7259", "PR #7624", "PR #7504", "PR #8107", "PR #7312", "PR #6538", "PR #8770", "PR #8645", "tests/dfx/conftest.py", "tests/dfx/perf/tests/test_runner_metadata.py"]
 confidence: high
 ---
 
@@ -20,6 +20,7 @@ confidence: high
 |---|---|
 | 请求并发、吞吐、TTFT | `vllm_omni/benchmarks/` 与 `benchmarks/` 的调用端。记录采样区间和实际完成请求数。 |
 | 双工评测 | 对照 [评测规则](rules-duplexeval-judge.md)，区分服务事件、客户端时钟与判分口径。 |
+| DFX perf JSON、dataset_name 或参数化 | BENCH-1h，`tests/dfx/conftest.py::load_benchmark_configs` → `tests/dfx/perf/scripts/run_benchmark.py` |
 | 性能回归 | [基准测试索引](_index.md) 中的环境、输入集、硬件和基线须可比。 |
 
 ## BENCH-1a — perf JSON 的显式 warmup 覆盖必须保留零值
@@ -95,12 +96,12 @@ confidence: high
 - 禁止：`subprocess` 调用 host `ffmpeg`/`ffprobe` 作为默认路径；把“本机 ffmpeg 能跑”当作可复现证据；在已知会挂起的旧 HEVC decoder 上无超时地阻塞 generate 阶段。
 - 验收：覆盖 duration/JPEG/PCM 合同与失败 raise；至少用曾触发 host ffmpeg 4.4.2 挂起的样本证明不再无限忙等。^[PR #7504]
 
-## BENCH-1h — Buildkite perf 步骤必须按 JSON schema 选择 runner
+## BENCH-1h — DFX perf 统一入口必须在参数化前拒绝旧 schema
 
-- 触发：修改 `.buildkite/**` 里 `run_benchmark.py` / `run_diffusion_benchmark.py` 的 `--test-config-file`，或把 perf JSON 在 `dataset` 与 `dataset_name` schema 之间迁移。
-- 强制：按 `is_diffusion_perf_config` 选择 runner：`benchmark_params` 中存在 `dataset` 且无 `dataset_name` 的条目时为真，只有 diffusion runner 保留这些 case；`run_benchmark.py` 过滤掉这些 case，predicate 为假本身不证明 case 含 `dataset_name` 或已通过完整 schema 校验。schema 过滤不看 `mark`。迁移 JSON 后，扫描全部 CUDA/NPU/AMD 引用并核对 runner。PR #8107 的 NPU HunyuanVideo-1.5 步骤同时改为 `BENCHMARK_DIR` 与对应 artifact glob；其他步骤须核对自己的输出目录和 artifact 契约，不得据此假定都采用相同 glob。
-- 禁止：一边已迁 omni-bench、一边仍调 diffusion runner（会 skip 全部 case，pytest 0 selected / exit 5）；把某一平台的 runner 修复外推为其他 pipeline 已对齐。
-- 验收：扫描全部 `.buildkite` 调用，断言 runner 与 JSON schema 一致；HunyuanVideo-1.5 t2v 等已迁 JSON 不得再回到 `run_diffusion_benchmark.py`。^[PR #8107]
+- 触发：修改 Buildkite perf 命令、`--test-config-file`、JSON 或 pytest 参数化流程。
+- 强制：`a42ea47c` 使用 `tests/dfx/perf/scripts/run_benchmark.py`。显式传入路径时只加载该文件，省略时合并 `tests/dfx/perf/tests/*.json`。两条路径都经 `tests/dfx/conftest.py::load_benchmark_configs`，只要任一 `benchmark_params` 字典有 `dataset` 却无 `dataset_name`，就要在参数化前抛出 `ValueError`，报告文件和 case。pytest `-m` 在加载后筛选，不能跳过坏配置。^[tests/dfx/conftest.py] ^[tests/dfx/perf/scripts/run_benchmark.py]
+- 禁止：用旧版双 runner 分流、静默过滤，或把通过旧格式检查视为完整 schema 验证。`load_configs` 只负责原始 JSON 解析。
+- 验收：显式文件与目录中残留旧 case 都要失败。逐一核对 CUDA、NPU、AMD 的调用、选择器、`BENCHMARK_DIR` 与 artifact 路径，检查实际收集数量。历史 HunyuanVideo 迁移见 PR #8107，当前回归见 `test_runner_metadata.py`。阈值规则见 [OMNI-CI-3a](../ci/rules.md)。^[PR #8107] ^[tests/dfx/perf/tests/test_runner_metadata.py]
 
 ## BENCH-1i — startup 与 raw-load 数字必须保持测量边界并拒绝残缺样本
 

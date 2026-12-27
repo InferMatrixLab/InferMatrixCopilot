@@ -2,8 +2,8 @@
 
 <!-- verified-against: 2026-12-27 -->
 
-若 `knowledge_entry` 或相关页与一条已选路由引用同一文档，完整摘录只出现在
-`knowledge_routes[].document`。`navigation_policy.excerpts_in_knowledge_routes`
+多条路由、`knowledge_entry` 或相关页引用同一文档时，正文只在首次命中的
+`knowledge_routes[].document` 中提供。其他职责仍保留命中原因和快速地图。`navigation_policy.excerpts_in_knowledge_routes`
 列出这些文档 ID。重复的 `DocumentRef` 保留 ID 和摘要哈希，`excerpt` 为空且
 `truncated` 为真。按 ID 与 SHA 匹配已有路由后再决定是否补读。相关页的检索片段、
 选择理由、后续读取授权与快照约束保持不变。

@@ -855,3 +855,18 @@ def test_draft_names_all_owners_omitted_from_the_body_budget():
     context = _draft_context({"changed_files": paths}, files)
     assert len(context["related_pages"]) == 6
     assert {p["page"] for p in context["related_pages"]} | set(context["omitted_related_pages"]) == expected
+
+
+def test_incremental_draft_prioritizes_exact_file_in_a_split_topic():
+    files = _tree()
+    for i in range(9):
+        files[f"repos/demo/core/rules-early-{i}.md"] = _rule(f"EARLY-{i}") + "\nOther manager.py\n"
+    files[PAGE] += "\nShared source: demo/core/lora/manager.py.\n"
+    hit = "repos/demo/core/rules-lora.md"
+    files[hit] = _rule("DIFF-2x") + "\nVerify demo/core/lora/manager.py.\n"
+    context = _draft_context({"changed_files": ["demo/core/lora/manager.py"]}, files)
+    pages = context["related_pages"]
+    assert len(pages) == 6 and pages[0]["page"] == hit
+    assert pages[0]["rules"][0]["rule_id"] == "DIFF-2x"
+    assert {p["page"] for p in pages} | set(context["omitted_related_pages"]) == {
+        p for p in files if p.startswith("repos/demo/core/rules")}

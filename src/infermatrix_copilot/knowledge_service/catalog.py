@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
 
+import yaml
+
 from ..sdk.v1.models import (
     InvalidRequestError, KnowledgeCatalogEntry, KnowledgeCurationError,
     RepositoryRef,
 )
 from .common import (
-    _FRONTMATTER, _PAGE_MAX_BYTES, _PAGE_MAX_LINES, _PAGE_TYPE,
+    _FRONTMATTER, _PAGE_MAX_BYTES, _PAGE_MAX_LINES,
     _RULE_PAGE_NAME,
 )
 
@@ -83,31 +85,33 @@ class CatalogMixin:
         match = _FRONTMATTER.match(head)
         if match is None:
             return False
-        page_type = _PAGE_TYPE.search(match.group("body"))
-        return page_type is not None and page_type.group("type") == "rule"
+        try:
+            metadata = yaml.safe_load(match.group("body"))
+        except yaml.YAMLError as exc:
+            raise KnowledgeCurationError(f"invalid YAML frontmatter: {path.name}") from exc
+        return isinstance(metadata, dict) and metadata.get("type") == "rule"
 
-    def _source_owner_pages(self, repository, documents, events) -> dict[str, list[str]]:
+    def _source_routes(self, repository, documents, events) -> tuple[dict[str, list[str]], list[dict]]:
         """Route each source independently before any path or text clipping."""
         repo_dir = "repos/" + self._repo_slug(repository)
         routes = f"{repo_dir}/_routes.yaml"
         if not (self._knowledge / routes).exists():
-            return {}
+            return {}, []
 
-        import yaml
-
-        from ..kb_service.init_history_routes import matched_pages
+        from ..kb_service.init_history_routes import matched_pages, model_pages
 
         files = {p.removeprefix("knowledge/"): "" for p in documents}
         files[routes] = self._document_path("knowledge/" + routes).read_text(encoding="utf-8")
         owners = {}
         try:
+            models = model_pages(files, files[routes], repo_dir)
             for event in events:
                 pages = matched_pages(files, repo_dir, [str(p) for p in event.changed_paths],
                                       event.title + "\n" + event.summary)
                 owners[event.source_reference.strip()] = [p for p in pages if p in files]
         except (KeyError, ValueError, TypeError, yaml.YAMLError) as exc:
             raise KnowledgeCurationError("invalid knowledge owner routes") from exc
-        return owners
+        return owners, models
 
     def catalog(
         self, repository: RepositoryRef | None = None

@@ -101,6 +101,7 @@ def _load_routes(view: KnowledgeView, repo: str) -> dict | None:
 def _validate_routes(data: object, relative: str, view: KnowledgeView) -> dict:
     if not isinstance(data, dict) or data.get("schema_version") != _ROUTES_SCHEMA_VERSION:
         raise ValueError(f"{relative}: schema_version must be {_ROUTES_SCHEMA_VERSION}")
+    repo_root = relative.rsplit("/", 1)[0]
     owners = data.get("owners") or []
     if not isinstance(owners, list):
         raise ValueError(f"{relative}: owners must be a list")
@@ -117,7 +118,9 @@ def _validate_routes(data: object, relative: str, view: KnowledgeView) -> dict:
             raise ValueError(f"{relative}: owners[{index}] needs a unique owner")
         if not isinstance(signals, list) or not isinstance(prefixes, list):
             raise ValueError(f"{relative}: owners[{index}] signals/scope_prefixes must be lists")
-        view._integrity_path(path)  # validate unused navigation; selected reads enforce containment
+        target = view._integrity_path(path)
+        if not target.is_relative_to(view.root / repo_root):
+            raise ValueError(f"{relative}: owner route must stay inside its repository")
         seen.add(owner)
         normalized.append({
             "owner": owner,
@@ -138,7 +141,9 @@ def _validate_routes(data: object, relative: str, view: KnowledgeView) -> dict:
         if not isinstance(roots, list) or any(not isinstance(r, str) or not r.endswith("/") or
                                               r.startswith("/") or ".." in r.split("/") for r in roots):
             raise ValueError(f"{relative}: model path_prefixes must be relative directory prefixes")
-        models = {**models, "dir": str(models["dir"]).strip("/"), "page": str(models["page"])}
+        validate_model_location(models, repo_root)
+        if not (view.root / models["dir"]).resolve().is_relative_to(view.root / repo_root):
+            raise ValueError(f"{relative}: model directory escapes its repository")
     return {"owners": tuple(normalized), "models": models}
 
 
@@ -309,6 +314,15 @@ def _signal_matches(text: str, signal: str) -> bool:
     )
 
 
+def validate_model_location(spec: dict, repo_root: str) -> None:
+    root, page = spec["dir"], spec["page"]
+    for path in (root, page):
+        if not isinstance(path, str) or "\\" in path or any(p in ("", ".", "..") for p in path.split("/")):
+            raise ValueError("model routes must use safe relative paths")
+    if not root.startswith(repo_root + "/") or not page.endswith(".md"):
+        raise ValueError("model rule pages must belong to this repository")
+
+
 def model_aliases(spec: dict, name: str) -> tuple[str, ...]:
     aliases = spec.get("aliases", {})
     if not isinstance(aliases, dict) or not isinstance(name, str) or not name.strip():
@@ -335,6 +349,30 @@ def model_matches(text: str, name: str, aliases: tuple[str, ...] = ()) -> bool:
     # Allow fused names and alternate separators, but not substrings of unrelated words.
     return len(compact) >= 8 and bool(re.search(
         r"(?<![a-z0-9])" + r" *".join(compact) + r"(?![a-z0-9])", intent))
+
+
+def text_models(text: str, models: list[dict]) -> set[str]:
+    """Prefer a specific variant while retaining separately named families."""
+    if not text or not models:
+        return set()
+
+    def compact(name):
+        return re.sub(r"[^a-z0-9]", "", name.lower())
+
+    remaining, found = _route_text(text), set()
+    # Consume concrete variants before shorter family names, while preserving
+    # a separate explicit mention of the family in a shared contract. Equal
+    # compact aliases remain ambiguous instead of choosing one arbitrarily.
+    names = [(m["owner"], name) for m in models for name in (m["model_name"], *m.get("aliases", []))]
+    for length in sorted({len(compact(name)) for _, name in names}, reverse=True):
+        matched = [(owner, name) for owner, name in names if len(compact(name)) == length
+                   and model_matches(remaining, name)]
+        found.update(owner for owner, _ in matched)
+        for _, name in matched:
+            pattern = r"[^a-z0-9]*".join(compact(name))
+            if pattern:
+                remaining = re.sub(pattern, " ", remaining)
+    return found
 
 
 def _direct_quick_map(path: str, max_chars: int = 3500) -> tuple[str, str]:
@@ -545,9 +583,10 @@ def _direct_knowledge_routes(
     model_routes: list[dict[str, object]] = []
     models = routes_table["models"]
     path_models = []
+    body_models = []
+    folders = {}
     if models is not None:
         model_root = view.root / models["dir"]
-        folders = {}
         for path in changed_files:
             normalized = path.replace("\\", "/")
             for prefix in models.get("path_prefixes", []):
@@ -555,28 +594,45 @@ def _direct_knowledge_routes(
                     folder, sep, _ = normalized[len(prefix):].partition("/")
                     if sep and folder:
                         folders.setdefault(_route_text(folder), path)
+        candidates = []
         for model_dir in sorted(model_root.iterdir(), key=lambda path: (-len(path.name), path.name)):
             name = model_dir.name
             rules = model_dir / models["page"]
             if model_excluded(models, name) or not rules.is_file():
                 continue
-            aliases = model_aliases(models, name)
-            if intent and model_matches(intent, name, aliases):
+            if not rules.resolve().is_relative_to(model_root.resolve()):
+                raise ValueError("model rule page escapes its model directory")
+            candidates.append({"owner": f"model:{name}", "model_name": name,
+                               "aliases": model_aliases(models, name), "path": rules})
+
+        in_title = text_models(title, candidates)
+        in_body = text_models(body, candidates)
+        for candidate in candidates:
+            name, rules = candidate["model_name"], candidate["path"]
+            match = next((folders[_route_text(key)] for key in (name, *candidate["aliases"])
+                          if _route_text(key) in folders), None)
+            if candidate["owner"] in in_title:
                 model_routes.append(_direct_route(
                     f"model:{name}", _knowledge_path(view.relative(rules), view),
                     f"title/body model: {name}"))
-            elif folders:
-                for signal in (name, *aliases):
-                    if match := folders.get(_route_text(signal)):
-                        path_models.append((name, rules, match))
-                        break
+            elif match and len(folders) == 1:
+                path_models.append((name, rules, match))
+            elif candidate["owner"] in in_body:
+                body_models.append((name, rules, match))
 
-    # Prefer component rules over arbitrary lexical order for broad sweeps.
+    # Count every changed model directory, including those without a page.
+    # A comparison in the body must not displace a title or exact path match.
     if len(path_models) == 1:
         name, rules, match = path_models[0]
         model_routes.append(_direct_route(
             f"model:{name}", _knowledge_path(view.relative(rules), view),
             f"changed files: {match}"))
+    primary = bool(model_routes or folders)
+    for name, rules, match in body_models:
+        if match or not primary:
+            model_routes.append(_direct_route(
+                f"model:{name}", _knowledge_path(view.relative(rules), view),
+                f"title/body model: {name}"))
     routes = (model_routes + owner_routes)[:3]
 
     scope_hits: dict[str, list[str]] = {}

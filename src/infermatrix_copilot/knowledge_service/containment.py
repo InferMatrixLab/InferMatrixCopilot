@@ -330,8 +330,9 @@ def _verify_context_documents(context, view):
     # reference. Its route must carry the same document and revision here,
     # and walk() still verifies the route bytes against the pinned view.
     routes = context.get("knowledge_routes")
+    routes = routes if isinstance(routes, (list, tuple)) else ()
     supplied = {
-        doc["document_id"]: doc for route in (routes if isinstance(routes, (list, tuple)) else ())
+        doc["document_id"]: doc for route in routes
         if isinstance(route, dict) and isinstance(doc := route.get("document"), dict)
         and isinstance(doc.get("document_id"), str) and doc.get("excerpt") and doc.get("sha256")
     }
@@ -340,6 +341,8 @@ def _verify_context_documents(context, view):
         source = supplied.get(document)
         if not source or value != {**source, "excerpt": "", "truncated": True}:
             return False
+        if any(isinstance(route, dict) and value is route.get("document") for route in routes):
+            return True
         if value is context.get("knowledge_entry"):
             return True
         related = context.get("related_knowledge")

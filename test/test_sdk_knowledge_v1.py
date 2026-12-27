@@ -29,7 +29,7 @@ created: 2026-08-01
 updated: 2026-08-01
 type: rule
 tags: [review]
-sources: [PR #1]
+sources: ["PR #1"]
 ---
 
 # x rules
@@ -954,3 +954,45 @@ def test_each_cited_event_must_match_the_repository_owner(workspace):
     result = curator.validate_proposals(_document(wrong), batch)
     assert not result.accepted and "another owner" in result.rejected[0].reason
     assert curator.validate_proposals(_document({**wrong, "page": GENERAL_PAGE}), batch).accepted
+
+
+@pytest.mark.parametrize("declaration", ['type: "rule"', 'type: rule # topic'])
+def test_declared_yaml_rule_types_reserve_ids_even_on_legacy_pages(workspace, declaration):
+    legacy = "knowledge/repos/y/constraints.md"
+    (workspace / legacy).write_text(PAGE_TEXT.replace("type: rule", declaration).replace("X-1", "X-2"))
+    result = KnowledgeCurator(workspace).validate_proposals(_document(_rule()), _batch())
+    assert result.rejected[0].reason == f"rule_id already exists on {legacy}"
+
+
+@pytest.mark.parametrize("heading", ["#### NEW-1 — nested", "### NEW-1 topic", "  ###### NEW-1"])
+def test_nested_id_with_a_deep_or_noncanonical_heading_cannot_hide_in_parent(workspace, heading):
+    curator = KnowledgeCurator(workspace)
+    nested = SECTION + "\n\n" + heading + "\n\n- A separate contract."
+    result = curator.validate_proposals(_document(_rule(section=nested)), _batch())
+    assert not result.accepted and "separate level-two" in result.rejected[0].reason
+    example = SECTION + "\n\n~~~md\n" + heading + "\n~~~\n"
+    assert curator.validate_proposals(_document(_rule(section=example)), _batch()).accepted
+
+
+def test_single_model_evidence_does_not_license_a_component_rule(workspace):
+    root = workspace / "knowledge/repos/x"
+    for owner in ("qwen-omni", "zulu"):
+        page = root / "models" / owner / "rules.md"
+        page.parent.mkdir(parents=True)
+        page.write_text(PAGE_TEXT.replace("X-1", f"{owner}-1"))
+    (root / "_routes.yaml").write_text(
+        "owners: [{path: repos/x/rules.md, scope_prefixes: [model_executor/]}]\n"
+        "models: {dir: repos/x/models, page: rules.md, aliases: {qwen-omni: [Qwen3-Omni]}}\n")
+    curator = KnowledgeCurator(workspace)
+    batch = _batch()
+    event = replace(batch.events[0], title="Qwen3-Omni", summary="Qwen3-Omni",
+                    changed_paths=("model_executor/models/qwen3_omni/foo.py",))
+    batch = replace(batch, events=(event,))
+    section = SECTION + "\n- Keep the Qwen3-Omni contract."
+    result = curator.validate_proposals(_document(_rule(section=section)), batch)
+    assert not result.accepted and "model scope" in result.rejected[0].reason
+    model = "knowledge/repos/x/models/qwen-omni/rules.md"
+    assert curator.validate_proposals(_document(_rule(page=model, section=section)), batch).accepted
+    shared = replace(event, changed_paths=(*event.changed_paths, "model_executor/models/zulu/foo.py"))
+    assert curator.validate_proposals(_document(_rule(section=section + " Also applies to Zulu.")),
+                                      replace(batch, events=(shared,))).accepted

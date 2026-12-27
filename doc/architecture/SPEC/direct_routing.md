@@ -28,6 +28,9 @@ Direct cannot independently verify source citations. It uses the shared
 completion and publish-readiness decisions independent of the score.
 
 ## 不变量
+- 仓库的路由目标和模型根目录均限制在本仓。模型先匹配标题，再按单一变更目录补选。
+  多个模型目录一起修改时，不能只统计有规则页的目录。标题或文件已经指向特定模型时，
+  正文中单独用来对照的其他模型不占用名额。具体变体优先于名称中包含的家族名。
 - **repo 守卫最先跑**：不支持的仓库在任何路由计算之前被拒 —— 修的是一个
   真实历史 bug（守卫曾排在空 intent 提前返回之后，向不支持的仓库泄漏
   owner 知识）。
@@ -83,7 +86,7 @@ stdlib + PyYAML + `.adapters`（AdapterError / AdapterRegistry / RepoAdapter）+
 
 ## 扩展点
 新 owner 路由/模型规则 → 改对应仓库的 `_routes.yaml`（schema_version 1：
-`owners[{owner, path, signals, scope_prefixes}]`、可选 `models{dir, page}`）；
+`owners[{owner, path, signals, scope_prefixes}]`、可选 `models{dir, page, aliases, excluded, path_prefixes}`）；
 新仓库 → 提供固定视图 registry 与 `_routes.yaml`，不要求打包 adapter、不改 `src/`。
 已有 adapter 仓库继续兼容。自适应 SDK 通过统一会话对本模块选出的规则/导航再计量；
 旧 bundle 的 6,000 字符相关背景预算保持不变。

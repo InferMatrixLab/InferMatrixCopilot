@@ -688,10 +688,24 @@ class DirectClient:
             view=view,
             diff=request.diff,
         )
+        route_docs = {}
+        shared = set()
+
+        def reference(path, *, route=False):
+            document_id = self._document_id(path, view)
+            doc = route_docs.get(document_id)
+            if doc is not None:
+                shared.add(document_id)
+                return replace(doc, excerpt="", truncated=True)
+            doc = self._document_ref(path, view)
+            if route:
+                route_docs[document_id] = doc
+            return doc
+
         routes = tuple(
             KnowledgeRoute(
                 owner=str(item.get("owner") or "unknown"),
-                document=self._document_ref(str(item["path"]), view),
+                document=reference(str(item["path"]), route=True),
                 reason=str(item.get("reason") or ""),
                 quick_map=str(item.get("quick_map") or ""),
                 quick_map_status=str(item.get("quick_map_status") or "unavailable"),
@@ -739,17 +753,6 @@ class DirectClient:
         # Keep the full excerpt at the route. Repeated references retain the
         # content digest and ID, so read_document still resolves them in this
         # exact snapshot. A related snippet has its own selection semantics.
-        route_docs = {r.document.document_id: r.document for r in routes}
-        shared = set()
-
-        def reference(path):
-            document_id = self._document_id(path, view)
-            doc = route_docs.get(document_id)
-            if doc is None:
-                return self._document_ref(path, view)
-            shared.add(document_id)
-            return replace(doc, excerpt="", truncated=True)
-
         entry = reference(raw["knowledge_entry"])
         related["documents"] = [{**item, "document": reference(view.path(item["path"])).to_dict()}
                                 for item in related.get("documents") or []]

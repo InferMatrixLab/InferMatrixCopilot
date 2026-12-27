@@ -607,3 +607,53 @@ def test_history_reports_unowned_changes_without_an_empty_extraction(world, monk
     assert record.status == "empty", record.problems
     assert not gateway.extract_calls
     assert "no component or model owner" in record.history["completed"][0]["not_adopted"][0]
+
+
+def test_aggregate_review_batches_only_baselines_and_requires_every_approval(world, monkeypatch):
+    from infermatrix_copilot.kb_service import init_history
+
+    gateway, source = _setup(world)
+    rt = _runtime(world, gateway, github=source)
+    original = init_history._review_prompts
+    baseline = {}
+
+    def add_topics(payload, pages):
+        baseline.update(pages)
+        for i in range(3):
+            baseline[f"repos/toy/rules-topic-{i}.md"] = f"## TEST-{i} — topic\n" + "检查<" * 1000
+        limit = len(init_history._fence({**payload, "baseline_rule_pages": pages}).encode()) + 13000
+        monkeypatch.setattr(init_history, "MAX_REVIEW_BYTES", limit)
+        prompts = original(payload, baseline)
+        assert all(len(prompt.encode()) <= limit for prompt in prompts)
+        return prompts
+
+    monkeypatch.setattr(init_history, "_review_prompts", add_topics)
+    original_call = gateway.call_json
+
+    def reject_second(*args, **kwargs):
+        if kwargs["system"] == SYSTEM_REVIEW:
+            gateway.review_verdict = "request_changes" if len(gateway.review_calls) == 1 else "approve"
+        return original_call(*args, **kwargs)
+
+    monkeypatch.setattr(gateway, "call_json", reject_second)
+    first = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True)
+    assert first.status == "blocked" and first.review["verdict"] == "request_changes"
+    assert len(gateway.review_calls) == 2 and len(first.review["approved_batches"]) == 1
+    resumed = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True)
+    assert resumed.status == "dry_run" and resumed.review["verdict"] == "approve"
+    calls = gateway.review_calls
+    assert calls[1] == calls[2]  # resume exactly at the rejected packet
+    packets = [calls[0], *calls[2:]]
+    assert len(packets) == len(resumed.review["approved_batches"])
+    assert {p: t for item in packets for p, t in item["baseline_rule_pages"].items()} == baseline
+    assert sum(len(item["baseline_rule_pages"]) for item in packets) == len(baseline)
+    for key in ("complete_diff", "rule_evidence", "commits", "owner_routes", "model_routes"):
+        assert all(item[key] == packets[0][key] for item in packets)
+
+
+def test_aggregate_review_refuses_one_oversized_baseline_page(monkeypatch):
+    from infermatrix_copilot.kb_service import init_history
+
+    monkeypatch.setattr(init_history, "MAX_REVIEW_BYTES", 500)
+    with pytest.raises(InitError, match="no truncated review"):
+        init_history._review_prompts({"complete_diff": "full"}, {"a.md": "small", "b.md": "<" * 100})

@@ -124,7 +124,10 @@ contradictions: [相对路径]         # 可选：与本页冲突的页面
 ## Direct 路由表
 
 每个仓库的 Direct owner 路由在 `repos/<repo>/_routes.yaml`（`schema_version: 1`，
-`owners[{owner, path, signals, scope_prefixes}]`，可选 `models{dir, page}`）。路由引用的页面
+`owners[{owner, path, signals, scope_prefixes}]`，可选 `models{dir, page, aliases, path_prefixes, excluded}`）。
+`dir` 与 `page` 必须指向当前仓库内的模型页，`aliases` 按模型目录列出经过核对的名称。
+`excluded` 列出已移除的模型目录。`path_prefixes` 列出以斜线结尾的源码模型父目录，
+仅在变更集中只有一个模型目录且能明确匹配时补选模型。路由引用的页面
 必须存在；新增仓库只需提供它和 adapter，不改代码。
 
 ## 校验

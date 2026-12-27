@@ -138,3 +138,55 @@ def test_active_rule_ids_and_markdown_tables_across_packaged_knowledge():
     by_id = {r.rule_id: r.body_without_footer for r in sana.rules()}
     assert "^[PR #5882]" in by_id["SANA-1c"]
     assert "^[PR #5882]" not in by_id["SANA-1a"]
+
+
+def test_model_comparison_and_cross_model_sweep_do_not_steal_a_slot():
+    models = "vllm_omni/model_executor/models/"
+    plan = _direct_knowledge_routes(
+        "vllm-omni", title="Enable Qwen3-TTS", body="Qwen3-Omni is outside this PR.",
+        changed_files=[models + "qwen3_tts/model.py"],
+    )
+    assert [r["owner"] for r in plan["routes"] if r["owner"].startswith("model:")] == ["model:qwen3-tts"]
+    plan = _direct_knowledge_routes("vllm-omni", title="fix import", changed_files=[
+        models + "qwen3_omni/a.py", models + "new_model/b.py",
+    ])
+    assert not any(r["owner"].startswith("model:") for r in plan["routes"])
+    for title, expected in [("fish-qwen3-omni", ["model:fish-qwen3-omni"]),
+                            ("fish-qwen3-omni and Qwen3-Omni", ["model:fish-qwen3-omni", "model:qwen-omni"])]:
+        routes = _direct_knowledge_routes("vllm-omni", title=title)["routes"]
+        assert [r["owner"] for r in routes] == expected
+
+
+def test_routes_must_not_select_a_different_repository():
+    from infermatrix_copilot.direct_routing import _validate_routes
+
+    view = KnowledgeView.current()
+    table = "repos/vllm-gr/_routes.yaml"
+    foreign = "repos/vllm-omni/models"
+    for models in [{"dir": foreign, "page": "rules.md"},
+                   {"dir": "repos/vllm-gr/models", "page": "../../other/rules.md"},
+                   {"dir": "repos/vllm-gr/models", "page": "rules.md", "aliases": {"m": "bad"}}]:
+        with pytest.raises(ValueError):
+            _validate_routes({"schema_version": 1, "models": models}, table, view)
+    with pytest.raises(ValueError, match="inside its repository"):
+        _validate_routes({"schema_version": 1, "owners": [
+            {"owner": "worker", "path": foreign + "/magi2/rules.md"},
+        ]}, table, view)
+
+
+def test_three_jiuwen_owners_share_one_checked_document():
+    client = DirectClient(trace_mode="off")
+    req = DirectReviewRequest("audit", RepositoryRef(alias="jiuwenswarm"), 1, "a" * 40,
+                              "test dependency docs", "", ())
+    plan = client.plan(req)
+    assert [r.owner for r in plan.knowledge_routes] == ["tests-ci", "packaging-deploy", "docs"]
+    docs = [r.document for r in plan.knowledge_routes]
+    assert len({(d.document_id, d.sha256) for d in docs}) == 1
+    assert docs[0].excerpt and not docs[0].truncated
+    assert all(not d.excerpt and d.truncated for d in docs[1:])
+    packet = plan.to_dict()
+    assert json.dumps(packet).count(json.dumps(docs[0].excerpt)) == 1
+    _verify_context_documents(packet, client._view())
+    packet["knowledge_routes"][0]["document"]["excerpt"] = ""
+    with pytest.raises(ContainmentError, match="excerpt"):
+        _verify_context_documents(packet, client._view())

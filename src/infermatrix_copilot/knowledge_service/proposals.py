@@ -24,9 +24,9 @@ class ProposalMixin:
         declared one first: a nested ``###`` heading is a rule heading too.
         Repeats are kept so callers can reject a section that heads one ID
         twice (``## X-2`` over ``### X-2``, or two ``### X-3``)."""
-        return tuple(
-            match.group("rule") for match in _RULE_HEADING_ID.finditer(section)
-        )
+        from .ops import _without_fences
+
+        return tuple(match.group("rule") for match in _RULE_HEADING_ID.finditer(_without_fences(section)))
 
     @classmethod
     def _repeated_section_rule_id(cls, section: str) -> str:
@@ -79,10 +79,11 @@ class ProposalMixin:
 
     @staticmethod
     def _has_nested_rule(section: str) -> bool:
-        from .lifecycle import RULE_HEADING
         from .ops import _without_fences
 
-        return any(RULE_HEADING.match(line)
+        # Include deep headings and malformed titles which the lifecycle
+        # reader would otherwise absorb into their parent rule.
+        return any(_RULE_HEADING_ID.match(line.lstrip(" "))
                    for line in _without_fences(section).splitlines()[1:])
 
     @staticmethod
@@ -147,7 +148,11 @@ class ProposalMixin:
         allowed_sources = {
             event.source_reference.strip() for event in batch.events
         }
-        owners = self._source_owner_pages(batch.repository, catalog, batch.events)
+        from ..kb_service.init_history_routes import model_scope_valid
+
+        owners, models = self._source_routes(batch.repository, catalog, batch.events)
+        model_dirs = {"knowledge/" + m["path"].rsplit("/", 1)[0]: m["owner"] for m in models}
+        paths = {event.source_reference.strip(): event.changed_paths for event in batch.events}
         directories = {ref: {"knowledge/" + p.rsplit("/", 1)[0] for p in pages}
                        for ref, pages in owners.items()}
         accepted: list[KnowledgeRuleProposal] = []
@@ -227,6 +232,11 @@ class ProposalMixin:
                         for ref in sources
                     ):
                         reason = "proposal cites a source routed to another owner"
+                    elif not reason and models and not model_scope_valid(
+                        model_dirs.get(page.rsplit("/", 1)[0], "component"), section,
+                        [str(path) for ref in sources for path in paths[ref]], models,
+                    ):
+                        reason = "proposal does not match the model scope of the cited evidence"
                     elif not reason and not self._matches_evidence(section, rule_id, sources):
                         reason = "one active rule must cite exactly its sources using ^[source_reference]"
                     elif not reason and (page, rule_id) in seen:

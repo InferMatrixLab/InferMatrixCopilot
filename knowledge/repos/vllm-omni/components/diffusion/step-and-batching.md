@@ -16,6 +16,11 @@ batching 设计页及两份用户指南已删除；迁移依赖 MkDocs redirects
 
 ## 两个开关组成四种配置，不是四个 engine mode
 
+下表使用 `diffusion_engine.py::_resolve_execution_mode` 解析后的 `step_execution`。
+需要分步的 MixFusion 配置会自动启用它。请求 `streaming_output` 时，支持分步的 pipeline
+也会自动启用。仅支持整请求执行的 pipeline 仍为 `REQUEST_BATCH`，只有绑定 chunk emitter
+才有中间媒体输出。`hsdp_data_parallel` 不兼容分步执行，MiniMax-H3 两个 pipeline 还会提前拒绝该并行配置。
+
 | `step_execution` | `max_num_seqs` | scheduler / 执行语义 |
 |---|---:|---|
 | false | 1 | `RequestScheduler`；一次完整 `forward()`，串行 request |
@@ -30,8 +35,7 @@ batching 设计页及两份用户指南已删除；迁移依赖 MkDocs redirects
 
 `step_execution=True`（serving：`--step-execution`）只对实现了
 `vllm_omni/diffusion/models/interface.py` 中**分段有状态合同**的 pipeline 生效；
-它是"作者实现合同 + 用户 opt-in 旋钮"的两层结构——给新 pipeline 加支持要按该
-接口实现，不要当成 runtime 配置随手打开。
+用户开关和上述自动启用路径都需要核对接口能力。给新 pipeline 加支持时先完成接口，再检查调度和分组。
 
 ## 两种 batching，别混
 

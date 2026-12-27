@@ -230,7 +230,7 @@ class TaskLearningService:
         from .relevance import RuleQuery
 
         documents = curator.catalog(repository)
-        sources = curator._source_owner_pages(repository, documents, events)
+        sources, _ = curator._source_routes(repository, documents, events)
         owners = {p for pages in sources.values() for p in pages}
         paths = [p for event in events for p in event.changed_paths]
         description = "\n".join(event.title + "\n" + event.summary for event in events)

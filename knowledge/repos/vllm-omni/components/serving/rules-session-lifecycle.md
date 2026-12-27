@@ -4,7 +4,7 @@ created: 2026-09-05
 updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #6537", "PR #6354", vllm_omni/config/stage_config.py, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/engine/duplex/plugin.py, vllm_omni/engine/duplex/session/engine_session.py, tests/examples/offline_inference/test_mage_vl.py, tests/e2e/online_serving/nemotron_voicechat_realtime_duplex.py, "PR #7363", "PR #7784"]
+sources: ["PR #6537", "PR #6354", vllm_omni/config/stage_config.py, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/engine/duplex/plugin.py, vllm_omni/engine/duplex/session/engine_session.py, "vllm-project/vllm-omni@44d3ae100afa8411770b8b4d9442318bc5e897b3:tests/e2e/features/fullduplex/test_mage_vl_serving.py", vllm_omni/entrypoints/duplex/warmup.py, tests/entrypoints/duplex/test_startup_warmup.py, tests/e2e/online_serving/nemotron_voicechat_realtime_duplex.py, "PR #7363", "PR #7784"]
 confidence: high
 ---
 
@@ -12,6 +12,7 @@ confidence: high
 
 ## SERV-6h — deferred session cognition 必须保持 input responsiveness、response ownership、worker drain 与 cleanup
 
+- 版本范围：仅用于复核 `44d3ae10` 的历史服务。`a42ea47c` 的 [Mage-VL 离线示例](../../models/mage-vl/_index.md) 没有这条会话路径。
 - 触发：Mage-VL 引入的共享 `DuplexAdapter`/`DuplexRuntime` deferred cognition/gate 路径中，修改
   full-duplex barge-in、shared-GPU `asyncio.to_thread` inference、disconnect/explicit close 或 session
   registry teardown。以下取消、epoch 和 acknowledgement 约束不适用于 native MiniCPM-o
@@ -37,15 +38,16 @@ confidence: high
 
 - 触发：duplex session startup warmup、`warmup_frames` 配置、realtime WebSocket admission，或 API-server
   shutdown 中的 warmup task 管理。
-- 强制：`warmup_frames=0` 保持禁用；启用时先确认 `/health`，再用标记过的 self WebSocket 连接穿过实际
-  `/v1/realtime` handler 和生产 session/stage path，完成 configured silent frames 后显式发送 session close。
-  真实 client 在 warmup event 前等待，最多 120 seconds；无论成功、health timeout、缺 optional client
-  dependency、protocol failure 或异常，warmup coroutine 都必须 set event。失败只记录并继续提供服务；
-  server shutdown 必须 cancel 未完成的 warmup task。
-- 禁止：用直接调用 model/adapter 代替实际 tagged WS path；bare WebSocket disconnect 后留下占用 session
-  slot；因 warmup failure 拒绝服务或永久阻塞 real client；或在 shutdown 遗留 background warmup task。
-- 验收：覆盖 disabled、health-then-self-WS ordering、warmup tag 绕过 admission gate、explicit close、
-  success/failure 均 set event、real-client 120-second escape hatch，以及 shutdown cancellation。^[PR #6354]
+- 强制：以 `a42ea47c` 的 `entrypoints/duplex/warmup.py` 为准。`warmup_frames` 为负才禁用所有预热。
+  要求视频输入时，即使设为 0 也运行 `video_turn`，发送一小段非静音音频与一张图。
+  其余模型仅在正值时运行 `silent_frames`。
+- 单前端先确认 `/health`，使用带 `vllm_omni_warmup=1` 的 WebSocket 连接探测 `/v1/realtime` 并显式关闭会话。
+  多前端通过本地引擎逐组探测，仅适用于 `least_sessions`、不支持会话恢复且有容量的前端。
+  多前端不允许 WebSocket 以预热标志绕过等待。
+- 禁止：探测失败导致永久阻塞、泄漏会话或关闭时遗留后台任务。真实客户端最多等待 180 秒，
+  失败记录日志并放行。退出路径应设置完成事件，关闭服务时取消未完成任务。
+- 验收：按 `tests/entrypoints/duplex/test_startup_warmup.py` 检查负、零、正帧数与视频要求的组合，
+  再验证单前端探测、分组归属、失败释放与等待超时。^[vllm_omni/entrypoints/duplex/warmup.py]
 
 ## SERV-6j — 视频预热缓存不得在帧被逐出后回写，取消重启不得插入固定延迟
 

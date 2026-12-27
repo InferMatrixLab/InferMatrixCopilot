@@ -5,7 +5,10 @@
 The default catalog admits up to 2,000 owner pages. The output budget remains
 bounded. Summaries prioritize the task's owners, filenames and identifiers.
 Identifier checks include split topics and declared rule pages outside the
-writable catalog. Each proposed rule must cite its own evidence in the syntax
+writable catalog, including YAML-quoted page types. Named model variants
+take precedence over shorter family names. Each proposal must satisfy its
+cited owners and model scope. Nested rule IDs outside code fences cannot
+supply evidence for the parent heading. Each proposed rule must cite its own evidence in the syntax
 used by the read-back check. An old page-level source alone does not prove
 that a particular rule was reviewed.
 

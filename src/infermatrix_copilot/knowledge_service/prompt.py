@@ -139,7 +139,7 @@ class PromptMixin:
             for entry in entries
         ]
         schema = self.proposal_schema(max_rules=batch.max_rules)
-        owners = self._source_owner_pages(batch.repository, (e.document_id for e in entries), batch.events)
+        owners, _ = self._source_routes(batch.repository, (e.document_id for e in entries), batch.events)
         events = self._prompt_events(batch)
         for event in events:
             if pages := owners.get(event["source_reference"].strip()):
@@ -155,7 +155,8 @@ class PromptMixin:
             "- Route each rule to the nearest owner page in the catalog. Read "
             "that page first and match its language, heading, and bullet style. "
             "For a repository rule, each source with owner_pages must include "
-            "the target directory. Shared general rules may span owners.\n"
+            "the target directory. Put a single-model implementation or contract "
+            "on the matching model page. Shared rules may span owners.\n"
             "- Respect capacity: a page's free_bytes / free_lines are what new "
             "sections may add before the page must split. A proposal that "
             "needs more than its page has left is rejected, so prefer the "

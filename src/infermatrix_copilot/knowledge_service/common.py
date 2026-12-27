@@ -33,7 +33,6 @@ _VALIDATOR_IDS: Final = (
 # Owner rule pages: the entry page plus its split-out topic pages, which the
 # tree already treats as rule pages (frontmatter ``type: rule``).
 _RULE_PAGE_NAME: Final = re.compile(r"rules(?:-[a-z0-9][a-z0-9-]*)?\.md")
-_PAGE_TYPE: Final = re.compile(r"^type:\s*(?P<type>[A-Za-z]+)\s*$", re.MULTILINE)
 # Mirrors knowledge/tools/check_knowledge_tree.py's split gate: a page fails
 # at >= 32 KiB or >= 500 non-empty lines, so that is the capacity a proposal
 # may consume before validation would reject the whole batch.
