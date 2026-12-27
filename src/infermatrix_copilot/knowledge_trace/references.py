@@ -53,8 +53,8 @@ def extract_rule_sections(content: str) -> list[dict]:
     Ending at the excerpt boundary never proves a section is complete.
     """
     # Index pages and guides can name models and cite other owners' IDs.
-    if front := re.match(r"\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", content, re.M | re.S):
-        kind = re.search(r"^type:[ \t]*([^\s#]+)", front[1], re.M)
+    if front := re.match(r"\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", content, re.MULTILINE | re.DOTALL):
+        kind = re.search(r"^type:[ \t]*([^\s#]+)", front[1], re.MULTILINE)
         if kind and kind[1].strip("\"'") != "rule":
             return []
     headings = []
