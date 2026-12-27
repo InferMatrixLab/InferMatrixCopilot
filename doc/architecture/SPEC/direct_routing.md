@@ -1,6 +1,6 @@
 # direct_routing.py —— 规范
 
-<!-- verified-against: 2026-12-14 -->
+<!-- verified-against: 2026-12-27 -->
 
 `LOC ~880 · Direct 模式完整策略包与仓库中立的知识路由 · refactor-status: stable`
 
@@ -15,7 +15,7 @@ owner/model 路由表是知识数据 `knowledge/repos/<repo>/_routes.yaml`，仓
 `direct_review_plan` 另返回 `related_knowledge`：从本次 `KnowledgeView` 按 diff 路径和描述
 检索的有限解释性正文。`navigation_policy.related_document_read_paths` 只列截断背景页，
 每页增加一次 `execution_budget.knowledge_file_reads`；完整内嵌内容不需要再读文件。
-owner/model 路由仍先按描述选择，路径仍用于路由范围校验；背景检索不增补硬规则路由。
+owner/model 路由综合描述、显式别名与变更文件；背景检索不增补硬规则路由。
 经 `contract.py` 再导出的五个名字：`direct_review_plan`（完整、一次性的
 Direct policy bundle）、`direct_knowledge_routes`、
 `direct_execution_budget`、`direct_completion_result`、
@@ -28,6 +28,9 @@ Direct cannot independently verify source citations. It uses the shared
 completion and publish-readiness decisions independent of the score.
 
 ## 不变量
+- 仓库的路由目标和模型根目录均限制在本仓。模型先匹配标题，再按单一变更目录补选。
+  多个模型目录一起修改时，不能只统计有规则页的目录。标题或文件已经指向特定模型时，
+  正文中单独用来对照的其他模型不占用名额。具体变体优先于名称中包含的家族名。
 - **repo 守卫最先跑**：不支持的仓库在任何路由计算之前被拒 —— 修的是一个
   真实历史 bug（守卫曾排在空 intent 提前返回之后，向不支持的仓库泄漏
   owner 知识）。
@@ -49,9 +52,11 @@ completion and publish-readiness decisions independent of the score.
   `_routes.yaml` 引用的页面不存在时 fail-closed。
 - `repo` 必填：空值抛 `ValueError`，不再默认某个仓库；形似路径的仓库名直接
   视为不支持。
-- **changed files 校验选择、绝不静默替换选择**：title/body 选 owner，
-  diff 只报告支持或矛盾；scope-fallback 是最后手段且永远显式
-  （`status="scope_fallback"`）。
+- **文件归属可补齐路由**。`models.aliases` 指定目录别名，`path_prefixes` 后的第一层目录可精确选择模型，
+  `excluded` 排除已下线模型及其解释页。别名匹配须有词边界。模型和组件合计最多三条。
+  文件范围可填补空位。窗口已满且没有命中范围内任何组件时，用文件证据最强的组件替换末位。
+  路径参与选择时标记 `scope_fallback`，`scope_validation` 保留所有组件的路径证据。
+  仅有 adapter 时按 owner 与文档组合去重，保留命中的文件列表。
 - `_direct_execution_budget` 是**硬顶**预算字典（`hard_ceiling=True`、
   一次有界扩展）；docs-only PR 走更便宜的 profile。
 - `direct_review_score` 从 `review_scoring` 导出，按宿主给出的分项和理由计算总分。
@@ -81,7 +86,7 @@ stdlib + PyYAML + `.adapters`（AdapterError / AdapterRegistry / RepoAdapter）+
 
 ## 扩展点
 新 owner 路由/模型规则 → 改对应仓库的 `_routes.yaml`（schema_version 1：
-`owners[{owner, path, signals, scope_prefixes}]`、可选 `models{dir, page}`）；
+`owners[{owner, path, signals, scope_prefixes}]`、可选 `models{dir, page, aliases, excluded, path_prefixes}`）；
 新仓库 → 提供固定视图 registry 与 `_routes.yaml`，不要求打包 adapter、不改 `src/`。
 已有 adapter 仓库继续兼容。自适应 SDK 通过统一会话对本模块选出的规则/导航再计量；
 旧 bundle 的 6,000 字符相关背景预算保持不变。

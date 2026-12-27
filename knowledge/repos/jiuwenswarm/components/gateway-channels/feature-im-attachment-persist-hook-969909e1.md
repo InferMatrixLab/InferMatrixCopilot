@@ -1,16 +1,18 @@
 ---
-title: "IM Attachment Persist Hook (E2A + HTTP Bridge) — ChannelManager wiring"
+title: "IM Attachment Persist Hook (E2A + HTTP Bridge) — ChannelManager wiring（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-07
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L163-L183, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L230-L244, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L206-L229, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L260-L262, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L127-L162, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L176-L185, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L223-L229, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L186-L193, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L195-L219, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L127-L147, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L163-L185, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L195-L229, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/channel_manager.py:L266-L272, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_attachment_persist.py:L160-L182, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_attachment_persist.py:L203-L234]
 feature: "im-attachment-persist-hook-969909e1"
-entry_points: ["jiuwenswarm/gateway/channel_manager/channel_manager.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/channel_manager.py"]
+entry_points: ["jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py"]
+source_globs: ["jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py"]
 ---
 
 # IM Attachment Persist Hook (E2A + HTTP Bridge) — ChannelManager wiring
+
+> `5d112867` 的核对入口为 [workspace_file_adapter.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py)。本地仅据此核对工作区文件接口，不能推断网关的持久化钩子。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 <!-- kb:knowledge owner=feature-im-attachment-persist-hook-969909e1 facet=features pin=f0a69728c96b5961d993449f1a901cbd2f4dac5b verdict=pass -->
 

@@ -1,7 +1,7 @@
 ---
-title: Symphony 检索与图谱编排 的职责、接口与配置
+title: "Symphony 检索与图谱编排 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -9,11 +9,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/symphony/service.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/Symphony-技能编排与分发.md
 feature: "symphony"
-entry_points: ["jiuwenswarm/symphony/service.py"]
-source_globs: ["jiuwenswarm/symphony/service.py", "jiuwenswarm/symphony/*.py", "jiuwenswarm/agents/harness/common/rails/skill_retrieval_prompt_rail.py", "jiuwenswarm/server/runtime/skill/skill_manager.py", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/index.tsx", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/skillGraphLayout.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/SkillGraphPanel.css", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/symphonyGraphAction.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useSymphonyGraph.ts", "jiuwenswarm/agents/harness/common/tools/skill_retrieval_toolkits.py", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/skillRetrievalStatus.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useRetrievalIndexBuild.ts", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/agents/swarm/providers/evolution_rails.py", "jiuwenswarm/symphony/build.py", "jiuwenswarm/symphony/adapter.py", "jiuwenswarm/symphony/experience.py", "jiuwenswarm/agents/harness/common/rails/symphony/orchestration_rail.py", "jiuwenswarm/symphony/graph_state.py", "jiuwenswarm/symphony/graph_storage.py", "jiuwenswarm/symphony/llm.py", "jiuwenswarm/symphony/shared/llm_payload.py", "jiuwenswarm/agents/harness/common/rails/symphony/__init__.py", "jiuwenswarm/symphony/shared/rich_compat.py", "jiuwenswarm/symphony/shared/__init__.py", "jiuwenswarm/symphony/shared/storage.py", "jiuwenswarm/agents/harness/common/tools/symphony_toolkits.py", "jiuwenswarm/symphony/skill_retrieval/__init__.py", "jiuwenswarm/symphony/skill_retrieval/runtime.py", "jiuwenswarm/symphony/shared/profiling.py", "jiuwenswarm/symphony/shared/tags.py"]
+entry_points: ["jiuwenswarm/runtime/symphony/service.py"]
+source_globs: ["jiuwenswarm/runtime/symphony/service.py", "jiuwenswarm/runtime/symphony/*.py", "jiuwenswarm/agents/harness/common/rails/skill_retrieval_prompt_rail.py", "jiuwenswarm/server/runtime/skill/skill_manager.py", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/index.tsx", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/skillGraphLayout.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/SkillGraphPanel.css", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/symphonyGraphAction.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useSymphonyGraph.ts", "jiuwenswarm/agents/harness/common/tools/skill_retrieval_toolkits.py", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/skillRetrievalStatus.ts", "jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useRetrievalIndexBuild.ts", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/agents/swarm/providers/evolution_rails.py", "jiuwenswarm/runtime/symphony/build.py", "jiuwenswarm/runtime/symphony/adapter.py", "jiuwenswarm/runtime/symphony/experience.py", "jiuwenswarm/agents/harness/common/rails/symphony/orchestration_rail.py", "jiuwenswarm/runtime/symphony/graph_storage.py", "jiuwenswarm/runtime/symphony/llm.py", "jiuwenswarm/agents/harness/common/rails/symphony/__init__.py", "jiuwenswarm/agents/harness/common/tools/symphony_toolkits.py", "jiuwenswarm/runtime/symphony/skill_retrieval/__init__.py", "jiuwenswarm/runtime/symphony/skill_retrieval/runtime.py"]
 ---
 
 # Symphony 检索与图谱编排 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [service.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/runtime/symphony/service.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

@@ -1,16 +1,18 @@
 ---
-title: "IM Channel Hot Reconfiguration (_apply_channel_config lifecycle across 11 channels)"
+title: "IM Channel Hot Reconfiguration (_apply_channel_config lifecycle across 11 channels)（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-07
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2466-L2517, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2576-L2643, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2552-L2564, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2591-L2643, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2669-L2721, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L4023-L4046, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L4277-L4288, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L4490-L4503, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2528-L2538, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L3112-L3112, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2519-L2526, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L3001-L3024, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/app_gateway.py:L2922-L2926]
 feature: "im-channel-hot-reconfig"
-entry_points: ["jiuwenswarm/gateway/app_gateway.py"]
-source_globs: ["jiuwenswarm/gateway/app_gateway.py", "jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py"]
+entry_points: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts"]
 ---
 
 # IM Channel Hot Reconfiguration (_apply_channel_config lifecycle across 11 channels)
+
+> `5d112867` 的核对入口为 [useSettingsChannelsController.ts](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts)。本地仅据此核对频道设置提交，应用时序查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 <!-- kb:knowledge owner=feature-im-channel-hot-reconfig facet=architecture pin=f0a69728c96b5961d993449f1a901cbd2f4dac5b verdict=pass -->
 

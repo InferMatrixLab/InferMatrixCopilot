@@ -1,9 +1,10 @@
 ---
 title: "IndexTTS 2.5 架构"
 created: 2026-09-02
-updated: 2026-09-02
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models]
+entry_points: [vllm_omni/deploy/indextts2_5.yaml, vllm_omni/model_executor/models/indextts2/tokenizer_v2_5.py]
 sources: ["PR #5957", vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/indextts2_5.yaml, vllm_omni/model_executor/models/indextts2/configuration_indextts2.py, vllm_omni/model_executor/models/indextts2/indextts2_talker.py, vllm_omni/model_executor/models/indextts2/indextts2_s2mel_decoder.py, vllm_omni/model_executor/models/indextts2/tokenizer_v2_5.py, vllm_omni/model_executor/stage_input_processors/indextts2.py]
 confidence: high
 ---

@@ -1,9 +1,10 @@
 ---
 title: "IndexTTS2 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models]
+entry_points: [vllm_omni/model_executor/models/indextts2/indextts2_talker.py, vllm_omni/model_executor/models/indextts2/indextts2_s2mel_decoder.py, vllm_omni/model_executor/stage_input_processors/indextts2.py, vllm_omni/deploy/indextts2.yaml]
 sources: [vllm_omni/model_executor/models/indextts2/indextts2_talker.py, vllm_omni/model_executor/models/indextts2/indextts2_s2mel_decoder.py, vllm_omni/model_executor/stage_input_processors/indextts2.py, vllm_omni/deploy/indextts2.yaml]
 ---
 

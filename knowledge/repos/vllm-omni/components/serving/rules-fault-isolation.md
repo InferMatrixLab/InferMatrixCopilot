@@ -1,10 +1,10 @@
 ---
 title: "Serving replica fault-isolation 规则"
 created: 2026-09-02
-updated: 2026-09-22
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #4583", "PR #6170", vllm_omni/engine/orchestrator.py, vllm_omni/engine/stage_pool.py, vllm_omni/entrypoints/async_omni.py, vllm_omni/entrypoints/omni_base.py, tests/dfx/reliability/test_reliability_qwen3_omni.py, tests/engine/test_orchestrator_error_handling.py, tests/entrypoints/test_omni_entrypoints.py, "PR #6759"]
+sources: ["PR #4583", "PR #6170", vllm_omni/engine/orchestrator.py, vllm_omni/engine/stage_pool.py, vllm_omni/entrypoints/async_omni.py, vllm_omni/entrypoints/omni_base.py, tests/dfx/stability/tests/test_qwen3_omni.json, tests/engine/test_orchestrator_error_handling.py, tests/entrypoints/test_omni_entrypoints.py, "PR #6759"]
 confidence: high
 ---
 

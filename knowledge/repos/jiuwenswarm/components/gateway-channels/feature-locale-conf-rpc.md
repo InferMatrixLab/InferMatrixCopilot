@@ -1,16 +1,18 @@
 ---
-title: "界面语言配置 RPC（preferred_language）— Gateway Web Handler"
+title: "界面语言配置 RPC（preferred_language）— Gateway Web Handler（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3824-L3850, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3860-L3865, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3724-L3751, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3803-L3822, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3841-L3865, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3804-L3816, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3851-L3859, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3795-L3822, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3804-L3822, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3851-L3865, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_app_web_handlers.py:L16-L37, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_app_web_handlers.py:L545-L577, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_app_web_handlers.py:L427-L454]
 feature: "locale-conf-rpc"
-entry_points: ["jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py"]
+entry_points: ["jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py"]
+source_globs: ["jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py"]
 ---
 
 # 界面语言配置 RPC（preferred_language）— Gateway Web Handler
+
+> `5d112867` 的核对入口为 [config_adapter.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py)。注意企业版 locale.set_conf 在 Gateway 处理。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 <!-- kb:knowledge owner=feature-locale-conf-rpc facet=features pin=f0a69728c96b5961d993449f1a901cbd2f4dac5b verdict=pass -->
 

@@ -1,7 +1,7 @@
 ---
 title: "CosyVoice3（单架构双 stage,RAS 合并停止,TRT 加速）"
 created: 2026-07-21
-updated: 2026-09-22
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models]
 sources: ["PR #5673", "PR #5869", "PR #6424", "PR #6955", vllm_omni/data_entry_keys.py, vllm_omni/model_executor/models/cosyvoice3/, vllm_omni/deploy/cosyvoice3.yaml, vllm_omni/model_executor/stage_input_processors/cosyvoice3.py, vllm_omni/transformers_utils/configs/cosyvoice3.py]
@@ -54,7 +54,7 @@ sources: ["PR #5673", "PR #5869", "PR #6424", "PR #6955", vllm_omni/data_entry_k
 | 有界 HiFT graph、precision signature 与 capability profile | [rules-streaming-graphs](rules-streaming-graphs.md) | 可执行约束与验收 |
 | packed Flow/HiFT、ragged frames、reference cache、RAS/standard | [rules-packed-inference](rules-packed-inference.md) | 可执行约束与验收 |
 | RAS 停止机制、双交接注册、TRT 门 | [architecture](architecture.md) | 数据流与 reviewer 陷阱 |
-| CosyVoice3 TensorRT CFM 的 stream handoff、allocator lifetime、context pool、plan 并发发布、tmp 所有权或 cleanup failure | [rules](rules.md) | `COSYVOICE3-1a/1b` 的顺序、发布边界与验收   新增核对：COSYVOICE3-2a、COSYVOICE3-1c。 |
+| 默认 deploy、平台选择（COSYVOICE3-2b）、CosyVoice3 TensorRT CFM 的 stream handoff、allocator lifetime、context pool、plan 并发发布、tmp 所有权或 cleanup failure | [rules](rules.md) | `COSYVOICE3-1a/1b` 的顺序、发布边界与验收   新增核对：COSYVOICE3-2a、COSYVOICE3-1c。 |
 
 ## 配置与 checkpoint 差异
 

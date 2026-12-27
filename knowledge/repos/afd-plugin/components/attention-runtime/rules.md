@@ -1,10 +1,14 @@
 ---
 title: "afd_plugin/v1/worker 审查规则：AFD 事务元数据、控制面发送与 runner 生命周期"
 created: 2026-09-30
-updated: 2026-10-09
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin]
 sources:
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/v1/worker/attention_metadata.py"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/v1/worker/attention_worker.py"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/v1/worker/attention_model_runner_v2.py"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/v1/worker/npu/attention_model_runner_v2.py"
   - "afd-plugin@4c98691501be37f21735725f7429715ae98b603b:afd_plugin/v1/worker/attention_model_runner_v2.py"
   - "afd-plugin@4c98691501be37f21735725f7429715ae98b603b:afd_plugin/v1/worker/attention_metadata.py"
   - "afd-plugin@4c98691501be37f21735725f7429715ae98b603b:tests/unit/v1/worker/test_model_runner_v2.py"
@@ -12,55 +16,54 @@ sources:
 
 # afd_plugin/v1/worker 审查规则：AFD 事务元数据、控制面发送与 runner 生命周期
 
-## AFD-I34 — `install_afd_metadata_on_forward_context` 只在 pending 为空时新建事务，顺序和子 context 判定不能改
+`fa25b81a` 下的 CUDA 与 Ascend 均使用 V2。旧版 V1 约束保留原始版本，仅供迁移回溯。参见[当前入口](architecture.md)。
 
-- 方法内顺序固定为：ubatch 子 context 直接返回（不发送）→ `_afd_pending_metadata is None` 时才 `build_afd_metadata` → 写入 `additional_kwargs["afd_metadata"]` → 检查 `_afd_suppress_metadata_send` → 发送。调换顺序后，子 context 会重复发送，或者在 suppress 作用域里照样发送。
-- 非 None 的 pending 会被原样复用，包括它的 `transaction_id` 和 `tokens_lens`。现有入口各自保证 pending 是新的：V1 靠 `_build_attention_metadata` 每步重新 stage；capture 的 ubatch 分支显式置 None；V2 靠 `_use_afd_execution_context` 在退出时恢复原值。新增前向入口要确认不会复用上一步留下的旧 metadata。
-- `_is_ubatch_child_afd_context` 的判定条件是：`ubatch_slices is None`、`num_stages > 1`、`len(tokens_lens) == 1`。它依赖两件事：父 metadata 满足 `len(tokens_lens) == num_stages`（`build_afd_metadata` 多 stage 分支），子 metadata 只有一个 `tokens_lens` 元素且保留父 `num_stages`。改 metadata 字段布局或 wrapper 构造子 metadata 的方式时，要同步检查这个判定。
-- FULL graph 且没有 `ubatch_slices` 时，DP 控制用 `_full_cudagraph_padded_tokens` 给出的 padded 数，不能换成真实 token 数。
+## AFD-I34 — `install_afd_metadata_on_forward_context` 必须复用已有事务并防止重复发送
 
-<!-- kb:rule status=active since=init-9cae2d2ddaae -->
-
-## AFD-I36 — V1/V2/NPU runner 必须初始化同一组 AFD 字段；NPU 直接依赖 `attention_metadata.py` 的私有 helper
-
-- `AFDMetadataProviderMixin` 只声明字段，由子类 `__init__` 负责初始化。三个 runner 都各自设置 `_is_warmup`、`_afd_is_graph_capturing`、`_afd_is_graph_replaying`、`_afd_pending_metadata`、`_afd_suppress_metadata_send`、`_afd_transaction_counter = 0`，并要求 connector 带 `control_plane`。新增字段或新 runner 时，三处要一起改。
-- `AFDNPUAttentionModelRunner` 不继承 mixin，而是直接 import `_forward_context_num_tokens`、`_full_cudagraph_padded_tokens`、`_resolve_world_ranks`、`build_ubatch_dp_metadata_list`。改这些下划线函数的签名或语义，等于改 NPU 的接口，需要同步 `afd_plugin/v1/worker/npu/attention_model_runner.py`。
-- 每次调用 `build_afd_metadata` 都会通过 `_next_afd_transaction_id` 消耗一个事务号。不要在只需读取或检查 metadata 的地方调用它。
+- `attention_metadata.py` 中，若已有 metadata 且属于 ubatch 子 context，立即返回。子 context 的判定要同时满足 `ubatch_slices is None`、`num_stages > 1` 和 `len(tokens_lens) == 1`。
+- 其余情况仅在 `_afd_pending_metadata is None` 时构建新事务。挂到 `additional_kwargs["afd_metadata"]` 后，若 connector 没有 `control_plane` 或已设置 `_afd_suppress_metadata_send`，不得再发送控制信息。
+- FULL graph 未预发送且没有 ubatch 切片时，DP 控制使用图描述符的填充 token 数。检查执行和异常退出后旧 pending 不会泄漏到下一个请求。
 
 <!-- kb:rule status=active since=init-9cae2d2ddaae -->
 
-## AFD-I37 — connector 生命周期：rendezvous 放在 `load_model` 最后，`close()` 放在 `finally`
+## AFD-I36 — CUDA 与 Ascend V2 必须初始化共享 metadata 状态
 
-- `init_afd_connector()` 是 Attention 和 FFN 之间的阻塞集合操作，同时充当“双方都加载完权重”的屏障。它必须在 `super().load_model()` 和 V1 的 `_install_afd_ubatch_wrapper()` 之后、内存 profiling 和首次前向之前执行，并保留 `is_initialized` 守卫（FFN 侧用同一个守卫）。不要把它挪回 `__init__` 或 wrapper 安装之前。
-- `shutdown` 里的 `self.connector.close()` 必须放在 `finally` 中，这样 native `super().shutdown()` 抛异常时仍会关闭。V2 还用嵌套 `finally` 保证 profiler 停止失败时不跳过后续清理。
-- V2 `__init__` 在 `super().__init__` 之后出错时，会关闭已创建的 connector、调用 `super().shutdown()`，然后重新抛出。新增的初始化步骤要放进这个 `try` 里。
-
-<!-- kb:rule status=active since=init-9cae2d2ddaae -->
-
-## AFD-I38 — 模块级符号替换的作用域要尽量窄，并在 `finally` 中恢复
-
-- 目前有三处替换，各自只在一个窗口内生效：`_use_afd_ubatch_wrapper_during_load` 只在 `super().load_model` 期间把 `gpu_model_runner.UBatchWrapper` 换成 `AFDUBatchWrapper`；`AFDAttentionWorker.init_device` 只在 `super().init_device()` 期间替换 `native_runner_module.GPUModelRunner`；V2 只在 `capture_model` 内替换 `v2_cudagraph_utils.prepare_inputs_to_capture`。这些替换依赖上游在调用时按模块属性查找符号。改动时要保留 try/finally 恢复，不要扩大替换窗口。
-- `init_device` 必须在调用 `super().init_device()` 之前，用 `get_afd_model_config(...)` 替换 `vllm_config.model_config` 和 `self.model_config`。否则 runner 会用非 AFD 的模型身份构造。
-- `_install_afd_ubatch_wrapper` 有两个分支：模型已经是 `AFDUBatchWrapper`，或需要先 unwrap 原生 `UBatchWrapper`。两个分支都必须调用 `configure_afd_context_provider(self.install_afd_metadata_on_forward_context)`。新增分支漏掉这一步，ubatch 前向就拿不到 AFD metadata。
+- `AFDAttentionModelRunnerV2` 和 `AFDNPUAttentionModelRunnerV2` 都继承 `AFDMetadataProviderMixin`。修改 mixin 前同时核对两个构造函数的预热、捕获、回放、待发送事务和发送抑制状态。
+- `_afd_transaction_counter` 从零开始，`build_afd_metadata` 调用 `_next_afd_transaction_id` 消耗事务号。只读检查不可意外创建事务。
 
 <!-- kb:rule status=active since=init-9cae2d2ddaae -->
 
-## AFD-I39 — `_determine_batch_execution_and_padding` 的 `args` 元组必须和 `_batch_execution_values` 的名称表逐位对齐
+## AFD-I37 — 先加载模型再建立 connector，异常关闭仍须释放资源
+
+- 两个 V2 runner 都在 `super().load_model` 后检查 `is_initialized`，只初始化一次。GPU 的 `AFDRoutedExpertsConnector` 还需传入模型的 MoE 层索引。
+- `shutdown` 的嵌套 `finally` 要覆盖 profiler 和原生清理异常。Ascend 需先处理未完成的 ubatch，再尝试原生清理。最后清空待发送事务并关闭 connector。
+- 构造中途失败时，检查已创建的 connector 及原生 runner 的清理。区分构造失败、加载失败和正常关闭的覆盖范围。
+
+<!-- kb:rule status=active since=init-9cae2d2ddaae -->
+
+## AFD-I38 — 使用原生 runner 工厂并限制临时替换的作用域
+
+- CUDA 的 `AFDAttentionWorker.init_device` 先验证协议与角色，把 `get_afd_model_config` 的结果写入 `vllm_config.model_config` 和 `self.model_config`，再委托 `super().init_device()`。通过 `_make_model_runner` 返回 V2 实例。
+- 临时替换的实例方法或工厂绑定须在异常时恢复。检查 GPU ubatch 的 `prepare` 及 Ascend `initialize_kv_cache` 的工厂别名，避免后续实例误用前一个请求的状态。
+
+<!-- kb:rule status=active since=init-9cae2d2ddaae -->
+
+## AFD-I39 — 旧版 V1 专用，`_determine_batch_execution_and_padding` 的 `args` 元组必须和 `_batch_execution_values` 的名称表逐位对齐
 
 - `args` 按位置构造，再由 `_batch_execution_values` 用 `zip(..., strict=False)` 映射成名字。如果上游签名插入或调换了参数，或者这里元组的顺序变了，映射会静默错位（例如把 `num_reqs` 当成 `num_tokens`），不会报错。改其中一处时，要同时改另一处，并对照上游签名核对。
 - DP=1 时，`_should_ubatch_single_rank` 必须保留三道守卫：`num_tokens < num_ubatches`、`check_ubatch_thresholds`，以及基于 padded `batch_descriptor.num_tokens` 的 `is_last_ubatch_empty`。DP>1 分支要保留“第一个 ubatch 不能为空”的检查。
 - ubatch 只支持 `num_ubatches == 2`，runner 和 worker 都通过 `fail_if_unsupported_ubatching` 检查。
 - `_afd_is_graph_replaying` 在这里由 `_is_warmup`、`_afd_is_graph_capturing` 和 `CUDAGraphMode.FULL` 算出，所以调用前这两个标志必须已经设置正确。
 
-<!-- kb:rule status=active since=init-9cae2d2ddaae -->
+<!-- kb:rule status=retired since=init-9cae2d2ddaae retired_at=fa25b81a reason=upstream-removed evidence="vllm-project/afd-plugin@fa25b81a:afd_plugin/v1/worker/attention_model_runner_v2.py" -->
 
-## AFD-I40 — V1 `_build_attention_metadata`：先 stage AFD 事务，再临时关闭 `supports_update_block_table`
+## AFD-I40 — 旧版 V1 专用，V1 `_build_attention_metadata`：先 stage AFD 事务，再临时关闭 `supports_update_block_table`
 
 - `_afd_pending_metadata` 必须在调用 `super()._build_attention_metadata` 之前，用 `ubatch_slices` 和未 padding 的 `num_tokens` 构建好。这样 `_model_forward` 里的 install 会复用这个事务，而不是按 context 的 token 数另建一个。
 - 有多个 ubatch 时，要遍历每个 ubatch 的 builder 并关闭 `supports_update_block_table`。只记录原本为 True 的 builder（按 `id` 去重），并在 `finally` 中恢复。漏掉恢复会让之后所有步骤都失去 block-table 快速更新。
 - 这是针对 vLLM PR #48659 的临时绕过。升级 pinned vLLM 时应评估能否删除，不要扩大它的作用范围。
 
-<!-- kb:rule status=active since=init-9cae2d2ddaae -->
+<!-- kb:rule status=retired since=init-9cae2d2ddaae retired_at=fa25b81a reason=upstream-removed evidence="vllm-project/afd-plugin@fa25b81a:afd_plugin/v1/worker/attention_model_runner_v2.py" -->
 
 ## AFD-I42 — V2 FULL replay hook 只作用于单个 manager 实例、不可重入，且只能在 `_use_afd_execution_context` 内使用
 

@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni 模型 owner"
 created: 2026-07-10
-updated: 2026-09-06
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models]
 sources: []
@@ -11,7 +11,8 @@ sources: []
 
 # 模型 owner
 
-模型目录就是清单，不再在本页手工复制几十个目录名。
+目录反映现有知识，是否受支持以当前注册表和部署配置为准。
+`dots-tts` 与 `dynin-omni` 只保留移除前资料，现行门禁见 [CONF-3e](../components/configuration/rules.md#conf-3e-已删除的-dotstts-与-dynin-omni-不得残留注册面)。
 
 ```powershell
 Get-ChildItem knowledge/repos/vllm-omni/models -Directory |

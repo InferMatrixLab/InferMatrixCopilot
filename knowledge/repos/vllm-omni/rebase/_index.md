@@ -1,10 +1,10 @@
 ---
 title: "Rebase（对齐 upstream vLLM）"
 created: 2026-07-16
-updated: 2026-09-04
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, rebase]
-sources: ["PR #6606", ".buildkite/cuda/rebase-pipeline.yml", "vllm-omni-rebase-agent@122a9468:agent/config.py"]
+sources: ["PR #6606", ".buildkite/cuda/pipeline.yml", "vllm-omni-rebase-agent@122a9468:agent/config.py"]
 ---
 
 # Rebase（对齐 upstream vLLM）
@@ -13,6 +13,8 @@ sources: ["PR #6606", ".buildkite/cuda/rebase-pipeline.yml", "vllm-omni-rebase-a
 专用管线 `.buildkite/cuda/rebase-pipeline.yml`（仓库 `main @ 19da2382`、upstream vLLM
 `v0.28.0 @ 2cf0a6915ce5` 验证）、专职
 自动化（rebase-agent 仓库——运营系统在那里，本主题只沉淀领域知识）。
+
+> 版本边界：本页描述旧对齐流程。`a42ea47c` 不再包含专用对齐 YAML，当前 CUDA 入口见[管线结构](../ci/guides/buildkite-structure.md)。
 
 ## 什么时候查这里
 

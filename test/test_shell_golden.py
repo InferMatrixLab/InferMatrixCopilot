@@ -179,14 +179,11 @@ def test_module_routing_replay(golden_built):
     assert hist["platform"] < len(ours) / 2
 
 
-def test_assignment_map_preserves_parent_with_worker_v2_extension():
-    """Keep the parent's separate routing flavor (DRIFT_TRIAGE #6), with
-    only the explicit worker_v2 coverage extension (#10)."""
+def test_assignment_map_tracks_consolidated_worker():
+    """The runner and tests moved from worker_v2/ to worker/ in ebbdef539."""
     ours = MANIFEST["rebase"]["test_manifest"]["assignment_paths"]
     golden = {m: v for m, v in GOLDEN["assignment_map"].items()
               if m != "_provenance"}
-    golden["worker_runner"] = [golden["worker_runner"][0], "tests/worker_v2/",
-                               *golden["worker_runner"][1:]]
     golden["worker_runner"] = [
         "tests/e2e/features/custom_pipeline/"
         if path == "tests/e2e/offline_inference/custom_pipeline/" else path
@@ -204,7 +201,7 @@ def test_assignment_map_preserves_parent_with_worker_v2_extension():
 def test_module_map_parity_upstream_and_tests():
     """`modules.*.upstream_paths` / `test_paths` carry the parent's §11
     MODULE_VLLM_PATHS / MODULE_TEST_MAP (order preserved), with the explicit
-    worker_v2 and scheduler owner coverage (DRIFT_TRIAGE #10 and #14)."""
+    worker and scheduler owner coverage (DRIFT_TRIAGE #10 and #14)."""
     mods = MANIFEST["modules"]
     golden_up = GOLDEN["module_maps"]["MODULE_VLLM_PATHS"]
     golden_tests = GOLDEN["module_maps"]["MODULE_TEST_MAP"]
@@ -227,7 +224,6 @@ def test_module_map_parity_upstream_and_tests():
                 for p in expected
             ]
         if mod == "worker_runner":
-            expected.insert(1, "tests/worker_v2/")
             expected = [
                 "tests/e2e/features/custom_pipeline/" if p == "tests/e2e/offline_inference/custom_pipeline/" else p
                 for p in expected]
@@ -250,17 +246,14 @@ def test_module_local_paths_cover_parent_omni_files():
 
 
 def test_module_import_check_parity():
-    """Per-module import smoke targets match the parent's
-    MODULE_IMPORT_CHECK, plus worker_v2 coverage (DRIFT_TRIAGE #10)."""
+    """Track MRv2 imports in worker/ while keeping unrelated parent checks."""
     mods = MANIFEST["modules"]
     for mod, target in GOLDEN["module_maps"]["MODULE_IMPORT_CHECK"].items():
         ours = mods[mod].get("import_check", "")
         if mod == "worker_runner":
-            target = target.replace(
-                "print('Worker/Runner imports OK')",
-                "from vllm_omni.worker_v2.omni_ar_model_runner import *; "
-                "from vllm_omni.worker_v2.omni_generation_model_runner import *; "
-                "print('Worker/Runner imports OK')")
+            target = (target.replace(".gpu_model_runner ", ".omni_model_runner ")
+                      .replace(".gpu_generation_model_runner ", ".omni_generation_model_runner ")
+                      .replace(".gpu_ar_model_runner ", ".omni_ar_model_runner "))
         assert ours == target, (mod, ours, target)
 
 

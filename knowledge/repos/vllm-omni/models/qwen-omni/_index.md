@@ -1,26 +1,18 @@
 ---
-title: "Qwen-Omni 家族（Qwen2.5-Omni / Qwen3-Omni / Qwen3-TTS）"
+title: "Qwen-Omni 家族（Qwen2.5-Omni / Qwen3-Omni）"
 created: 2026-07-16
-updated: 2026-10-09
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, qwen-omni]
 sources: ["PR #5073", "PR #5671", "PR #5687", "PR #5976", "PR #6284", "PR #4322", "PR #6886", "PR #7019", vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni_thinker.py, vllm_omni/model_executor/models/qwen3_omni/quantization.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni_moe_thinker.py, vllm_omni/model_executor/models/registry.py, vllm_omni/model_executor/models/qwen2_5_omni/pipeline.py, vllm_omni/model_executor/models/qwen3_omni/pipeline.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py, vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/engine/stage_init_utils.py, vllm_omni/quantization/component_config.py, tests/engine/test_stage_engine_args.py, docs/design/qwen3_omni_tts_performance_optimization.md]
 ---
 
-# Qwen-Omni 家族（Qwen2.5-Omni / Qwen3-Omni / Qwen3-TTS）
+# Qwen-Omni 家族（Qwen2.5-Omni / Qwen3-Omni）
 
-- 常见别名：`qwen2_5_omni`、`qwen3_omni_moe`、`qwen3_omni_moe_thinker_only`、`qwen3_tts`（家族目录：同一 thinker/
-  talker/code2wav 谱系的多个 checkpoint/代际，按别名规则共用本目录）
-- 源码模型族（`main @ 94b1546c` 验证）：`model_executor/models/qwen2_5_omni/`、
-  `qwen3_omni/`、`qwen3_tts/`；pipeline registry key `qwen2_5_omni`、
-  `qwen2_5_omni_thinker_only`、`qwen3_omni_moe`（resolver
-  `resolve_qwen3_omni_pipeline`，位于 `models/qwen3_omni/pipeline.py`，由
-  `pipeline_registry.py:86/:100` 引用）、`qwen3_omni_moe_thinker_only`（静态单 stage
-  `PipelineConfig`，绕过 resolver）、`qwen3_tts`
-- deploy YAML：`qwen2_5_omni.yaml`（1×H100 验证）、`qwen3_omni_moe.yaml`
-  （2×H100 验证）、`qwen3_omni_moe_mori_intranode.yaml`、`qwen3_omni_moe_thinking.yaml`
-  （显式 thinker-only 覆盖）与 `qwen3_tts.yaml`
-  （+ `_forced_aligner`、`_high_concurrency` 变体）
+- 本目录覆盖 Qwen2.5-Omni、Qwen3-Omni 及其 thinker-only 变体。独立的 `qwen3_tts`、部署变体和 TTS 专属验证见 [Qwen3-TTS 规则](../qwen3-tts/rules.md)。
+- `config/pipeline_registry.py` 中，`qwen2_5_omni` 和 `qwen2_5_omni_thinker_only` 对应 Qwen2.5 系列。`qwen3_omni_moe` 与 `qwen3_omni_moe_thinker` 调用 `resolve_qwen3_omni_pipeline`，`qwen3_omni_moe_thinker_only` 与 `qwen3_omni_moe_resumable` 有独立静态配置。
+- deploy YAML 从 `qwen2_5_omni.yaml`、`qwen3_omni_moe.yaml` 入手，另查 `qwen3_omni_moe_mori_intranode.yaml`、`qwen3_omni_moe_thinking.yaml` 与 `qwen3_omni_duplex.yaml`。
+
 - Qwen2.5 thinker-only 的 ModelOpt NVFP4 W4A4 checkpoint 支持、stage sub-config、Talker
   ingress/internal width 与硬件/accuracy 证据边界归下方 architecture 入口。
 - Qwen3-Omni 的 MUSA ModelOpt FP8 边界是 Thinker 保留量化、Talker/Code2Wav 通过 deploy
@@ -47,7 +39,7 @@ sources: ["PR #5073", "PR #5671", "PR #5687", "PR #5976", "PR #6284", "PR #4322"
 
 ## 什么时候查这里
 
-- 问题只属于 Qwen-Omni/TTS 家族（thinker/talker 拓扑、talker_mtp、code2wav、
+- 问题只属于 Qwen-Omni 家族（thinker/talker 拓扑、talker_mtp、code2wav、
   TTS 性能口径）。
 
 ## 不放什么
@@ -61,10 +53,9 @@ sources: ["PR #5073", "PR #5671", "PR #5687", "PR #5976", "PR #6284", "PR #4322"
 |---|---|
 | stage 拓扑、代际差异与官方性能优化结论 | [architecture](architecture.md) |
 | 仍保留旧 Qwen 专属 Realtime 的 token/ms 近似对齐，或区分当前 generic duration-based truncate | [Realtime 音频 history 规则](rules-realtime.md) — QOMNI-2a。 |
-| Qwen3-Omni Thinker MRoPE、CUDA compilation custom-op boundary、AWQ/compressed-tensors 名称映射、MoE backend default/override、固定种子音频回归、audio-encoder head/TP divisibility、Qwen2.5 code2wav soft-fail/旧 speech helper，或 code predictor 的 RoPE theta/rope_parameters 读取
- | [Qwen-Omni rules](rules.md) — QOMNI-1h、QOMNI-1h2、QOMNI-1h3、QOMNI-1h4；QOMNI-1i 核对 thinker→talker 配置选层与测试覆盖边界。 |
-
+| Qwen3-Omni Thinker MRoPE、CUDA compilation custom-op boundary、AWQ/compressed-tensors 名称映射、MoE backend default/override、固定种子音频回归、audio-encoder head/TP divisibility、Qwen2.5 code2wav soft-fail/旧 speech helper，或 code predictor 的 RoPE theta/rope_parameters 读取 | [Qwen-Omni rules](rules.md) — QOMNI-1h、QOMNI-1h2、QOMNI-1h3、QOMNI-1h4；QOMNI-1i 核对 thinker→talker 配置选层与测试覆盖边界。 |
 | Thinker audio resampler 或 deepstack meta-device buffer | [Thinker 输入与 buffer 规则](rules-thinker-input.md) |
+
 - [MRv2 sampled handoff、first audio 与 decoder opt-in](rules-mrv2-audio.md)
 
 - [Qwen3-Omni layer-0 embedding capture 合同](rules-embedding-capture.md)。

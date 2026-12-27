@@ -1,10 +1,10 @@
 ---
 title: "Rebase 工作流：分支、波次与失败路由"
 created: 2026-07-16
-updated: 2026-10-13
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, rebase]
-sources: ["PR #6606", "PR #8459", "vllm-omni-rebase-agent@122a9468:agent/config.py", "vllm-omni-rebase-agent@122a9468:config.sh", ".buildkite/cuda/rebase-pipeline.yml", docker/Dockerfile.ci]
+sources: ["PR #6606", "PR #8459", "vllm-omni-rebase-agent@122a9468:agent/config.py", "vllm-omni-rebase-agent@122a9468:config.sh", ".buildkite/cuda/pipeline.yml", docker/Dockerfile.ci]
 ---
 
 # Rebase 工作流：分支、波次与失败路由
@@ -13,6 +13,8 @@ sources: ["PR #6606", "PR #8459", "vllm-omni-rebase-agent@122a9468:agent/config.
 `main @ 19da2382` 复核。运营系统以 rebase-agent 仓库为准，本页是知识树快照；
 upstream release baseline 为 `v0.31.0 @ db9527a46873454610df6dbedf79a36d6bf1a7f6`
 （v0.28/v0.29/v0.30/v0.31 各轮 rebase 均已合入，v0.31 为 PR #8459）。^[PR #8459]
+
+> 版本边界：本页描述旧对齐流程。`a42ea47c` 不再包含专用对齐 YAML，当前 CUDA 入口见[管线结构](../ci/guides/buildkite-structure.md)。
 
 ## 分支与管线
 

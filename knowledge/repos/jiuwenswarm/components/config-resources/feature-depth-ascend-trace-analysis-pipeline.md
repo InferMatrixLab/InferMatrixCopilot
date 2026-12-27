@@ -1,16 +1,18 @@
 ---
-title: "ascend-moe-optimizer-trace-analyzer CLI 主流程：实现深读"
+title: "ascend-moe-optimizer-trace-analyzer CLI 主流程：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py:L171-L221, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py:L71-L90, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py:L8-L34, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py:L171-L197, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py:L158-L170, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py:L94-L99, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py:L188-L221, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/SKILL.md:L157-L217]
 feature: "ascend-trace-analysis-pipeline"
-entry_points: ["jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py"]
-source_globs: ["jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/phase_mapper.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/diagnosis.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/metrics.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/parser.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/plots.py", "jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/reporter.py"]
+entry_points: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/app.py"]
+source_globs: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/app.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/phase_mapper.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/diagnosis.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/metrics.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/parser.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/plots.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/reporter.py"]
 ---
 
 # ascend-moe-optimizer-trace-analyzer CLI 主流程：实现深读
+
+> `5d112867` 的核对入口为 [app.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/app.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-ascend-trace-analysis-pipeline.md) · [owner 入口](_index.md)
 

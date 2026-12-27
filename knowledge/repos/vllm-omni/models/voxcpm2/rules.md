@@ -13,7 +13,7 @@ sources: ["PR #7866", "PR #7010"]
 
 | PR 描述信号 | 规则组 | 第一批 live 源码 |
 |---|---|---|
-| request seed、CFM noise、batched prefill/decode、graph replay | `request-noise`：`VOXCPM2-2a` | `worker/gpu_ar_model_runner.py` request seed → `model_executor/models/voxcpm2/` request generator 与各 noise fill 站点 |
+| request seed、CFM noise、batched prefill/decode、graph replay | `request-noise`：`VOXCPM2-2a` | `worker/model_states/omni_model_state.py` 的 `_omni_seed` → `model_executor/models/voxcpm2/` request generator 与各 noise fill 站点 |
 | LocDiT timesteps、CFG 或 runtime overrides | `VOXCPM2-3a` | `model_executor/models/voxcpm2/runtime_config.py` coercion → talker 与 solver |
 
 ## VOXCPM2-2a — 请求 seed 必须驱动模型内 CFM/噪声流，且与 batch 位置无关

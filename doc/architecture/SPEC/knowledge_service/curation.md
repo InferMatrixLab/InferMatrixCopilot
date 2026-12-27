@@ -1,6 +1,11 @@
 # knowledge_service/curation.py — provider curation contract
 
-<!-- verified-against: 2026-10-06 -->
+<!-- verified-against: 2026-12-27 -->
+
+The default limit is 2,000 catalog pages. Task-specific prompt windows
+are independent of the global rule ID check. The check reserves IDs on all
+declared rule pages, including legacy names. The proposal and read-back
+checks require the same source citation and unambiguous rule boundary.
 
 `KnowledgeCurator.reviewed_rule_evidence(page_text, rule_id=..., source_reference=...)`
 uses the canonical parser to verify one active, source-citing rule and returns
@@ -11,8 +16,8 @@ without copying domain parsing or importing provider-private modules.
 
 `KnowledgeCurator` composes provider-owned catalog, bounded evidence prompt,
 proposal validation, append-only apply, fixed validator execution, and byte-exact
-rollback for an explicit work checkout. It imports only SDK contract models and
-standard-library services; it never imports a CLI/MCP transport, calls a model,
+rollback for an explicit work checkout. It uses shared owner routing and YAML
+metadata parsing. It never imports a CLI/MCP transport, calls a model,
 clones a repository, pushes, or publishes a PR. The public
 `sdk.v1.knowledge` module re-exports the class and `KnowledgeValidatorError`
 without owning a second implementation.

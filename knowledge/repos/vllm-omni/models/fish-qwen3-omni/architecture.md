@@ -1,9 +1,10 @@
 ---
 title: "Fish Speech S2 Pro 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models]
+entry_points: [vllm_omni/model_executor/models/fish_speech/fish_speech_slow_ar.py, vllm_omni/model_executor/models/fish_speech/fish_speech_fast_ar.py, vllm_omni/model_executor/stage_input_processors/fish_speech.py]
 sources: [vllm_omni/model_executor/models/fish_speech/fish_speech_slow_ar.py, vllm_omni/model_executor/models/fish_speech/fish_speech_fast_ar.py, vllm_omni/model_executor/stage_input_processors/fish_speech.py]
 ---
 

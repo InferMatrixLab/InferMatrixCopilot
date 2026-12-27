@@ -1,7 +1,7 @@
 ---
 title: "AFD plugin 仓库架构"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: architecture
 tags: [afd-plugin, components]
 sources:
@@ -17,7 +17,7 @@ confidence: medium
 
 AFD plugin 是 vLLM 的 Attention-FFN Disaggregation 外部插件。它拥有插件注册、AFD 配置、角色 worker/model runner、模型包装、connector、平台机制和窄兼容层；vLLM 仍拥有 API scheduler、基础设备初始化、KV cache 和普通输出路径。AFD 不修改 vLLM 源码树。
 
-当前上游设计中只有 [plugin-boundary](components/plugin-boundary/_index.md) 标为 normative；其他模块设计仍是 draft。因此本页和各 component architecture 记录 `a432692` 的 v0.26 工作实现，不把 draft payload、factory、metadata 或 work-item surface 提升为长期扩展 API。
+各模块约束见当前 checkout 的 `docs/design/module/index.md`。历史基线中的设计状态只适用于原版本，当前安装与硬件证据按 [仓库规则](rules.md) AFD-2a、AFD-2e 核对。
 
 ## 主要入口和依赖方向
 

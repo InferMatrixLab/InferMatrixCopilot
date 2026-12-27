@@ -1,10 +1,10 @@
 ---
 title: "Distributed 传输规则"
 created: 2026-08-05
-updated: 2026-10-26
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, distributed]
-sources: ["PR #5744", "PR #5976", "PR #6001", "PR #6089", "PR #6834", vllm_omni/diffusion/distributed/parallel_state.py, tests/diffusion/distributed/test_expert_parallel_layout.py, vllm_omni/distributed/omni_connectors/adapter.py, vllm_omni/distributed/omni_connectors/kv_transfer_manager.py, vllm_omni/distributed/omni_connectors/transfer_adapter/chunk_transfer_adapter.py, vllm_omni/distributed/omni_connectors/transfer_adapter/base.py, vllm_omni/worker/omni_connector_model_runner_mixin.py, tests/distributed/omni_connectors/test_kv_recv_tp_consensus.py, tests/distributed/omni_connectors/test_chunk_transfer_adapter.py, tests/worker/test_omni_connector_mixin.py, "PR #5146", "PR #6021", "PR #6033", "PR #6360", "PR #6406", "PR #6626", "PR #6529", "PR #7136", "PR #6889", "PR #6093", "PR #7870", "PR #7166", "PR #8082", "PR #7733", "PR #9406"]
+sources: ["PR #5744", "PR #5976", "PR #6001", "PR #6089", "PR #6834", vllm_omni/diffusion/distributed/parallel_state.py, tests/diffusion/distributed/test_expert_parallel_layout.py, vllm_omni/distributed/omni_connectors/adapter.py, vllm_omni/distributed/omni_connectors/kv_transfer_manager.py, vllm_omni/worker/omni_connector_model_runner_mixin.py, tests/distributed/omni_connectors/test_kv_recv_tp_consensus.py, tests/worker/test_omni_connector_mixin.py, "PR #5146", "PR #6021", "PR #6033", "PR #6360", "PR #6406", "PR #6626", "PR #6529", "PR #7136", "PR #6889", "PR #6093", "PR #7870", "PR #7166", "PR #8082", "PR #7733", "PR #9406", "vllm_omni/distributed/omni_connectors/factory.py", "vllm_omni/distributed/omni_connectors/model_runner/omni_connector_payload_transport.py", "vllm_omni/distributed/omni_connectors/connectors/nixl_connector.py"]
 confidence: high
 ---
 
@@ -12,6 +12,18 @@ confidence: high
 
 只有 `DIST-数字字母` 是本页可审计规则 ID。connector backend 的选择和端口分配见
 [Distributed architecture](architecture.md) 与 [connector pitfalls](connector-pitfalls.md)。
+
+## Direct 代码快速入口
+
+| PR 描述信号 | 第一批源码 | 已有知识 |
+|---|---|---|
+| connector backend、put/get、跨 stage 数据损坏 | `distributed/omni_connectors/connectors/base.py::OmniConnectorBase`；目标 backend 的 `put` / `get` | architecture |
+| async sender boundary、segment generation、chunk dedup watermark | `distributed/omni_connectors/model_runner/omni_connector_payload_transport.py::{send_chunks,_enqueue_chunk_payload}` | DIST-1g/1j |
+| NixlConnector、READ、claim、lease、timeout | `connectors/nixl_connector.py` → `tests/distributed/omni_connectors/test_nixl_connector.py` | DIST-1l2/1l3 |
+| Mooncake、RDMA/TCP fallback、object decode | `connectors/mooncake_transfer_engine_connector.py::MooncakeTransferEngineConnector` | connector pitfalls |
+| KV transfer、connector lifecycle | `distributed/omni_connectors/kv_transfer_manager.py::OmniKVTransferManager` | architecture |
+| coordinator、replica selection、负载均衡 | `distributed/omni_coordinator/load_balancer.py::LoadBalancer` 及具体 balancer | architecture |
+| `Address already in use`、route/handshake/input/output port | `engine/stage_engine_startup.py::_port_from_zmq_address`、`OmniMasterServer._allocate_route_locked`、`_alloc_unique_ports` | connector pitfalls |
 
 ## DIST-1a — TP KV receive 必须做全 rank 一致的成功/放弃决定
 
@@ -33,7 +45,7 @@ confidence: high
 - 禁止：把空 segment 当作完成信号；用本 stage 的 generation completion 终止上游；在
   connector 没有新数据时无限占用 active window 或静默丢掉 terminal update。
 - 验收：覆盖非空→空→非空、upstream exhaustion、stage completion、重复 terminal
-  update 和窗口恢复；首批测试看 `test_chunk_transfer_adapter.py`。
+  update 和窗口恢复；首批测试看 `tests/worker/test_omni_connector_mixin.py` 与 `test_full_payload_lifecycle.py`。
 
 ## DIST-1b1 — per-segment adaptive controller 不得越过 connector lifecycle
 
@@ -76,7 +88,11 @@ confidence: high
 - 禁止：把未标记的 generation/diffusion payload 改成替换语义；把 control-only boundary 写成未就绪的空更新；跨 segment merge/replay 旧 terminal audio。
 - 验收：覆盖标记/未标记、audio+ref、空 replacement 和重复 terminal；断言新 prompt、finished/ready 状态正确，旧 audio 不会进入下一次 Code2Wav。 ^[PR #6406]
 
-## DIST-1g — 异步 processor 任务必须在入队时冻结边界状态
+## DIST-1g — 旧 adapter 异步 processor 任务必须在入队时冻结边界状态
+
+当前 `send_chunks` 先构造 payload，再由 `_enqueue_chunk_payload` 冻结 put key、数据及请求标识。
+下列 DIST-1g、1h、1j、1l 中旧 adapter 的 `save_async`、generation gate 与后台处理细节仅适用于仍使用该接口的分支。
+当前版本验证同一请求下的分段边界、排队顺序、旧任务隔离与 cleanup，避免直接移植旧字段。
 
 - 触发：`OmniChunkTransferAdapter.save_async` 向 custom next-stage processor 入队，且 producer request 会在 worker 发送前继续被 streaming update 原地修改。
 - 强制：只为 custom processor shallow-copy request，并递归复制其可变容器输入（additional information、prompt/token lists）；tensor leaves 保持共享。每个 queued segment boundary 在入队时移除 `requests_num_chunks_sent` chunk-progress watermark，使下一个 segment 能从 chunk 0 建立自己的 watermark；这不重置 `_segment_generation` gate，后台发送旧 task 也不得清除新 segment 的 watermark。^[PR #6834]
@@ -104,7 +120,7 @@ confidence: high
 - 验收：覆盖 cleanup-during-get、same-ID re-registration、late success/error、重复 register/cleanup、
   scheduler live-ID replacement 与 invalid payload ledger drain；证明旧 entry 不影响新 request。^[PR #6626]
 
-## DIST-1j — sender dedup watermark 必须按 generation/segment 限定
+## DIST-1j — 旧 adapter sender dedup watermark 必须按 generation/segment 限定
 
 - 触发：async-chunk sender dedup、segment terminal task、background cleanup 或同 request ID 的
   streaming segment replacement。

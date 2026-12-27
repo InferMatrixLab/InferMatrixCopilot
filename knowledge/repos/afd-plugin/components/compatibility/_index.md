@@ -1,7 +1,7 @@
 ---
 title: "AFD compatibility 入口"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: index
 tags: [afd-plugin, components, compatibility]
 sources:
@@ -33,6 +33,6 @@ sources:
 
 | 遇到什么 | 查看哪里 | 说明 |
 |---|---|---|
-| 理解 patch 库存和应用生命周期 | [architecture](architecture.md) | v0.26 当前实现 |
+| 理解 patch 库存和应用生命周期 | [architecture](architecture.md) | v0.26 历史实现与当前入口 |
 | 审查新 patch 或上游升级 | [rules](rules.md) | upstream-first 和 API drift 门禁 |
 | 核对入口延迟加载 | [plugin-boundary](../plugin-boundary/architecture.md) | 通用注册与 Ascend bootstrap 分层 |

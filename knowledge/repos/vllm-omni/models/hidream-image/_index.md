@@ -1,13 +1,15 @@
 ---
 title: "HiDream-I1（MoE DiT + 四编码器文本栈）"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, diffusion]
-sources: [vllm_omni/diffusion/models/hidream_image/, vllm_omni/diffusion/registry.py]
+sources: [vllm_omni/diffusion/registry.py, "vllm-project/vllm-omni@44d3ae100afa8411770b8b4d9442318bc5e897b3:vllm_omni/diffusion/models/hidream_image/"]
 ---
 
-# HiDream-I1
+# HiDream-I1 历史实现
+
+`a42ea47c` 已无该目录和注册项。不要以此页判断当前支持。HiDream-O1 另见 [独立入口](../hidream-o1-image/_index.md)。
 
 以下事实在 `main @ 5d44868e` 复核（源码派生页,尚无本模型的运行经验沉淀）。
 

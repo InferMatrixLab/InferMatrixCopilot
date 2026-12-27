@@ -1,9 +1,10 @@
 ---
 title: "环境变量合同与诊断边界"
 created: 2026-09-04
-updated: 2026-09-05
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, config, environment]
+entry_points: [vllm_omni/config/environment_variable_inventory.py, collect_env.py]
 sources: ["PR #6217", "PR #6631", "PR #5221", "PR #6516", "PR #6909", vllm_omni/config/environment_variable_inventory.py, tests/config/test_environment_variables.py, collect_env.py]
 ---
 

@@ -1,10 +1,11 @@
 ---
 title: "Serving 共享架构"
 created: 2026-07-10
-updated: 2026-09-05
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, components, serving]
-sources: ["PR #5085", "PR #6114", vllm_omni/entrypoints/, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/entrypoints/openai/video_api_utils.py, vllm_omni/engine/orchestrator.py, docs/serving/README.md, docs/serving/full_duplex_api.md, docs/serving/openpi_api.md, docs/serving/realtime_api.md, docs/serving/standalone_servers.md, docs/serving/streaming_video_output_api.md, tests/entrypoints/openai_api/test_video_server.py]
+entry_points: [vllm_omni/entrypoints/openai/api_server.py, vllm_omni/entrypoints/openai/live/serving.py, vllm_omni/entrypoints/duplex/openai.py, vllm_omni/entrypoints/openai/realtime/connection.py, vllm_omni/engine/orchestrator.py, vllm_omni/engine/stage_pool.py, vllm_omni/watermarking/base.py, vllm_omni/watermarking/utils.py]
+sources: ["PR #5085", "PR #6114", vllm_omni/entrypoints/, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/entrypoints/openai/video_api_utils.py, vllm_omni/engine/orchestrator.py, docs/serving/README.md, docs/serving/full_duplex_api.md, docs/serving/openpi_api.md, docs/serving/realtime_openai_duplex_api.md, docs/serving/streaming_video_output_api.md, tests/entrypoints/openai_api/test_video_server.py, vllm_omni/entrypoints/openai/live/serving.py, vllm_omni/entrypoints/duplex/openai.py, vllm_omni/entrypoints/openai/realtime/connection.py, vllm_omni/engine/stage_pool.py, vllm_omni/watermarking/base.py, vllm_omni/watermarking/utils.py, vllm_omni/engine/duplex/realtime_commands.py]
 ---
 
 # Serving 共享架构
@@ -13,14 +14,14 @@ sources: ["PR #5085", "PR #6114", vllm_omni/entrypoints/, vllm_omni/entrypoints/
 
 Serving 层把用户输入转换成内部请求，选择 online/offline 执行入口，并把参数交给实际 engine 或 pipeline。它也是 CLI、HTTP 和兼容 API 之间保持行为一致的责任边界。
 
-## 当前源码入口（main @ 238fc0a6 复核；此前亦在 dev/vllm-align @ 4f2b32c 验证，结果一致）
+## 主要源码边界（`a42ea47c`）
 
 - 用户入口：`vllm_omni/entrypoints/` — `omni.py` / `async_omni.py` / `omni_base.py`（offline 与
   async 入口）、`cli/`、`openai/`（OpenAI-compatible API）、`openpi/`、`pd_utils.py`、
   `stage_utils.py`、`client_request_state.py`。
 - engine 边界：`vllm_omni/engine/` — `orchestrator.py` + `orchestrator_monitor.py`（阶段编排）、
   `async_omni_engine.py`、`stage_engine_core_client.py` / `stage_engine_core_proc.py`（stage
-  engine core）、`stage_pool.py` / `stage_runtime.py`（stage 生命周期）、`output_processor.py`、
+  engine core）、`stage_pool.py` / `stage_runtime.py`（stage 生命周期）、
   `membership_controller.py`。
 
 Serving 只公开有明确请求语义和下游 consumer 的字段。Sampling dataclass、engine state 或 pipeline state 可以包含 tensor、KV 状态和运行时中间量，但这些内部字段不会因此自动成为请求字段。
@@ -28,8 +29,7 @@ Serving 只公开有明确请求语义和下游 consumer 的字段。Sampling da
 Video reference 字节在 `video_api_utils.py` 通过 vLLM `VIDEO_LOADER_REGISTRY` 的
 `omni` backend 解码。该 backend 只定义顺序 first-N/last-N 帧索引，`_decode_video_bytes`
 将 `max_frames` 映射为 `num_frames`，从 loader metadata 恢复 fps，并将数组转为 RGB
-PIL frames。当前 loader 调用固定 `backend="pyav"`；注册表复用不等于用户已能
-选择 opencv/torchcodec 等 decoder。
+PIL frames。`_decode_video_bytes` 当前固定 `backend="opencv"`，没有开放用户选择 decoder。
 
 ## 主要源码和调用入口
 
@@ -49,26 +49,32 @@ task route 是 `POST /v1/chat/completions`、`/v1/audio/speech`、`/v1/audio/gen
 `POST /v1/omni/sleep|wakeup`。`POST /v1/completions` 是 inherited vLLM route，能否用于某 task
 取决于模型，不是 Omni task endpoint 的替代承诺。
 
-六条 WebSocket path 不能混用 wire protocol：
+在 `entrypoints/openai/api_server.py` 核对 WebSocket 注册与对应的协议。
 
 | path | owner/协议边界 |
 |---|---|
 | `WS /v1/audio/speech/stream` | incremental text → speech audio |
 | `WS /v1/video/chat/stream` | video frames → text/audio |
-| `WS /v1/realtime` | turn-based JSON events，audio 是 base64 PCM |
-| `WS /v1/duplex` | explicit duplex endpoint；缺少 eligible handler 时 unsupported |
+| `WS /v1/realtime` | 按 query 和部署能力路由，条件见下文 |
+| `WS /v1/live/sessions` | 原生双工 Live API，见 `openai/live/serving.py` |
 | `WS /v1/realtime/video` | JSON control 加 binary fragmented MP4 (`m4s`) |
 | `WS /v1/realtime/robot/openpi` | MessagePack with NumPy extension，不是 OpenAI Realtime JSON |
 
-`/v1/realtime?duplex=1` 是第三条 path 的 mode，不是第七条；只有 deployment/model 提供 eligible
-duplex handler 才切换，缺少 handler 则落回 ordinary realtime。客户端应读取 `session.created`
-capabilities，不能根据 URL 假定 duplex。PersonaPlex（`/`、`/health`、`/api/chat`、
-`/v1/audio/duplex`）和 JoyVL（`/health`、`/v1/models`、`/v1/chat/completions`、`/reset`、
-`/v1/streaming/reset`、`/v1/streaming/persona`）是各自独立 process；后者还是调用另一
-OpenAI-compatible backend 的 session orchestrator，二者都不属于 unified server route set。
+`/v1/realtime?duplex=1` 显式请求双工。无可用 handler 时服务返回 `unsupported` 并以 1008 关闭。
+省略参数且已配置 handler 时优先走双工。多进程门禁、显式关闭和普通 Realtime 的 VAD 设置见
+[SERV-RT-1a、1b](rules-realtime-openai.md)。`/v1/live/sessions` 需要模型与部署同时声明
+`live_session_config` 且仅使用单个 API 进程，不能作为任意旧客户端的替代地址。
 
-这份 map 的证据是 PR #6114 的 docs、route registration/static review 与 focused protocol tests；它
-不证明所有 model 的 E2E、硬件行为、吞吐，或这些实验协议的长期稳定性。^[PR #6114]
+`/v1/duplex` 已移除。`v0.34.0` 的 Realtime 别名客户端可按 `docs/serving/full_duplex_api.md`
+切换到 `/v1/realtime?duplex=1` 并保留其他查询参数。更早的 `44d3ae10` 原生客户端还需转换事件，
+`engine/duplex/realtime_commands.py` 不接受 `session.create`（`unknown_event`）。
+独立服务与统一服务的路由表分别验证。静态注册和协议测试不证明真实模型或硬件行为。
+
+## 音频水印与请求生命周期
+
+输出进入 `engine/stage_pool.py` 的水印路径时，按请求策略和 modality 决定是否交给
+`watermarking/utils.py`。`Watermarker` 在同一请求的多个 chunk 之间保留状态。
+检查跨请求隔离、终态和异常清理时见 [SERV-9e](rules-speech-output.md)。
 
 ## 请求参数怎样流动
 

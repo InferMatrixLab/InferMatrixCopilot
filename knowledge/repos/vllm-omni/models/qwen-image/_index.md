@@ -1,10 +1,10 @@
 ---
 title: "Qwen-Image（base/Edit/Edit-Plus/Layered/DMD2 五变体）"
 created: 2026-07-21
-updated: 2026-09-22
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, diffusion]
-sources: ["PR #2783", vllm_omni/diffusion/lora/loader.py, vllm_omni/diffusion/models/qwen_image/, vllm_omni/diffusion/registry.py, tests/diffusion/lora/test_loader.py]
+sources: ["PR #2783", vllm_omni/diffusion/lora/loader.py, vllm_omni/diffusion/models/qwen_image/, vllm_omni/diffusion/registry.py, tests/diffusion/lora/test_loader.py, "vllm_omni/diffusion/models/qwen_image_21/pipeline_qwen_image_21.py"]
 ---
 
 # Qwen-Image
@@ -14,14 +14,15 @@ sources: ["PR #2783", vllm_omni/diffusion/lora/loader.py, vllm_omni/diffusion/mo
 
 ## 名称与范围
 
-- 尾部最宽家族,5 个 pipeline（变体）共享一套 transformer/VAE,模块映射:
+- `QwenImage21Pipeline` 单列在 `diffusion/models/qwen_image_21/`，后端限制见
+  [Cache-DiT 豁免](../../components/diffusion/cache-acceleration.md)。
+- `qwen_image/` 下五个 pipeline 的模块映射如下。
   `QwenImagePipeline`→`pipeline_qwen_image`;
   `QwenImageEditPipeline`→`pipeline_qwen_image_edit`;
   `QwenImageEditPlusPipeline`→`pipeline_qwen_image_edit_plus`;
   `QwenImageLayeredPipeline`→`pipeline_qwen_image_layered`;
   `QwenImageDMD2Pipeline`→`pipeline_qwen_image`（与 base 同模块）→ 家族
-  目录 `vllm_omni/diffusion/models/qwen_image/`（9 文件）;pin 上无
-  checkpoint↔变体映射记录。
+  目录 `vllm_omni/diffusion/models/qwen_image/`。
 - pre/post 绑定不对称：pre 有 edit/edit-plus/layered;post 有
   base/edit/edit-plus（DMD2 复用 base）——**Layered 有 pre 无 post 绑定**,
   layered 输出后处理是否在 pipeline 内完成未在 pin 上追清,评审 layered 输出

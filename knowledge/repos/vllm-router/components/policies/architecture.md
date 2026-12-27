@@ -1,10 +1,11 @@
 ---
 title: 策略选择和会话生命周期
 created: '2026-12-16'
-updated: '2026-12-16'
+updated: '2026-12-27'
 type: architecture
 tags: [vllm-router, components, scheduler]
 sources:
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/routing_key/mod.rs
 - vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/policies/mod.rs
 - vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/policies/registry.rs
 - vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/policies/factory.rs
@@ -35,6 +36,7 @@ sources:
 
 - 排序或重试变更先查 `src/policies/mod.rs`。确认筛选结果使用原切片的下标，Prefill 和 Decode 分别使用对应池的下标。默认 `select_and_reserve` 在同一个选择锁内完成选择和负载递增，检查重写此方法时能否维持并发准入语义。
 - 在 `src/policies/cache_aware.rs` 的 `select_prepared` 检查每个健康候选是否都有匹配输入。缺失时按负载选择。只有负载均衡且最佳匹配率严格大于阈值时，才在最佳匹配集合中按负载选取。前缀变更还要检查 `src/tree.rs` 的插入、查询和分裂边界。
+- 在 `src/routing_key/mod.rs` 跟踪 `extract_session_id`。先取 `SESSION_HEADER_NAMES` 中首个非空值，缺少时按 `session_params.session_id`、`user`、`session_id`、`user_id` 顺序检查 JSON，只接受非空字符串或数字。对照该模块的 `test_extract_session_id_body_precedence` 和 `test_extract_session_id_value_types`。Program 的 `consistent_hash_request_key` 另有框架头优先级。
 - 在 `src/session_affinity.rs` 跟踪 `SessionAffinity::route`、`live_pin` 和 `finish_session`。命中需匹配当前实例并验证可用性。重试排除已绑定 worker 时只绕过本次选择。检查并发初次选择在会话结束后能否意外写回旧绑定，同 URL 换实例后旧会话计数是否隔离。
 
 ## 怎样验证

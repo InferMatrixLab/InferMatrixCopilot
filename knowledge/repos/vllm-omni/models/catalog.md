@@ -1,7 +1,7 @@
 ---
 title: "模型代码入口与 registry 快照"
 created: 2026-07-16
-updated: 2026-09-06
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, models]
 sources: [vllm_omni/model_executor/models/registry.py, vllm_omni/diffusion/registry.py, vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/, "PR #5885", "PR #6354", "PR #6727", "PR #5918"]
@@ -10,7 +10,7 @@ sources: [vllm_omni/model_executor/models/registry.py, vllm_omni/diffusion/regis
 # 模型代码入口与 registry 快照
 
 本页提供模型描述到代码目录的自动定位入口，不维护逐模型 class 映射。下方计数是
-`main @ 44d3ae10`（2026-09-06 校验）快照，数字会漂移，不能凭它断言“不支持”。
+`main @ a42ea47c`（2026-12-27 校验）快照，数字会漂移，不能凭它断言“不支持”。
 
 ## Direct 模型代码入口
 
@@ -35,15 +35,21 @@ adapter。已有专属知识 owner 可从 [models index](_index.md) 按名称进
 
 | 注册点 | 位置 | 计数 |
 |---|---|---|
-| AR/omni 架构 | `model_executor/models/registry.py` `_OMNI_MODELS` | 89 个架构名 / 33 个模型族目录 |
-| Diffusion pipeline | `diffusion/registry.py` `_DIFFUSION_MODELS` | 66 条 pipeline / 41 个模型族目录 |
-| Pipeline（model_type） | `config/pipeline_registry.py` `OMNI_PIPELINES` | 59 个 key |
-| Deploy YAML | `vllm_omni/deploy/*.yaml` | 89 份 |
+| AR/omni 架构 | `model_executor/models/registry.py` `_OMNI_MODELS` | 124 个架构名 / 53 个目标模块 |
+| Diffusion pipeline | `diffusion/registry.py` `_DIFFUSION_MODELS` | 109 条 pipeline / 76 个目标模块 |
+| Pipeline（model_type） | `config/pipeline_registry.py` `OMNI_PIPELINES` | 122 个 key |
+| Deploy YAML | `vllm_omni/deploy/**/*.yaml` | 218 份 |
 
-`1015b1ce → 44d3ae10` 将审计目标从 alignment 分支切回 upstream main。
-新增 `Magi2Pipeline`，实现位于 `vllm_omni/diffusion/models/magi2/pipeline_magi2.py`；
-AR、`OMNI_PIPELINES` 与 deploy YAML inventory 不变。MAGI-2 暂走共享 Diffusion owner，
-注册存在不等于所有硬件、online serving 或性能路径均已验证。^[PR #5918]
+从 `44d3ae10` 更新至 `a42ea47c`。AR 新增 39、移除 4 个架构，Diffusion 新增 44、移除 1 个，
+另有 `Pi0Pipeline` 的模块从 `pi0` 迁到 `pi.pi0`。模块名中的点代表目录层级。
+`OMNI_PIPELINES` 新增 65、移除 2 个键。还须检查键对应的实现，例如 `cosyvoice3`
+现在由 `resolve_cosyvoice3_pipeline` 选择配置。部署配置新增 134、移除 5 份。
+`dots.tts` 和 `Dynin-Omni` 已移除，历史材料不能证明当前可用。新模型先核对上方
+三个注册表、部署配置与测试。`MAGI-2` 的专属约束见 [模型入口](magi2/_index.md)。
+
+## 历史变更与适用边界
+
+以下历史增减仅适用于对应 PR，不用于计算当前总量。
 
 PR #5885 adds `MiniMaxH3TextEncoder`, the opt-in `minimax_h3_disaggregated` pipeline key,
 and regular/Turbo deployment profiles. It preserves bare H3's fused single-stage fallback;
@@ -61,7 +67,7 @@ evaluation consumer, not a new model registration or deploy profile. ^[PR #6634]
 PR #6664 only extends BF16 autocast for MossAudioTokenizer v2 decode on NPU; it does not
 change any AR/diffusion registry, `OMNI_PIPELINES`, or deploy-YAML inventory. ^[PR #6664]
 
-对比上一审计快照（`39c16d75`）：AR 架构 88→81，diffusion pipeline 65→64，
+当时对比历史快照（`39c16d75`）：AR 架构 88→81，diffusion pipeline 65→64，
 OMNI_PIPELINES 57→55，deploy 86→84。PR #6353 删除 AudioX 的 diffusion registry、
 processor/extras/recipe/examples/tests，并删除 MammothModa2 Preview/Dev 共用的七个 AR
 architecture、两个 pipeline key、两个 deploy YAML 及其 tokenizer/config/AR/DiT/bridge。
@@ -93,7 +99,7 @@ PR #4820 将 `WanDMDPipeline` 注册为 Wan2.2 的同实现入口，因此 diffu
 PR #6727 does not change any registry or deploy inventory, but the upstream supported-model
 table adds Intel GPU checkmarks for Qwen-Image and Qwen-Image-2512, Krea 2, Wan2.2-VACE,
 Boogu-Image, OmniVoice, VoxCPM2, Qwen3-TTS CustomVoice, Ming-omni-tts dense 0.5B,
-Dynin-Omni, and Gepard-1.0. This is table-declared Intel GPU support; it is not a claim that
+and Gepard-1.0. This is table-declared Intel GPU support; it is not a claim that
 every model has a recipe, an online-serving validation, performance data, or validation on
 hardware other than the PR's XPU lane. ^[PR #6727]
 
@@ -102,34 +108,53 @@ SANA-Video 2B 新增 native `SanaVideoPipeline`（T2V）和
 `OMNI_PIPELINES` key 或 deploy YAML。模型专有的 checkpoint、VAE 和 adapter 边界见
 [SANA Video](sana-video/_index.md)。^[PR #5508]
 
-## AR/omni 模型族（33）
+## AR/omni 模型族（53）
 
-audex、aura_omni、bagel、cosyvoice3、covo_audio、dots_tts、dynin_omni、fish_speech、gepard、glm_image、
-glm_tts、higgs_audio_v2、higgs_audio_v3、hunyuan_image3、indextts2、mammoth_moda2、mimo_audio、
-ming_flash_omni、ming_tts、minicpmo_4_5、minimax_h3、minimax_music3、moss_tts、moss_tts_nano、
-nemotron_voicechat、omnivoice、personaplex、qwen2_5_omni、qwen3_omni、qwen3_tts、step_audio2、voxcpm2、
-voxtral_tts
+ace_music_flash、alpamayo2_edge、alpamayo2_super、audex、audio8_tts、auk、aura_omni、bagel、
+breeze_tts_2、chatterbox、confucius4_tts、cosyvoice3、covo_audio、fish_omni、fish_realtime、
+fish_speech、gepard、glm_image、glm_tts、haru、higgs_audio_v2、higgs_audio_v3、hunyuan_image3、
+indextts2、lfm3_audio、lfm3_omni、magenta_realtime_3、mammoth_moda2、mimo_audio、ming3_audio、
+ming3_tts、ming_flash_omni、ming_image、ming_tts、minicpmo_4_5、minimax_h3、minimax_music3、miso_tts、
+moss_tts、moss_tts_nano、nemotron_voicechat、omnivoice、personaplex、phonon、qwen2_5_omni、qwen3_omni、
+qwen3_tts、response_judge、step_audio2、vibevoice、voxcpm2、voxtral_tts、yue2
 
-## Diffusion 模型族（41）
+## Diffusion 模型族（76）
 
-bagel、boogu_image、cosmos3、diffusers_adapter、dreamzero、ernie_image、flux、flux2、flux2_klein、
-glm_image、gr00t、helios、hidream_image、hidream_o1_image、hunyuan_image3、hunyuan_video、internvla_a1、
-krea2、lance、lingbot_video、lingbot_world、longcat_image、longcat_video、ltx2、magi2、ming_flash_omni、
-minimax_h3、nextstep_1_1、omnigen2、omnivoice、ovis_image、pi0、qwen_image、sana_video、sana_wm、sd3、sdxl、
-sensenova_u1、stable_audio、wan2_2、z_image
+abot_world、alpamayo2_edge、alpamayo2_super、anima、auk、bagel、boogu_image、causvid_wan、cosmos3、
+cosmos3_nano_sim_auto、cosmos3_nano_sim_bimanual、depth_anything_3、diffusers_adapter、dreamzero、
+ernie_image、flux、flux2、flux2_klein、flux3、glm_image、gr00t、helios、hidream_o1_image、
+hunyuan_image3、hunyuan_video、hy_nomas、internvla_a1、invoker_render、kandinsky6、krea2、kyutai_aura、
+lance、lingbot_video、lingbot_world、longcat_audiodit2、longcat_image、longcat_video、ltx2、magi2、
+mammoth_moda2、ming_flash_omni、ming_image、minimax_h3、mossimage、motubrain2、nextstep_1_1、omnigen2、
+omnivoice、ovis_image、p_image_oss、pan2、physis.h3、physis.ltx、physis.wan、pi.pi0、pi.pi05、praxis1、
+qwen_image、qwen_image_21、regenerate_ic、sam3、sam3d_body、sana_video、sana_wm、sd3、sdxl、seedvr2、
+sensenova_u1、stable_audio、stable_audio_3、taomate_h3、taomate_r1、video_depth_anything、vidu_s3、
+wan2_2、z_image
 
-## OMNI_PIPELINES key（59）
+## OMNI_PIPELINES key（122）
 
-Gr00tN1d7、audex_s2s、audex_thinker_only、audex_tta、audex_tts、aura_omni、bagel、bagel_single_stage、
-bagel_think、cosyvoice3、covo_audio、dots_tts、dreamzero、dynin_omni、fish_qwen3_omni、gepard、glm_image、
-glm_tts、higgs_audio_v2、higgs_multimodal_qwen3、hunyuan_image3_ar、hunyuan_image3_dit、
-hunyuan_image_3_moe、hunyuan_video_15、indextts2、indextts2_5、lance、mammoth_moda2、mammoth_moda2_ar、
-mimo_audio、ming_flash_omni、ming_flash_omni_image、ming_flash_omni_thinker_only、
-ming_flash_omni_tts、ming_tts、ming_tts_moe、minicpmo_4_5、minimax_h3_disaggregated、minimax_music3、
-moss_tts_delay、moss_tts_local、moss_tts_nano、moss_tts_realtime、nemotron_labs_audex、
-nemotron_labs_voicechat、nemotron_voicechat、omnivoice、personaplex、pi0、qwen2_5_omni、
-qwen2_5_omni_thinker_only、qwen3_omni_moe、qwen3_omni_moe_thinker_only、qwen3_tts、step_audio_2、
-step_audio_2_asr、voxcpm2、voxtral_tts、wan2_2_ti2v
+Gr00tN1d7、abot_world、ace_music_v1_flash、alpamayo2_edge、alpamayo2_super、arktts、audex_s2s、
+audex_thinker_only、audex_tta、audex_tts、auk、aura_omni、aura_omni_judged、bagel、bagel_single_stage、
+bagel_think、bailing_moe_v3_audio、bailing_moe_v3_audio_thinker_only、breeze、causvid_wan、
+chatterbox、confucius4、confucius4_tts、cosmos3_nano_sim_auto、cosmos3_nano_sim_bimanual、
+cosmos3_nano_sim_transfer、cosmos3_omni_deploy、cosmos3_policy、cosyvoice3、covo_audio、dreamzero、
+fish_atd、fish_omni、fish_omni_thinker、fish_qwen3_omni、fish_realtime_duplex、
+fish_realtime_duplex_drama3、fish_realtime_duplex_qwen3_tts、gepard、glm_image、glm_tts、
+gradium_phonon_tts、haru、higgs_audio_v2、higgs_multimodal_qwen3、hunyuan_image3_ar、
+hunyuan_image3_dit、hunyuan_image_3_moe、hunyuan_video_15、indextts2、indextts2_5、invoker_render、
+joyai_vl_interaction、joyai_vl_interaction_asr、lance、lfm3_audio、lfm3_audio_text、lfm3_omni、
+lfm3_omni_text、lingbot_world、lingv3_tts、longcat_audiodit、magenta_realtime_3、mammoth_moda2、
+mammoth_moda2_ar、mimo_audio、ming3_audio_tts、ming3_tts、ming_flash_omni、ming_flash_omni_image、
+ming_flash_omni_thinker_only、ming_flash_omni_tts、ming_image、ming_tts、ming_tts_moe、minicpmo_4_5、
+minicpmo_4_5_thinker_only、minimax_h3_disaggregated、minimax_h3_disaggregated_decode、
+minimax_h3_s0_only、minimax_music3、miso_tts、moss_image、moss_tts_delay、moss_tts_local、
+moss_tts_nano、moss_tts_realtime、motubrain2、nemotron_labs_audex、nemotron_labs_voicechat、
+nemotron_voicechat、omnivoice、personaplex、physis_h3、physis_ltx、physis_wan、pi0、pi05、qwen2_5_omni、
+qwen2_5_omni_thinker、qwen2_5_omni_thinker_only、qwen3_omni_moe、qwen3_omni_moe_resumable、
+qwen3_omni_moe_thinker、qwen3_omni_moe_thinker_only、qwen3_tts、qwen3_tts_fused、
+realtime_venus_omni、sage_interaction、step_audio_2、step_audio_2_asr、step_audio_2_think、
+taomate_h3、taomate_r1、vibevoice、voxcpm2、voxtral_tts、wan2_2、wan2_2_eg、wan2_2_egd、wan2_2_ti2v、
+yue2
 
 `diffusers_adapter` 是通用 diffusers 桥；`Gr00tN1d7` 保留其大小写，`qwen3_omni_moe` 是 resolver key。
 
@@ -142,8 +167,8 @@ step_audio_2_asr、voxcpm2、voxtral_tts、wan2_2_ti2v
 
 ```bash
 python tools/audit_vllm_omni_release.py \
-  --from 1015b1ce \
-  --to 44d3ae10 \
+  --from 44d3ae10 \
+  --to a42ea47c \
   --repo <vllm-omni-checkout> \
   --mode report-only
 ```
@@ -152,5 +177,5 @@ python tools/audit_vllm_omni_release.py \
 `adapters/vllm_omni/release_baseline.yaml` 和
 `doc/contributing/release-maintenance.md`。
 
-已有专属沉淀页的模型见 [models/_index](_index.md)；没有专属规则的新家族先走共享
-Diffusion owner。参照用途见 [reference-models](reference-models.md)。
+已有专属沉淀页的模型见 [models/_index](_index.md)；没有专属规则的新家族按实际实现选用
+Model Executor 或 Diffusion 共享规则。参照用途见 [reference-models](reference-models.md)。

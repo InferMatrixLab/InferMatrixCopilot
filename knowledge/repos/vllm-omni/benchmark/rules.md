@@ -1,10 +1,10 @@
 ---
 title: "vLLM-Omni Benchmark 规则"
 created: 2026-09-05
-updated: 2026-10-09
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, benchmark]
-sources: ["PR #7648", "PR #6817", tests/dfx/perf/scripts/run_benchmark.py, tests/benchmarks/test_omniinteract.py, "PR #7130", "PR #7259", "PR #7624", "PR #7504", "PR #8107", "PR #7312", "PR #6538"]
+sources: ["PR #7648", "PR #6817", tests/dfx/perf/scripts/run_benchmark.py, tests/benchmarks/test_omniinteract.py, "PR #7130", "PR #7259", "PR #7624", "PR #7504", "PR #8107", "PR #7312", "PR #6538", "PR #8770", "PR #8645", "tests/dfx/conftest.py", "tests/dfx/perf/tests/test_runner_metadata.py"]
 confidence: high
 ---
 
@@ -13,6 +13,15 @@ confidence: high
 只有 `BENCH-数字字母` 是可审计规则 ID。证据口径和远端 scope lock 见
 [evidence gate](guides/evidence-gate.md)；模型专有的 MiniCPM-o 行为见
 [MiniCPM-o 4.5 rules](../models/minicpm-o-4-5/rules.md)。
+
+## Direct 代码快速入口
+
+| 场景 | 核查入口 |
+|---|---|
+| 请求并发、吞吐、TTFT | `vllm_omni/benchmarks/` 与 `benchmarks/` 的调用端。记录采样区间和实际完成请求数。 |
+| 双工评测 | 对照 [评测规则](rules-duplexeval-judge.md)，区分服务事件、客户端时钟与判分口径。 |
+| DFX perf JSON、dataset_name 或参数化 | BENCH-1h，`tests/dfx/conftest.py::load_benchmark_configs` → `tests/dfx/perf/scripts/run_benchmark.py` |
+| 性能回归 | [基准测试索引](_index.md) 中的环境、输入集、硬件和基线须可比。 |
 
 ## BENCH-1a — perf JSON 的显式 warmup 覆盖必须保留零值
 
@@ -87,12 +96,12 @@ confidence: high
 - 禁止：`subprocess` 调用 host `ffmpeg`/`ffprobe` 作为默认路径；把“本机 ffmpeg 能跑”当作可复现证据；在已知会挂起的旧 HEVC decoder 上无超时地阻塞 generate 阶段。
 - 验收：覆盖 duration/JPEG/PCM 合同与失败 raise；至少用曾触发 host ffmpeg 4.4.2 挂起的样本证明不再无限忙等。^[PR #7504]
 
-## BENCH-1h — Buildkite perf 步骤必须按 JSON schema 选择 runner
+## BENCH-1h — DFX perf 统一入口必须在参数化前拒绝旧 schema
 
-- 触发：修改 `.buildkite/**` 里 `run_benchmark.py` / `run_diffusion_benchmark.py` 的 `--test-config-file`，或把 perf JSON 在 `dataset` 与 `dataset_name` schema 之间迁移。
-- 强制：按 `is_diffusion_perf_config` 选择 runner：`benchmark_params` 中存在 `dataset` 且无 `dataset_name` 的条目时为真，只有 diffusion runner 保留这些 case；`run_benchmark.py` 过滤掉这些 case，predicate 为假本身不证明 case 含 `dataset_name` 或已通过完整 schema 校验。schema 过滤不看 `mark`。迁移 JSON 后，扫描全部 CUDA/NPU/AMD 引用并核对 runner。PR #8107 的 NPU HunyuanVideo-1.5 步骤同时改为 `BENCHMARK_DIR` 与对应 artifact glob；其他步骤须核对自己的输出目录和 artifact 契约，不得据此假定都采用相同 glob。
-- 禁止：一边已迁 omni-bench、一边仍调 diffusion runner（会 skip 全部 case，pytest 0 selected / exit 5）；把某一平台的 runner 修复外推为其他 pipeline 已对齐。
-- 验收：扫描全部 `.buildkite` 调用，断言 runner 与 JSON schema 一致；HunyuanVideo-1.5 t2v 等已迁 JSON 不得再回到 `run_diffusion_benchmark.py`。^[PR #8107]
+- 触发：修改 Buildkite perf 命令、`--test-config-file`、JSON 或 pytest 参数化流程。
+- 强制：`a42ea47c` 使用 `tests/dfx/perf/scripts/run_benchmark.py`。显式传入路径时只加载该文件，省略时合并 `tests/dfx/perf/tests/*.json`。两条路径都经 `tests/dfx/conftest.py::load_benchmark_configs`，只要任一 `benchmark_params` 字典有 `dataset` 却无 `dataset_name`，就要在参数化前抛出 `ValueError`，报告文件和 case。pytest `-m` 在加载后筛选，不能跳过坏配置。^[tests/dfx/conftest.py] ^[tests/dfx/perf/scripts/run_benchmark.py]
+- 禁止：用旧版双 runner 分流、静默过滤，或把通过旧格式检查视为完整 schema 验证。`load_configs` 只负责原始 JSON 解析。
+- 验收：显式文件与目录中残留旧 case 都要失败。逐一核对 CUDA、NPU、AMD 的调用、选择器、`BENCHMARK_DIR` 与 artifact 路径，检查实际收集数量。历史 HunyuanVideo 迁移见 PR #8107，当前回归见 `test_runner_metadata.py`。阈值规则见 [OMNI-CI-3a](../ci/rules.md)。^[PR #8107] ^[tests/dfx/perf/tests/test_runner_metadata.py]
 
 ## BENCH-1i — startup 与 raw-load 数字必须保持测量边界并拒绝残缺样本
 
@@ -123,3 +132,21 @@ confidence: high
 - 验收：独立由原始数据重算全部更改值，保持benchmark/deployment/tolerances未改且bucket/
   sweep位置一致；说明完整metric counts/失败数。PR #6538的69值属于历史reference，不能
   推断H100 reference-audio变更解释全部shift或C8 RTF<1目标已实现。^[PR #6538]
+
+## VLLM-OMNI-PR8770-NPU-RECORD-SHAPES — NPU profiler 必须显式转发 torch_profiler_record_shapes
+
+- 触发：改动 `vllm_omni/platforms/npu/profiler.py` 中 `NPUOmniProfiler._create_profiler` 传给 `torch_npu.profiler.profile(...)` 的参数集合，特别是 `record_shapes` 一项的取舍。
+- 强制：该调用必须保留 `record_shapes=profiler_config.torch_profiler_record_shapes` 的显式转发。依据 PR #8770 随该行新增的代码注释：缺省此参数时 NPU profiler 会静默忽略 `torch_profiler_record_shapes=True`。
+- 禁止：从 `_create_profiler` 删除 `record_shapes` 转发，或将其改为不读取 `profiler_config.torch_profiler_record_shapes` 的常量，使该配置项重新被静默忽略。
+- 验收：`vllm_omni/platforms/npu/profiler.py` 的 `_create_profiler` 中，`torch_npu.profiler.profile(...)` 调用包含 `record_shapes=profiler_config.torch_profiler_record_shapes`。^[PR #8770]
+
+<!-- kb:rule status=active since=v0.30.0 -->
+
+## VLLM-OMNI-PR8645-DUPLEXEVAL-BENCH — Omni-DuplexEval 并入 bench serve：独占 run 目录、计时后评分与取消语义
+
+- 触发：改动 `vllm_omni/benchmarks/duplex/omni_duplex_eval_serving.py`、`omni_duplex_eval_runner.py`、`omni_duplex_eval_judge.py`，或 `vllm_omni/entrypoints/cli/benchmark/`（cli_args.py / serve.py）中 `omni-duplex-eval` 数据集与 `--duplex-eval-*` 旗标在 `vllm bench serve` 的接线，或 `tests/benchmarks/duplex/test_omni_duplex_eval_serving.py` 与 `docs/cli/bench/serve.md` 的对应小节。
+- 强制：`--duplex-eval-response-root` 仅是父目录，每次调用必须在其下创建独占 `run-*` 子目录（使并发/QPS 扫描不覆盖旧结果），实际路径写日志并存入保存结果的 `omni_duplex_eval.response_root`；只有成功的测量会话在基准计时结束后发布 `<split>/<id>.json` 与 `<id>.meta.json` 工件，工件错误记入 `omni_duplex_eval` 摘要而不丢弃服务测量。可选评分（`--duplex-eval-evaluate` 及 judge 旗标）复用既有独立评测器且必须在性能计时结束后运行，按 total/evaluated/skipped/failed 报告覆盖：零 evaluated 记为 `failed` 而非合法准确率，warmup 永不评分，judge 失败不得使已完成的性能测量作废。会话语义：一个视频即一个会话/请求；正常 barge-in 取消是回合结局而非样本失败，其已收集文本仍可交给 judge；关闭会话前排空观察到的活跃响应，关闭边界产生的响应记入元数据 `unfinished_response_ids`，由结果的 `omni_duplex_eval.published_with_unfinished_responses` 计数、非零时告警；服务器错误、失败响应与排空/关闭超时仍使样本失败。媒体准备在各并发槽的 worker 线程内懒惰执行并在请求完成时释放解码输入，参考音频只编码一次共享；准备不计入单会话时延但计入总时长与吞吐；`--omni-request-timeout-s`（默认 900 秒）只覆盖准备后的完整会话。
+- 禁止：把工件直接写入 response-root 根层或复用/覆盖既有 `run-*` 目录；在计时结束前评分、给 warmup 评分，或把零 evaluated 报成有效准确率；因 judge 失败丢弃性能结果；把正常 barge-in 取消计为样本失败；在事件循环上同步解码全部媒体或令驻留解码片段数突破 `--max-concurrency`。
+- 验收：`tests/benchmarks/duplex/test_omni_duplex_eval_serving.py` 通过；同一 response-root 下重复调用生成互不相同的 `run-*` 目录；保存结果含 `omni_duplex_eval.response_root`、带覆盖计数的 `omni_duplex_eval.accuracy` 与 `published_with_unfinished_responses` 字段。^[PR #8645]
+
+<!-- kb:rule status=active since=v0.30.0 -->

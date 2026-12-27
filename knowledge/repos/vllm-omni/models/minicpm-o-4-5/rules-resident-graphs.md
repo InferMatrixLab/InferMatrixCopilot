@@ -1,10 +1,10 @@
 ---
 title: "MiniCPM-o 4.5 Whole-Euler 与 resident graph 合同"
 created: 2026-10-06
-updated: 2026-10-09
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, models, model-executor]
-sources: ["PR #8007", "PR #8443", vllm_omni/model_executor/models/minicpmo_4_5/cuda_graph_wrapper.py, vllm_omni/model_executor/models/minicpmo_4_5/batched_token2wav.py, "PR #8515"]
+sources: ["PR #8007", "PR #8443", vllm_omni/model_executor/models/minicpmo_4_5/code2wav/graphs.py, vllm_omni/model_executor/models/minicpmo_4_5/code2wav/token2wav.py, "PR #8515"]
 confidence: high
 ---
 

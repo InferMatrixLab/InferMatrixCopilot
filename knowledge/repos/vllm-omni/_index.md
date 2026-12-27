@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni 入口"
 created: 2026-07-10
-updated: 2026-09-02
+updated: 2026-12-27
 type: index
 tags: [vllm-omni]
 sources: []
@@ -14,13 +14,12 @@ sources: []
 
 ## Review 最短路径
 
-PR title/body 先选择 owner；changed files 只校验实际范围。Direct 已返回精确
-`quick_map` 时，不再读取本页、组件总表或模型总表。
+先从 PR 目标和变更路径选 owner，再查真实调用链。`quick_map` 给出首批证据入口，缺少组件时按下表补查。
 
 | PR 声明目标 | 直接 owner |
 |---|---|
 | PipelineConfig、YAML、registry、default、endpoint policy | [configuration rules](components/configuration/rules.md) |
-| HTTP/OpenAI request、response、endpoint、engine lifecycle | [serving rules](components/serving/rules.md) |
+| HTTP/OpenAI、音频水印、engine lifecycle | [serving rules](components/serving/rules.md) |
 | checkpoint、tokenizer、processor、stage input/handoff | [model-executor rules](components/model-executor/rules.md) |
 | diffusion pipeline、denoise、VAE/DiT、图像生成 | [diffusion rules](components/diffusion/rules.md) |
 | host-weight artifact、lease、filesystem store、restore transaction | [host-weight rules](components/host-weight-runtime/rules.md) |
@@ -45,7 +44,3 @@ owner 仍不明确时才看 [components 职责表](components/_index.md)；模�
 | ComfyUI、示例 app 和客户端适配 | [tooling](tooling/_index.md) |
 | 远端验证 | [remote](remote/_index.md) |
 | 关键模型与负责人 | [owners](owners/_index.md) |
-- [vllm-omni review-lessons rules](rules-review-lessons.md)
-- [vllm-omni AMD/ROCm CI 流水线规则](rules-amd-ci.md)
-- [vllm-omni /v1/realtime WebSocket 一致性评审规则](rules-realtime-conformance.md)
-- [vllm-omni Omni-DuplexEval 判分校验规则](rules-duplexeval-judge.md)

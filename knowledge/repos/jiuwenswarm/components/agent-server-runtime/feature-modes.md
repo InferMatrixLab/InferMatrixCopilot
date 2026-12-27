@@ -1,7 +1,7 @@
 ---
-title: Agent、Code 与 Team 模式 的职责、接口与配置
+title: "Agent、Code 与 Team 模式 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,11 +10,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/common/mode_matrix.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/模式系统.md
 feature: "modes"
-entry_points: ["jiuwenswarm/runtime/mode_catalog.py", "jiuwenswarm/common/mode_matrix.py"]
-source_globs: ["jiuwenswarm/runtime/mode_catalog.py", "jiuwenswarm/common/mode_matrix.py", "jiuwenswarm/server/runtime/agent_adapter/*.py", "jiuwenswarm/server/runtime/agent_manager.py", "jiuwenswarm/runtime/request.py", "jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/agents/harness/code/rails/code_confirm_interrupt_rail.py", "jiuwenswarm/channels/web/frontend/src/features/code-mode/gitPublishState.ts", "jiuwenswarm/channels/web/frontend/src/features/planMode/wireMode.ts", "jiuwenswarm/server/runtime/tenant_agent_pool.py", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/mode.ts", "jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts", "jiuwenswarm/channels/tui/frontend/src/core/event-handlers.ts", "jiuwenswarm/server/runtime/agent_adapter/user_turn.py", "jiuwenswarm/channels/web/frontend/src/config/chatConfig.tsx", "jiuwenswarm/channels/web/frontend/src/config/permissionProfiles.ts", "jiuwenswarm/server/runtime/session/work_mode.py"]
+entry_points: ["jiuwenswarm/runtime/mode_catalog.py"]
+source_globs: ["jiuwenswarm/runtime/mode_catalog.py", "jiuwenswarm/server/runtime/agent_adapter/*.py", "jiuwenswarm/server/runtime/agent_manager.py", "jiuwenswarm/runtime/request.py", "jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/agents/harness/code/rails/code_confirm_interrupt_rail.py", "jiuwenswarm/channels/web/frontend/src/features/code-mode/gitPublishState.ts", "jiuwenswarm/channels/web/frontend/src/features/planMode/wireMode.ts", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/mode.ts", "jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts", "jiuwenswarm/channels/tui/frontend/src/core/event-handlers.ts", "jiuwenswarm/server/runtime/agent_adapter/user_turn.py", "jiuwenswarm/channels/web/frontend/src/config/chatConfig.tsx", "jiuwenswarm/channels/web/frontend/src/config/permissionProfiles.ts", "jiuwenswarm/server/runtime/session/work_mode.py"]
 ---
 
 # Agent、Code 与 Team 模式 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [mode_catalog.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/runtime/mode_catalog.py)。模式目录已迁移到 runtime。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

@@ -192,13 +192,13 @@ def test_live_prompt_keeps_bridge_polls_below_client_deadline(prompt_data):
     assert "stops this attempt's background processes" in live
 
 
-def test_live_worker_prompt_covers_both_implementations(prompt_data):
+def test_live_worker_prompt_covers_consolidated_runner(prompt_data):
     live = build_module_prompt("worker_runner", prompt_data, live=True,
                                **GOLDEN_KWARGS)
-    assert "vllm_omni/worker/ vllm_omni/worker_v2/" in live
-    assert "imx-omni-pytest -vv -s tests/worker_v2/" in live
-    assert "from vllm_omni.worker_v2.omni_ar_model_runner import *" in live
-    assert "from vllm_omni.worker_v2.omni_generation_model_runner import *" in live
+    assert "vllm_omni/worker/" in live
+    assert "worker_v2" not in live
+    assert "from vllm_omni.worker.omni_ar_model_runner import *" in live
+    assert "from vllm_omni.worker.omni_generation_model_runner import *" in live
     for path in prompt_data.module_test_map["worker_runner"]:
         if path == "tests/e2e/offline_inference/custom_pipeline/":
             path = "tests/e2e/features/custom_pipeline/"

@@ -1,16 +1,18 @@
 ---
-title: "Web 资产发布流程（prepare/commit/轮询/提交锁）：实现深读"
+title: "Web 资产发布流程（prepare/commit/轮询/提交锁）：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/services/assetPublishApi.ts:L28-L38, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts:L39-L61, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts:L7-L15, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts:L47-L61, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/features/assetPublishErrors.ts:L13-L33, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/tests/assetPublishDrawer.test.mjs:L317-L331, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/features/assetPublishEvents.ts:L1-L4, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/services/assetPublishApi.ts:L10-L38, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts:L23-L41, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/services/assetPublishApi.ts:L10-L19, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/services/assetPublishApi.ts:L27-L38, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/utils/gitcodeOAuth.ts:L32-L47, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts:L29-L30]
 feature: "web-asset-publish-flow"
 entry_points: ["jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts"]
-source_globs: ["jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts", "jiuwenswarm/channels/web/frontend/src/types/assetPublish.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublication.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishErrors.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishEvents.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts", "jiuwenswarm/channels/web/frontend/src/types/assetPublish.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishErrors.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishEvents.ts", "jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts"]
 ---
 
 # Web 资产发布流程（prepare/commit/轮询/提交锁）：实现深读
+
+> `5d112867` 的核对入口为 [useAssetPublish.ts](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-web-asset-publish-flow.md) · [owner 入口](_index.md)
 

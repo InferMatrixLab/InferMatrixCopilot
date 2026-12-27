@@ -1,7 +1,7 @@
 ---
-title: SSH 频道与远程终端 的职责、接口与配置
+title: "SSH 频道与远程终端 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -9,11 +9,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/protocol/ssh/ssh_connect.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/频道.md
 feature: "ssh"
-entry_points: ["jiuwenswarm/gateway/channel_manager/protocol/ssh/ssh_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/protocol/ssh/ssh_connect.py", "jiuwenswarm/gateway/channel_manager/protocol/ssh/*.py", "jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py", "jiuwenswarm/extensions/agentos/auth/ssh_key_issuer.py", "jiuwenswarm/extensions/agentos/auth/ssh_key_registry.py", "jiuwenswarm/extensions/agentos/agentos_router/router_client.py", "jiuwenswarm/extensions/agentos/agentos_router/ssh_relay.py", "jiuwenswarm/extensions/agentos/auth/common.py", "jiuwenswarm/extensions/agentos/auth/credential_authenticator.py", "jiuwenswarm/gateway/app_gateway.py", "jiuwenswarm/gateway/channel_manager/protocol/ssh/__init__.py", "jiuwenswarm/gateway/channel_manager/protocol/ssh/config.py", "jiuwenswarm/gateway/channel_manager/protocol/ssh/server.py"]
+entry_points: ["jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py"]
+source_globs: ["jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py", "jiuwenswarm/extensions/agentos/auth/ssh_key_issuer.py", "jiuwenswarm/extensions/agentos/auth/ssh_key_registry.py", "jiuwenswarm/extensions/agentos/auth/common.py", "jiuwenswarm/extensions/agentos/auth/credential_authenticator.py"]
 ---
 
 # SSH 频道与远程终端 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [ssh_authenticator.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py)。本仓库仅转出密钥认证类，传输和认证实现查 agent-gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

@@ -1,9 +1,10 @@
 ---
 title: "vLLM-Omni config audit 说人话规则"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config]
+entry_points: [examples/online_serving/chart-helm/templates/_helpers.tpl]
 sources: ["claude-workflow-starter-private@296ea45", "PR #5647", vllm_omni/entrypoints/cli/serve.py, examples/online_serving/chart-helm/templates/_helpers.tpl]
 ---
 

@@ -1,16 +1,19 @@
 ---
 title: "AFD plugin 仓库规则"
 created: 2026-08-05
-updated: 2026-08-06
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin, review, config, distributed, model-executor]
 sources:
   - "afd-plugin@a432692:AGENTS.md"
   - "afd-plugin@a432692:README.md"
-  - "afd-plugin@a432692:pyproject.toml"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:pyproject.toml"
   - "afd-plugin@a432692:afd_plugin/v1/worker/npu/mla_graph.py"
   - "afd-plugin@a432692:tests/unit/v1/worker/test_npu_mla_graph.py"
-  - "afd-plugin@a432692:.github/workflows/cpu-only-ci.yml"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:.github/workflows/pre-commit.yml"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:docs/installation.md"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:docs/support.md"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/compat/vllm.py"
   - "afd-plugin@a432692:.agents/skills/run-e2e/SKILL.md"
 ---
 
@@ -26,8 +29,8 @@ sources:
 
 ## 2. 上游兼容和历史证据边界
 
-- AFD-2a：兼容结论必须精确写当前声明的 runtime：vLLM `0.26.0`；Ascend NPU 以 vLLM-Ascend source commit `80d8c194f` 及与该 snapshot 匹配的 CANN/torch/torch-npu 环境为证据。仓库未声明 released vLLM-Ascend v0.26 package/container，不得推断更宽版本范围。
-- AFD-2e：当前 DeepSeek-V3.2 NPU PCP8 recipe 是 `v0.19.1rc1` 历史实验，不是 v0.26 启动样例；不得把旧 recipe、旧镜像或 PCP 部署当作 v0.26 model-runner-v1 支持证据。
+- AFD-2a：`fa25b81a` 的 `pyproject.toml` GPU 可选依赖为 `vllm==0.34.0`。Ascend 安装使用 `docs/installation.md` 中的 vLLM `62d4bc3c` 和 vLLM-Ascend `7dcdb690` 源码配对。复核设备时同时记录 CANN、torch 和 torch-npu 版本。不要从安装约束推断设备验证范围。
+- AFD-2e：旧 PCP8 recipe 和 v0.26、v0.30 实验只对原版本、模型与拓扑提供证据。对当前版本按 `docs/support.md` 的验证限制和对应设备记录逐项复核。
 
 ## 3. Connector、worker 和平台 review
 
@@ -35,8 +38,8 @@ sources:
 - AFD-3d：`afd_plugin/v1/worker/`、`afd_plugin/model_executor/` 改动必须审自动 worker 选择、role-specific runner、Attention/FFN 组件加载边界、scheduler-driven FFN fail-fast、CUDA/ACL graph 模式和 DBO/ubatch 条件。
 - AFD-3e：`csrc/gpu/`、`csrc/npu/` 改动必须区分 CUDA 与 Ascend CANN/ACLNN toolchain；NPU op 构建只能在明确 Ascend 环境或显式 `AFD_BUILD_ASCEND_OPS=1` 下作为证据。
 - AFD-3f：CUDA `P2pNcclAFDConnector` 只允许 eager 或 `FULL_DECODE_ONLY` CUDA Graph；原生 DBO 只允许两个 ubatch。改 graph/DBO 路径时必须证明 Attention 控制面先传 stage metadata、FFN graph key/cache 与 connector state 在 capture/replay 中一致，其他组合必须在运行前拒绝。
-- AFD-3g：Ascend `CAMP2pAFDConnector` 只允许 eager 或 `FULL_DECODE_ONLY` ACL Graph；原生 DBO 只允许两个 ubatch，common 和 connector-local `compute_gate_on_attention` 都必须为 `false`，`quant_mode` 必须为 `0`，并且运行前必须存在 plugin CANN ops。
-- AFD-3h：Ascend `CAMAsyncAFDConnector` 只支持 eager prefill；必须拒绝 vLLM 原生 DBO。可选 `async_moe_ubatching` 是独立的两阶段 request-boundary pipeline，不得当作原生 DBO；当前 v0.26 硬件声明只覆盖 no-PCP `2A2F` DeepSeek-V2-Lite，且要求 `async=true`、common `compute_gate_on_attention=true`、`dynamicQuant` 为 `0` 或 `1`。
+- AFD-3g：Ascend `CAMP2pAFDConnector` 的门禁须按模型、TP、图模式核对。`quant_mode=4` 涉及 MXFP8 传输和专用算子，不能用默认路径的设备结果作证。
+- AFD-3h：分别检查 Ascend Async CAM 和 Async Mega 的模型、量化、原生 DBO 和图限制。以 [平台矩阵](components/execution-platforms/architecture.md) 为入口，勿把 Attention 侧 DBO 直接套给 FFN。
 - AFD-3i：Ascend MLA + 原生 DBO Full Graph 修改必须同时保持两个 ubatch、`FULL_DECODE_ONLY` 和禁用 speculative decoding 的门禁；每个 stage 独立捕获 `GraphParams`，回放前按 layer-major/stage-minor 合并，AFD 上下文外必须回退到上游 resolver。
 
 ## 4. 验证和证据

@@ -1,9 +1,10 @@
 ---
 title: "Lance 架构"
 created: 2026-07-21
-updated: 2026-09-02
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, diffusion]
+entry_points: [vllm_omni/diffusion/models/lance/pipeline_lance.py, vllm_omni/diffusion/models/lance/lance_transformer.py, vllm_omni/diffusion/models/lance/wan_vae.py, vllm_omni/diffusion/models/lance/prompts.py]
 sources: [vllm_omni/diffusion/models/lance/pipeline_lance.py, vllm_omni/diffusion/models/lance/lance_transformer.py, vllm_omni/diffusion/models/lance/wan_vae.py, vllm_omni/diffusion/models/lance/prompts.py]
 ---
 

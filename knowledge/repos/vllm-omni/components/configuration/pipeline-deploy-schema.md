@@ -1,9 +1,10 @@
 ---
 title: "PipelineConfig 与 deploy YAML 详细 schema"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config]
+entry_points: [vllm_omni/config/stage_config.py]
 sources: ["claude-workflow-starter-private@296ea45", "PR #5647", vllm_omni/config/stage_config.py, vllm_omni/entrypoints/cli/serve.py, docs/configuration/stage_configs.md]
 ---
 
@@ -24,7 +25,7 @@ sources: ["claude-workflow-starter-private@296ea45", "PR #5647", vllm_omni/confi
   自动解析 pipeline + bundled deploy YAML（如 `qwen2_5_omni.yaml` 在 1×H100、
   `qwen3_omni_moe.yaml` 在 2×H100 验证过）。
 - deploy 顶层字段：`base_config`（overlay 父配置，`stages:`/`platforms:` 按 stage_id
-  深合并、标量 overlay 胜）、`async_chunk`（默认 true）、`connectors`/`edges`（KV
+  深合并、标量 overlay 胜）、`async_chunk`（[按拓扑与 KV 配置解析](../distributed/async-chunk.md)）、`connectors`/`edges`（KV
   传输图；省略时由 stage 输入自动推导）、`stages`（必填）、`platforms`
   （npu/rocm/xpu 覆盖，叠在 CUDA 默认之上）、`pipeline`（覆盖 registry key，用于
   `qwen2_5_omni_thinker_only` 这类结构变体）以及 pipeline-wide 标量

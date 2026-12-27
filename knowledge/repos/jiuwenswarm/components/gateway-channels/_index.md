@@ -1,20 +1,29 @@
 ---
 title: "Gateway 与频道"
 created: 2026-09-30
-updated: 2026-10-09
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
-sources: []
+sources: [openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/channels/desktop/gateway_entry.py]
 ---
 
 # Gateway 与频道
+
+## 代码快速入口（Direct）
+
+`5d112867` · Gateway 传输和频道连接在外部 `agent-gateway`。先查 `jiuwenswarm/app.py` 的进程与配置交接、`jiuwenswarm/channels/desktop/gateway_entry.py` 的桌面入口，再核对 `jiuwenswarm/server/runtime/gateway_adapter/` 的本地请求适配与回复。IM 配置表单在 `channels/web/frontend/src/features/settings/modules/channels/`，频道接入能力须查实际锁定的网关版本。
+
+## 专题与历史证据
+
+带原始版本的功能深读和文件卡只适用于所标基线。优先按上述入口核对当前代码。
+
 
 - [CLI 频道（jiuwenswarm/channels/cli）](jiuwenswarm-channels-cli.md) — `jiuwenswarm chat` 的连接握手（connection.ack）、chat.send 请求与 agent_ref、SIGINT 中断、team/plan 终止判定和 human/JSON/JSONL 三种渲染。
 - [进程式 CLI 频道（process_cli）](jiuwenswarm-channels-process-cli.md) — REPL 每命令一个 worker 与斜杠命令、app.run 会话操作提交时机、机器模式的 SessionLease/Agent 绑定与停机顺序。
 
 两页都覆盖 `jiuwenswarm/channels/` 下的频道实现；Gateway 自身的网络协议与路由不在这里。
 
-## 代码快速入口（Direct）
+### CLI 与 Process CLI
 <!-- kb-init:quick-map -->
 
 触发词：cli、chat、命令行、CLI 频道、gateway client、websocket、tui、renderer、jsonl、spinner、SIGINT、受信目录。PR 描述或改动命中下表一行时，先读该行的规则，再读页面其余部分。

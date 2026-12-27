@@ -1,7 +1,7 @@
 ---
 title: "Strict 审查触发式检查单"
 created: 2026-08-12
-updated: 2026-09-10
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, review]
 sources: []
@@ -103,8 +103,9 @@ Train-distilled trigger→check lines (20-PR campaign + teacher traces
 - Red gate at head: map the diff surface to the lane's coverage INCLUDING
   configs the lane's tests load — "config-only" is not inert when the red job
   loads that config; propose the single most plausible in-diff mechanism.
-- L2 covers CPU/mock plumbing only; serving/entrypoints tests may not collect
-  under the installed vLLM — classify as environment, not defect.
+- CUDA L2 includes GPU model tests. Check job selectors and fixtures. Require
+  device isolation for CPU tests. Verify collection failures against the pinned
+  vLLM environment before assigning cause. See [tiers](../../ci/guides/test-tiers.md).
 - PR body vs lane: a `.buildkite/**` step's `commands` are what CI runs and
   its `source_file_dependencies` say which changed paths it guards. Compare
   the Test Plan/Test Result against them by SELECTOR (targets, `-m`

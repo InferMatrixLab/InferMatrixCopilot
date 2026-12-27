@@ -42,12 +42,12 @@ extensions merely because they are absent from the common source.
   history was removed — used for page frontmatter).
 - **Code-mirror pin:** the `knowledge/repos/vllm-omni/components/` source maps
   are verified against vllm-omni `main @
-  44d3ae100afa8411770b8b4d9442318bc5e897b3`. The canonical machine baseline is
+  a42ea47c8054a0789be5f2a35bbcac15d5cb6ba8`. The canonical machine baseline is
   `adapters/vllm_omni/release_baseline.yaml`.
 - **AFD code-mirror pin:** the `knowledge/repos/afd-plugin/components/` owner
-  maps and architecture summaries are verified against
+  maps retain historical evidence from
   `vllm-project/afd-plugin` default branch at
-  `a432692ed7d5dd6437a4755b530ee7aaf2685dad` (vLLM 0.26.0 baseline).
+  `a432692ed7d5dd6437a4755b530ee7aaf2685dad` (historical vLLM 0.26.0 baseline). Current runtime constraints refer to `fa25b81a`.
   Deliberately NOT written as `main @ <sha>`: this file is a
   `pin_documents` entry, and the release audit requires every marker in
   that form to equal `audited_sha`. This SHA belongs to another

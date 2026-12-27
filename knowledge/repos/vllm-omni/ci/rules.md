@@ -1,16 +1,16 @@
 ---
 title: "vLLM-Omni CI 规则"
 created: 2026-08-23
-updated: 2026-10-06
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, ci]
-sources: ['PR #8459', 'PR #7648', 'PR #3422', 'PR #5074', 'PR #5255', 'PR #5310', 'PR #5402', 'PR #5524', 'PR #5543', 'PR #5670', 'PR #5713', 'PR #5780', 'PR #5823', 'PR #5836', 'PR #5957', 'PR #5976', docker/Dockerfile.ci, docker/Dockerfile.xpu, .buildkite/intel/scripts/run-xpu-test.sh, .buildkite/cuda/test-merge.yml, .buildkite/cuda/test-ready.yml, 'PR #5845', 'PR #5872', 'PR #6008', 'PR #6048', 'PR #6056', 'PR #6096', 'PR #6102', 'PR #6202', 'PR #6208', 'PR #6273', 'PR #6293', 'PR #6311', 'PR #6339', 'PR #6343', 'PR #6468', 'PR #6523', 'PR #6613', 'PR #6555', 'PR #6650', .buildkite/common/scripts/run_cov_split.sh, pyproject.toml, tests/helpers/tests/test_mark.py, tools/pre_commit/check_test_marks.py, .buildkite/common/scripts/upload_pipeline.py, .buildkite/cuda/test-nightly.yml, .buildkite/cuda/test-weekly.yml, .buildkite/npu/test-npu-nightly.yml, .pre-commit-config.yaml, tests/helpers/clean.py, tests/helpers/client.py, tests/helpers/mark.py, tests/helpers/runtime.py, tests/helpers/stage_config.py, tests/buildkite/test_upload_pipeline.py, tests/dfx/perf/scripts/run_benchmark.py, tests/dfx/perf/tests/test_minicpmo_4_5.json, tests/dfx/perf/tests/test_minicpmo_4_5_duplex_seed_tts.json, tests/dfx/perf/tests/test_qwen_image_vllm_omni.json, tests/dfx/stability/, tests/e2e/accuracy/minicpmo_4_5/test_minicpmo_4_5.py, tests/e2e/online_serving/helpers/minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_flux_kontext_expansion.py, tests/e2e/online_serving/test_minicpmo_4_5.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_minicpmo_4_5_expansion.py, tests/e2e/online_serving/test_qwen_image_expansion.py, tests/e2e/online_serving/test_minimax_h3_dlo_dp2_t2va.py, tests/model_tests/diffusion/diff_model_builders.py, tests/model_tests/diffusion/model_settings.py, tests/model_tests/diffusion/test_alignment.py, tools/nightly/run_nightly_jobs.sh, tools/pre_commit/check_tts_adapter.py, tests/tools/test_check_tts_adapter.py, .buildkite/amd/scripts/bootstrap-amd-omni.sh, .buildkite/amd/test-amd-merge.yml, .buildkite/amd/test-amd-ready.yml, tests/diffusion/distributed/test_tensor_parallel.py, tests/diffusion/offloader/test_diffusion_layerwise_offload.py, 'PR #6704', tests/dfx/perf/tests/test_qwen3_omni_async_chunk.json, tests/dfx/perf/tests/test_qwen3_omni_no_async_chunk.json, 'PR #6743', 'PR #6696', vllm_omni/benchmarks/metrics/metrics.py, vllm_omni/benchmarks/patch/patch.py, tests/benchmarks/metrics/test_metrics.py, tests/benchmarks/patch/test_patch.py, 'PR #6674', docker/Dockerfile.npu, docker/Dockerfile.npu.a3, docker/Dockerfile.npu.ci, docker/Dockerfile.npu.ci.a3, 'PR #6818', 'PR #6830', 'PR #6884', tests/diffusion/conftest.py, tests/diffusion/attention/test_flash_attn.py, tests/buildkite/test_amd_pipeline.py, tests/e2e/offline_inference/test_qwen3_omni_colocate_async.py, 'PR #6947', 'PR #7118', 'PR #6597', 'PR #7371', 'PR #7534', 'PR #8346', 'PR #8239', 'PR #8528']
+sources: ['PR #8459', 'PR #7648', 'PR #3422', 'PR #5074', 'PR #5255', 'PR #5310', 'PR #5402', 'PR #5524', 'PR #5543', 'PR #5670', 'PR #5713', 'PR #5780', 'PR #5823', 'PR #5836', 'PR #5957', 'PR #5976', docker/Dockerfile.ci, docker/Dockerfile.xpu, .buildkite/intel/scripts/run-xpu-test.sh, .buildkite/cuda/test-merge.yml, .buildkite/cuda/test-ready.yml, 'PR #5845', 'PR #5872', 'PR #6008', 'PR #6048', 'PR #6056', 'PR #6096', 'PR #6102', 'PR #6202', 'PR #6208', 'PR #6273', 'PR #6293', 'PR #6311', 'PR #6339', 'PR #6343', 'PR #6468', 'PR #6523', 'PR #6613', 'PR #6555', 'PR #6650', .buildkite/common/scripts/run_cov_split.sh, pyproject.toml, tests/helpers/tests/test_mark.py, tools/pre_commit/check_test_marks.py, .buildkite/common/scripts/upload_pipeline.py, .buildkite/cuda/test-nightly.yml, .buildkite/cuda/test-weekly.yml, .buildkite/npu/test-npu-nightly.yml, .pre-commit-config.yaml, tests/helpers/clean.py, tests/helpers/client.py, tests/helpers/mark.py, tests/helpers/runtime.py, tests/helpers/stage_config.py, tests/buildkite/test_upload_pipeline.py, tests/dfx/perf/scripts/run_benchmark.py, tests/dfx/perf/tests/test_minicpmo_4_5.json, tests/dfx/perf/tests/test_minicpmo_4_5_omni_duplex_eval.json, tests/dfx/stability/, tests/e2e/accuracy/minicpmo_4_5/test_minicpmo_4_5.py, tests/e2e/online_serving/helpers/minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_flux_kontext_expansion.py, tests/e2e/online_serving/test_minicpmo_4_5.py, tests/e2e/online_serving/test_minicpmo_4_5_duplex.py, tests/e2e/online_serving/test_minicpmo_4_5_expansion.py, tests/e2e/online_serving/test_qwen_image_expansion.py, tests/e2e/online_serving/test_minimax_h3_dlo_dp2_t2va.py, tests/model_tests/diffusion/diff_model_builders.py, tests/model_tests/diffusion/model_settings.py, tests/model_tests/diffusion/test_alignment.py, tools/nightly/run_nightly_jobs.sh, tools/pre_commit/check_tts_adapter.py, tests/entrypoints/openai_api/test_tts_adapter.py, .buildkite/amd/scripts/bootstrap-amd-omni.sh, .buildkite/amd/test-amd-merge.yml, .buildkite/amd/test-amd-ready.yml, tests/diffusion/distributed/test_tensor_parallel.py, tests/diffusion/offloader/test_diffusion_layerwise_offload.py, 'PR #6704', tests/dfx/perf/tests/test_qwen3_omni_async_chunk.json, tests/dfx/perf/tests/test_qwen3_omni_no_async_chunk.json, 'PR #6743', 'PR #6696', vllm_omni/benchmarks/metrics/metrics.py, vllm_omni/benchmarks/patch/patch.py, tests/benchmarks/metrics/test_metrics.py, tests/benchmarks/patch/test_patch.py, 'PR #6674', docker/Dockerfile.npu, docker/Dockerfile.npu.a3, docker/Dockerfile.npu.ci, docker/Dockerfile.npu.ci.a3, 'PR #6818', 'PR #6830', 'PR #6884', tests/conftest.py, tests/diffusion/attention/test_flash_attn.py, tests/buildkite/test_amd_pipeline.py, tests/e2e/offline_inference/test_qwen3_omni_colocate_async.py, 'PR #6947', 'PR #7118', 'PR #6597', 'PR #7371', 'PR #7534', 'PR #8346', 'PR #8239', 'PR #8528', "tests/dfx/conftest.py", "tests/dfx/perf/tests/test_runner_metadata.py", "tests/dfx/perf/tests/test_baseline_gate.py", "tests/dfx/perf/tests/test_minicpmo_4_5_ready.json", ".buildkite/npu/test-npu-ready.yml", "tests/dfx/perf/tests/test_qwen3_omni_non_full_duplex.json"]
 confidence: high
 ---
 
 # vLLM-Omni CI 规则
 
-只有 `OMNI-CI-数字字母` 是可审计规则 ID。
+按标题编号核对规则。分级见[测试说明](guides/test-tiers.md)，合并与夜间门禁见[检查规则](rules-checks.md)。
 
 相关专题：[CI 并行测试与 engine fixture 合同](rules-test-fixtures.md)（`OMNI-CI-2b`, `OMNI-CI-2c`, `OMNI-CI-2d`, `OMNI-CI-2h`）。
 
@@ -21,17 +21,16 @@ confidence: high
 | Buildkite 失败日志与运行时差异 | `OMNI-CI-4a` | 失败路径对应源码与测试 |
 | 新模型、nightly、CUDA/NPU、硬件 marker、镜像升级 | `OMNI-CI-1a` | `.buildkite/**` → `pyproject.toml` markers → 目标 e2e/accuracy test |
 | regression/guard、route census、middleware、mutation test | `OMNI-CI-1b` | 公开 app/handler → guard test；先证明旧实现会失败 |
-| `NIGHTLY`/`WEEKLY`/`NON_CRITICAL`、L1/L4/L5、coverage、scheduled bootstrap | `OMNI-CI-1c` | `upload_pipeline.py` → bootstrap YAML → ready/merge/nightly/weekly YAML → coverage helper |
+| `NIGHTLY`/`WEEKLY`/`NON_CRITICAL`、L1/L2/L4/L5、coverage、scheduled bootstrap | `OMNI-CI-1c` | `upload_pipeline.py` → bootstrap YAML → ready/merge/nightly/weekly YAML → coverage helper |
 | Qwen3-TTS Base/CustomVoice ready/merge collection 或 source dependencies | [OMNI-CI-1d](rules-tts.md#omni-ci-1d-qwen3-tts-base-的-dummy-ready-oracle-与-real-weight-merge-coverage-必须分离) | CUDA/AMD ready+merge YAML → Qwen3-TTS e2e markers |
 | pre-commit、SPDX、shellcheck、stability marker | `OMNI-CI-2a` | `.pre-commit-config.yaml`、`.buildkite/**`、`tools/**` |
 | xdist、共享 worker、helper 拆分/启动回滚、下载 fixture、进程池、后台 retry 回归 | `OMNI-CI-2b`、`OMNI-CI-2h` | `tests/conftest.py`、`tests/helpers/{client,clean,runtime,stage_config}.py`、`tests/model_tests/**` |
 | 重模型 cold start、共享 engine/server fixture、sleep/wake | `OMNI-CI-2c` | `tests/entrypoints/test_omni_sleep_mode.py`、OmniServer fixture scope/lock |
 | diffusion tiny builder、model settings、alignment exclusion、重模型 OOM | `OMNI-CI-2d` | `tests/model_tests/diffusion/{diff_model_builders,model_settings,test_alignment}.py` → common offline tests |
-| perf baseline、hardware label、DFX result artifact、assert-baseline | `OMNI-CI-3a` | `tests/dfx/conftest.py`、`tests/dfx/perf/scripts/run_benchmark.py`、`run_diffusion_benchmark.py`、`tests/dfx/perf/tests/**` |
+| perf baseline、hardware label、DFX result artifact、--assert-baseline、--require-baseline | `OMNI-CI-3a` | `tests/dfx/conftest.py`、`tests/dfx/perf/scripts/run_benchmark.py`、`tests/dfx/perf/tests/**`、[BENCH-1h](../benchmark/rules.md) |
 | ASR transcript、文本相似度或词汇归一化 | `OMNI-CI-3d` | `tests/helpers/media.py::{preprocess_text, cosine_similarity_text}` → `tests/helpers/tests/test_media.py` |
 | Qwen3-TTS perf/CI task↔checkpoint 配对、Base speaker-embedding miss-EOS retry | [OMNI-CI-3g](rules-tts.md)、[OMNI-CI-3f](rules-tts.md) | `tests/dfx/perf/tests/**` TTS JSON → serving validation；`test_qwen3_tts_speaker_embedding` |
 | scheduled CUDA mirror secret env、`HF_TOKEN` alias、GPU preset expansion | `OMNI-CI-1f` | `upload_pipeline.py` GPU preset expansion → pod env / step commands |
-
 | AMD/ROCm CI timeout、quarantine、diagnostic hang、memory assertion、Qwen3-TTS argv 或 Qwen3-Omni sleep/abort control plane | [OMNI-CI-2f](rules-amd.md#omni-ci-2f-amd-ci-stabilization-必须保留有界执行与测量信号)、[OMNI-CI-2g](rules-amd.md) | `.buildkite/amd/**` → `tests/buildkite/test_amd_pipeline.py` / `ci/qwen3_omni_moe_colocate_async.yaml` → target test |
 
 ## OMNI-CI-1a — 硬件 lane 必须真实收集并执行目标路径
@@ -95,7 +94,7 @@ PR 报告的 collection=1 和 local two-card B300 184.97 s 是该精确 workload
 
 ## OMNI-CI-1c — scheduled lane 与 coverage owner 必须按完整 gate 矩阵验证
 
-- 触发：修改 Buildkite bootstrap 的 branch/env/PR-label 条件、L1/L4/L5 workload 归属、
+- 触发：修改 Buildkite bootstrap 的 branch/env/PR-label 条件、L1/L2/L4/L5 workload 归属、
   `--e2e` 上传、coverage helper，或 docs/skip-mark-only 的 scheduled escape hatch。
 - 强制：`main + NIGHTLY=1` 只拥有 L4 nightly；`main + WEEKLY=1` 上传 L5 weekly，且为
   CUDA ready/merge 加 `--e2e` 跑完整 L2/L3 E2E 与 per-mode coverage；
@@ -154,7 +153,7 @@ PR 报告的 collection=1 和 local two-card B300 184.97 s 是该精确 workload
 
 ## OMNI-CI-3a — DFX baseline artifact 与性能回归 gate 是两个合同
 
-- 触发：修改 perf JSON 的 `baseline`、硬件 label/marker、benchmark result schema，或恢复性能阈值断言。
+- 触发：修改 perf JSON 的 `baseline`、硬件 label/marker、benchmark result schema，或修改性能阈值断言。
 - 强制：TPOT 只接受 finite positive value；`openai-chat-omni` 的 client receive interval 只要有一个
   finite positive sample 就保持 client timing，不得由 server 覆盖。只有选择 TPOT/ITL percentile 时才请求
   stage metrics，且 client 没有正 interval、最终 `output_tokens > 1` 时才读取 latest cumulative Stage 0。
@@ -169,69 +168,49 @@ PR 报告的 collection=1 和 local two-card B300 184.97 s 是该精确 workload
   client；另需覆盖 count mismatch、缺失/非法 Stage 0、zero-only ITL 与 TPOT-only weighted fallback，且
   无有效样本不能让 baseline 通过。PR #6818 新增测试只直接覆盖前三项中的 opt-in、bundle recovery 与
   client precedence，不证明其余负向分支或跨平台性能。^[PR #6818]
-- 强制：baseline 只接受 `{hardware: {metric: threshold}}` 的硬件嵌套结构；顶层 hardware 必须是
-  `pyproject.toml` 中带 `[hardware-resource]` 标签的 pytest marker，每个 bucket 非空。metric 名可
-  自定义，值只能是单点 scalar 或与 `request_rate` / `max_concurrency` 顺序严格对齐的 list。
-  runner 在每个 sweep step 写 result 前按 `sweep_index` 将所有 hardware bucket 的 list 收窄为
-  当前 scalar，scalar 原样保留；结果仍保留所有 bucket，留给下游 consumer 选择实际硬件。
-- 禁止：把 result 中存在 baseline 描述成 active regression gate；从执行 marker 推断同名阈值
-  bucket 存在；使用 flat metric map、以 concurrency 为键的 metric dict、未知/alias-only hardware
-  label，或让 baseline list 与 sweep 顺序脱节。`_RUNTIME_DEVICE_ALIASES` 只服务 result filename
-  与运行时身份，不扩展 baseline allowlist；runtime 也不自动选择 baseline bucket。
-- 验收：当前 CI 仍只用 `completed == num_prompt(s)` gate 请求完成数；baseline artifact 是描述性
-  元数据而非阈值断言。单测须覆盖 omni/diffusion sweep 的逐步收窄、所有 hardware bucket 保留、
-  自定义 metric/scalar，以及 flat、未知 label、dict value、缺 index、越界失败。若重新引入性能
-  gate，必须有显式 consumer、hardware bucket 选择、metric directionality 与失败测试。
-  当前实现没有 upfront list-length 校验：短 list 到被访问的 index 才失败，多余值静默不用；若
-  QPS 与 concurrency 同时配置，同一 list 会按两个独立 loop 的位置复用。因此配置 review 必须
-  人工核对 mode、list 长度和顺序。`[hardware-resource]` 也只代表 baseline key 可解析，不代表
-  `hardware_marks()` 能调度该资源：当前 H200/B200 尚未进入 CUDA resource 分支。另有四个
-  Hunyuan 配置只保留 H200 baseline，却仍标记 H100/A3 执行，当前因无阈值断言而被掩盖。
-  runtime alias 匹配还应保持最长 token 优先；目标 pin 中 `B200` 早于 `GB200`，会把 GB200 名称
-  归一化成 B200，修复前不可把 filename label 当精确设备证据。
-  MiniCPM-o 4.5 的 nightly perf 是这个边界的具体实例：最终 simplex/duplex 配置都是单卡 H100，
-  runner 命令没有阈值开关；simplex 只 gate 完成请求数，duplex 另要求每 session 恰好四个音频
-  response。配置里的 H100 baseline 因此只是结果 artifact，既不能证明回归阈值，也不能外推到
-  A3；PR 文本中的“双卡”描述也不能覆盖最终 lane/YAML 的单卡事实。^[PR #5524]
-  ready perf 复用同一合同：Seed-TTS English、`openai-chat-omni`、text+audio、关闭 thinking 并启用
-  TTS template，sweep 是 `(concurrency,num_prompts)=(1,10),(4,40)`。CUDA lane 分配 `h100_1`；NPU
-  lane 分配 `a3_npu_2`，但 JSON hardware mark 声明每 case `num_cards: 1`，资源 allocation 不等于
-  模型 stage 用卡数。两边都直接调用 runner、没有 `--assert-baseline`，所以仍只 gate
-  `completed == num_prompts`；H100 metrics bucket 在 A3 run 中也只是 artifact，不能构成 A3 threshold。
-  ^[PR #6079]
-- ready 的 `source_file_dependencies` 只列 perf JSON、MiniCPM deploy/model/stage processor；shared
-  `run_benchmark.py`/DFX conftest 由 nightly 覆盖，故不触发这个高成本 model job。functional
-  offline/online/duplex jobs 不可因 perf job 存在而删除：perf 只发 Seed-TTS text prompt，不覆盖 offline、
-  non-stream text content assertion 或 image/video/audio multimodal ingestion。若要降成本，应收窄各自
-  workload，而不是声称 perf 是 functional superset。^[PR #6079]
-  ^[PR #5402] ^[PR #5845]
+- 强制：先检查 `tests/dfx/perf/scripts/run_benchmark.py` 的命令与 `tests/dfx/conftest.py` 的
+  `resolve_baseline_for_sweep`。非空配置采用 `{hardware: {metric: threshold}}`，硬件键来自
+  `pyproject.toml` 的 `[hardware-resource]`。各 hardware bucket 非空，metric 值可为 scalar 或按
+  sweep 顺序排列的 list。runner 按 `sweep_index` 解析，结果保留各硬件的当步值。逐项核对
+  `request_rate` / `max_concurrency` 的顺序与长度，缺索引或越界会失败。^[tests/dfx/conftest.py]
 
-- Qwen3-Omni Async Chunk 的一个 perf JSON 可以承载多个 top-level case；`mark` 是按 case
-  附着的，CI 即使使用 `--test-config-file` 也必须用硬件和 scheduling marker 过滤。CUDA nightly
-  选择 `H100 and full_model and not slow`，weekly 选择 `H100 and slow`；A3/NPU 保持独立
-  `npu` 选择。不要把没有 A3 实测值的 H100 baseline 留在 A3-only case：该 case 在重新测量前
-  只能 collect/run，不能伪装成 A3 阈值。减少 workload 后同样必须移除失效 baseline，待重新测量。
-  清理单例 E2E 前要按输入/输出合同检查 suite-level owner：本轮 default text+audio perf 与
-  streaming audio-only 由 multi-replica suite 保留，Async Chunk text-only 仍保留；不支持的
-  chat output `audio.format`（如 `aac`）则迁至 weekly invalid-parameter HTTP case，断言 400 和
-  supported-format 提示。纯文本五并发的 reduced-token 配置独立覆盖 batching，不能因删除相邻
-  audio-only case 而丢失。^[PR #6570]
+| 作业参数 | 性能阈值行为 |
+|---|---|
+| 两个开关都未给 | 默认不执行性能阈值比较。仍须检查完成数、数据集断言、必要指标和 artifact。 |
+| `--assert-baseline` | 用结果的 `Hardware` 选择当步 baseline。缺少 baseline、为空或无匹配硬件时告警并跳过比较。 |
+| `--require-baseline` | 启用相同比较，缺失或未匹配时直接失败。 |
 
-- Qwen3-Omni audio-output DFX baselines must select `mean_audio_rtf`, not
-  `mean_e2el_ms`, when the talker may free-run to its stop token: generated-audio
-  length changes e2el without establishing a serving-speed regression. At
-  `bbb3ae01`, this applies to the three async-chunk `random-mm` audio cases and
-  all four no-async-chunk audio cases (including the five-point `data=random`
-  sweep); their surviving H100 `mean_audio_rtf` limits are respectively
-  `[0.1098]`, `[0.1335]`, `[0.1798]`, `[0.169, 0.2041, 0.2382, 0.3177, 0.4595]`,
-  `[0.138]`, `[0.1609]`, and `[0.2048]`. Async-chunk cases with
-  `modalities: ["text"]` retain `mean_e2el_ms`, because they do not produce talker
-  audio. Do not confuse baseline metric selection for downstream comparison with
-  collection: `percentile-metrics` still includes `e2el` in every affected audio
-  case, so e2el remains reported but is no longer selected by the baseline.
-  This PR changes only perf configuration (25 deletions), not runtime behavior;
-  its local plan could validate JSON shape only because baseline comparison occurs
-  downstream after artifact upload. ^[PR #6743]
+- 硬件优先精确匹配。无精确 bucket 时 `910B` / `910B4` 可用 `A2`，`910` 可用 `A3`。
+  无论标记如何，实际命中但为空或格式错误的 bucket 都不能通过断言。GPU 分配、JSON 的
+  `hardware_marks` 和结果 `Hardware` 分开核实。
+- `metric_lower_is_better` 按名称判定方向。默认容差 10%，吞吐、QPS、FPS 下降或延迟、
+  memory、RTF 上升严格超出容差才失败。单个 `benchmark_params` 可用 `baseline_tolerance`
+  设置 [0, 1) 内的有限值，0 表示不加裕量。指标缺失、非有限值、负值、未展开的 list、
+  未知或冲突方向均需失败。只在 Buildkite 环境下所有测试失败均属纯阈值回退时，pytest
+  session 才将普通测试失败码改成 42。^[tests/dfx/perf/scripts/run_benchmark.py] ^[tests/dfx/conftest.py]
+- 验收：覆盖无开关、可选与强制比较、硬件别名及未匹配、sweep、边界容差、无效样本和混合失败。
+  请求成功、报告上传和阈值通过分别记录。^[tests/dfx/perf/tests/test_baseline_gate.py] ^[PR #5402] ^[PR #5845]
+
+### 按当前作业和配置核对（a42ea47c）
+
+- MiniCPM-o 4.5 的 CUDA 与 NPU ready 都传 `--assert-baseline`。`test_minicpmo_4_5_ready.json`
+  为 Seed-TTS English，text+audio、关闭 thinking、启用 TTS template。并发与请求数分别为
+  (1,10)、(8,80)、(16,160)，`baseline: {}` 是有意留空，当前这两条作业会告警并跳过阈值比较。
+  旧 (1,10)、(4,40) 阈值不可复用。CUDA 资源为 `h100_1`，NPU 为 `a3_npu_2`，JSON 每例
+  `num_cards: 1`。触发范围查对应 YAML 的 `source_file_dependencies` 及展开结果。
+  perf 不覆盖 offline、非流式文本内容断言或图像/视频/音频输入，保留各自功能测试。^[PR #6079]
+- MiniCPM-o 4.5 的 CUDA 和 NPU nightly 均有带 `--assert-baseline` 的双卡作业，按
+  `test_minicpmo_4_5.json` 与 `test_minicpmo_4_5_omni_duplex_eval.json` 中实际命中的
+  case 和 bucket 判定，不能沿用早期单 H100 配置。^[PR #5524]
+- Qwen3-Omni 的 NPU nightly 中 `test_qwen3_omni_async_chunk.json` 和
+  `test_qwen3_omni_no_async_chunk.json` 以 `-m npu` 运行，未加阈值开关。CUDA 与 NPU
+  的 `test_qwen3_omni_non_full_duplex.json` 另有带 `--assert-baseline` 的作业。
+  每个文件可含多个带 mark 的 case，逐条核准 `-m`、`-k` 和硬件，改 workload 后需重新测量。
+  保留文本并发、音频流、非法 `audio.format` 返回 400 等各自的功能覆盖。^[PR #6570]
+- Talker 可自由生成到停止 token 时，音频时长影响端到端耗时，评估音频速度应关注
+  `mean_audio_rtf`，纯文本另查 `mean_e2el_ms`。历史 `bbb3ae01` 示例中，采集 e2el 并不代表
+  将其选为门禁指标。当前比较由 runner 在测试期间执行，须核对每个 case 的实际 metric。
+  ^[PR #6743]
 
 ## OMNI-CI-3b — patched upstream benchmark 必须保持参数与 output subtype 兼容
 

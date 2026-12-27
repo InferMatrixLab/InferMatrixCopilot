@@ -688,10 +688,24 @@ class DirectClient:
             view=view,
             diff=request.diff,
         )
+        route_docs = {}
+        shared = set()
+
+        def reference(path, *, route=False):
+            document_id = self._document_id(path, view)
+            doc = route_docs.get(document_id)
+            if doc is not None:
+                shared.add(document_id)
+                return replace(doc, excerpt="", truncated=True)
+            doc = self._document_ref(path, view)
+            if route:
+                route_docs[document_id] = doc
+            return doc
+
         routes = tuple(
             KnowledgeRoute(
                 owner=str(item.get("owner") or "unknown"),
-                document=self._document_ref(str(item["path"]), view),
+                document=reference(str(item["path"]), route=True),
                 reason=str(item.get("reason") or ""),
                 quick_map=str(item.get("quick_map") or ""),
                 quick_map_status=str(item.get("quick_map_status") or "unavailable"),
@@ -736,15 +750,21 @@ class DirectClient:
             completion_gate.pop("tool", "") or "validate_direct_review"
         )
         related = dict(raw.get("related_knowledge") or {})
-        related["documents"] = [{**item, "document": self._document_ref(view.path(item["path"]), view).to_dict()}
+        # Keep the full excerpt at the route. Repeated references retain the
+        # content digest and ID, so read_document still resolves them in this
+        # exact snapshot. A related snippet has its own selection semantics.
+        entry = reference(raw["knowledge_entry"])
+        related["documents"] = [{**item, "document": reference(view.path(item["path"])).to_dict()}
                                 for item in related.get("documents") or []]
+        if shared:
+            navigation_policy["excerpts_in_knowledge_routes"] = sorted(shared)
         plan = DirectReviewPlan(
             protocol_version=DIRECT_API_VERSION,
             review_context_id=review_context_id,
             resource_revision=revision,
             repository=request.repository,
             expected_head_sha=expected_head,
-            knowledge_entry=self._document_ref(raw["knowledge_entry"], view),
+            knowledge_entry=entry,
             knowledge_routes=routes,
             mandatory_review_guides=tuple(
                 self._document_ref(path, view)
@@ -769,10 +789,10 @@ class DirectClient:
         )
         references = [plan.knowledge_entry, *plan.mandatory_review_guides, *plan.document_maps,
                       *(route.document for route in plan.knowledge_routes)]
-        documents = [{"path": ref.document_id, "content": ref.excerpt} for ref in references]
+        documents = [{"path": ref.document_id, "content": ref.excerpt} for ref in references if ref.excerpt]
         documents.extend({"path": row["document"]["document_id"],
                           "content": row["document"]["excerpt"]}
-                         for row in related.get("documents", []) if row.get("document"))
+                         for row in related.get("documents", []) if row.get("document", {}).get("excerpt"))
         plan = replace(plan, knowledge_feedback=self._feedback(view, request.review_id, alias, documents))
         # A review_context_id identifies this client's attempt, including its
         # review_id. Retrying the same plan must never redirect its reads or
@@ -854,7 +874,8 @@ class DirectClient:
             def visit(value):
                 if isinstance(value, dict):
                     if {"document_id", "sha256", "excerpt"}.issubset(value):
-                        documents.append(value)
+                        if value["excerpt"] or not value.get("truncated"):
+                            documents.append(value)
                     else:
                         for item in value.values():
                             visit(item)

@@ -244,7 +244,8 @@ class ApplyMixin:
                 )) != 1
                 or not 80 <= len(proposal.section_markdown) <= _MAX_SECTION_CHARS
                 or self._repeated_section_rule_id(proposal.section_markdown)
-
+                or self._has_nested_rule(proposal.section_markdown)
+                or not self._matches_evidence(proposal.section_markdown, proposal.rule_id, proposal.sources)
                 or not proposal.sources
                 or len(proposal.sources) > 10
                 or any(
@@ -318,6 +319,13 @@ class ApplyMixin:
                     [proposal.section_markdown for proposal in proposals_for_page],
                     applied_on,
                 ).encode("utf-8")
+
+                # An unclosed Markdown fence on the existing page could swallow
+                # a well-formed new section. Check the final bytes before I/O.
+                for proposal in proposals_for_page:
+                    for source in proposal.sources:
+                        self.reviewed_rule_evidence(rendered[document_id].decode("utf-8"),
+                                                    rule_id=proposal.rule_id, source_reference=source)
 
             missing_results = tuple(
                 result

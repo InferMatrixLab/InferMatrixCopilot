@@ -1,16 +1,18 @@
 ---
-title: "Discord 频道：实现深读"
+title: "Discord 频道：实现深读（历史基线 f0a69728）"
 created: 2026-10-02
-updated: 2026-10-02
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L190-L217, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L142-L217, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L25-L33, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L163-L176, "openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/海外频道.md:L143-L151", openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L16-L22, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L58-L61, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py:L116-L140, "openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/海外频道.md:L285-L289"]
 feature: "im-discord"
-entry_points: ["jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py", "jiuwenswarm/gateway/channel_manager/im_platforms/discord/*"]
+entry_points: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts"]
 ---
 
 # Discord 频道：实现深读
+
+> `5d112867` 的核对入口为 [channelFormItems.ts](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts)。本地仅据此核对 Discord 表单项。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-im-discord.md) · [owner 入口](_index.md)
 

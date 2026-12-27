@@ -1,9 +1,10 @@
 ---
 title: "vLLM-Omni deploy YAML 实操"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config]
+entry_points: [vllm_omni/config/stage_config.py, vllm_omni/config/config_factory.py]
 sources: ["claude-workflow-starter-private@296ea45", "PR #5647", vllm_omni/deploy/, vllm_omni/entrypoints/cli/serve.py]
 ---
 

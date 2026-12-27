@@ -1,10 +1,10 @@
 ---
 title: "Scheduler 规则"
 created: 2026-07-16
-updated: 2026-10-06
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, scheduler]
-sources: ["PR #8459", "PR #8259", "PR #5957", "PR #5976", tests/core/sched/test_omni_ar_scheduler_stale_drain.py, tests/core/sched/test_omni_ar_scheduler_streaming.py, "vllm-omni-rebase-agent@122a9468:agent/skills/fix-talker-truncated-prefill-prefix-cache-key-cap/SKILL.md", "vllm-omni-rebase-agent@122a9468:agent/skills/gpu-hang-low-max-num-batched-tokens/SKILL.md", vllm_omni/worker/gpu_ar_model_runner.py, vllm_omni/core/prefix_cache.py, vllm_omni/utils/mm_outputs.py, vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/omni_scheduling_coordinator.py, vllm_omni/core/sched/output.py, tests/core/test_prefix_cache.py, tests/core/test_prefix_cache_async_write.py, tests/core/sched/test_omni_scheduler_mixin_shared.py, tests/core/sched/test_omni_scheduler_mixin_timeouts.py, tests/distributed/omni_connectors/test_chunk_transfer_adapter.py, tests/utils/test_mm_outputs.py, tests/entrypoints/test_omni_new_request_data.py, "PR #4106", "PR #5310", "PR #5461", "PR #4795", "PR #5842", "PR #6021", "PR #6033", "PR #6089", "PR #6149", "PR #6360", "PR #6406", "PR #6150", "PR #6619", "PR #6680", "PR #6626", "PR #6529", tests/core/sched/test_omni_ar_scheduler_aborted_queue_sweep.py, tests/core/sched/test_omni_scheduler_streaming_input_counter.py, tests/core/sched/test_omni_sched_deferred_free_fence.py, "PR #6831", tests/e2e/online_serving/test_nemotron_voicechat_duplex.py]
+sources: ["PR #8459", "PR #8259", "PR #5957", "PR #5976", tests/core/sched/test_omni_ar_scheduler_stale_drain.py, tests/core/sched/test_omni_ar_scheduler_streaming.py, "vllm-omni-rebase-agent@122a9468:agent/skills/fix-talker-truncated-prefill-prefix-cache-key-cap/SKILL.md", "vllm-omni-rebase-agent@122a9468:agent/skills/gpu-hang-low-max-num-batched-tokens/SKILL.md", vllm_omni/worker/omni_ar_model_runner.py, vllm_omni/core/prefix_cache/, vllm_omni/utils/mm_outputs.py, vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/omni_scheduling_coordinator.py, vllm_omni/core/sched/output.py, tests/core/test_prefix_cache.py, tests/core/sched/test_omni_scheduler_mixin_shared.py, tests/core/sched/test_omni_scheduler_mixin_timeouts.py, tests/worker/test_omni_connector_mixin.py, tests/utils/test_mm_outputs.py, tests/entrypoints/test_omni_new_request_data.py, "PR #4106", "PR #5310", "PR #5461", "PR #4795", "PR #5842", "PR #6021", "PR #6033", "PR #6089", "PR #6149", "PR #6360", "PR #6406", "PR #6150", "PR #6619", "PR #6680", "PR #6626", "PR #6529", tests/core/sched/test_omni_ar_scheduler_aborted_queue_sweep.py, tests/core/sched/test_omni_scheduler_streaming_input_counter.py, tests/core/sched/test_omni_sched_deferred_free_fence.py, "PR #6831", tests/e2e/online_serving/test_nemotron_voicechat_duplex.py, tests/core/sched/test_generation_scheduler_atomic_chunk.py, vllm_omni/core/prefix_cache/interface.py, vllm_omni/core/prefix_cache/manager.py, vllm_omni/core/prefix_cache/controller.py, vllm_omni/worker/prefix_cache.py]
 ---
 
 # Scheduler 规则
@@ -20,20 +20,25 @@ PR 描述先命中下表，再打开对应规则组和首批源码；changed fil
 
 | PR 描述信号 | 规则组 | 第一批源码 |
 |---|---|---|
-| prefix cache、truncated prefill、mm key、deferred/passthrough payload | SCHED-1a/1b | `core/prefix_cache.py::OmniTensorPrefixCache`；`utils/mm_outputs.py::{build_mm_cpu,to_payload_element}`；`worker/gpu_ar_model_runner.py::_deferred_prefix_cache_mm_keys` |
-| `max_num_batched_tokens`、prefill throttle、低预算 GPU hang | SCHED-2a | `core/sched/omni_ar_scheduler.py::OmniARScheduler.schedule`；`core/sched/omni_generation_scheduler.py::OmniGenerationScheduler.schedule`；触发它的 deploy/test 配置 |
+| prefix cache、truncated prefill、mm key、deferred/passthrough payload | SCHED-1a/1b | `core/prefix_cache/interface.py::ModelCachePolicy` → `worker/prefix_cache.py` → `utils/mm_outputs.py::to_payload_element` |
+| `max_num_batched_tokens`、prefill throttle、低预算 GPU hang、原子 chunk 与 full payload | SCHED-2a/2b | `core/sched/omni_ar_scheduler.py::OmniARScheduler.schedule`；`core/sched/omni_generation_scheduler.py::OmniGenerationScheduler.schedule`；触发它的 deploy/test 配置 |
 | vLLM bump、scheduler rebase、KV connector stats | SCHED-3a | 两个 scheduler 的 `schedule` / `update_from_output` 与 live upstream `vllm/v1/core/sched/` |
-| side-stream D2H、pinned host tensor、源 buffer 复用 | SCHED-4a/4b | `worker/gpu_ar_model_runner.py::_copy_tensor_payload_to_cpu`、`_get_or_create_omni_payload_copy_stream`；`core/prefix_cache.py` 的 async copy 路径 |
+| side-stream D2H、pinned host tensor、源 buffer 复用 | SCHED-4a/4b | `core/prefix_cache/controller.py` → `worker/prefix_cache.py` 的 staging buffer、D2H 事件和 CPU 提交路径 |
 | sampled-token logprobs、spec decode trim、request-local output error | SCHED-5a | `core/sched/omni_ar_scheduler.py::_slice_sampled_logprobs`、`update_from_output` |
 | stateful async chunk、full-payload input、KV cleanup | SCHED-5b/5c | `core/sched/omni_generation_scheduler.py`、`omni_scheduling_coordinator.py`、`omni_ar_scheduler.py::_free_request` |
 | KV extraction wait、connector acknowledgement、partial interval cleanup | SCHED-5h | `core/sched/omni_ar_scheduler.py::{_free_request,update_from_output}` → scheduler stats → orchestrator metrics |
-| consumed chunk validation failure、receive ledger、live request termination | SCHED-5i | `core/sched/omni_scheduler_mixin.py::_process_chunk_receive_failures` → `chunk_transfer_adapter.py` |
+| consumed chunk validation failure、receive ledger、live request termination | SCHED-5i | `distributed/omni_connectors/model_runner/omni_connector_payload_transport.py::_record_permanent_recv_failure` → `core/sched/omni_scheduler_mixin.py` |
 | async stop、streaming update、scheduled/async stale token fence、abort queue/counter drift | SCHED-6a/6f | `core/sched/omni_ar_scheduler.py::{_handle_stopped_request,update_from_output}` → scheduler mixin abort sweep/counter resync → streaming/stale tests |
 
 若描述只写模型症状，先从模型 owner 找到 payload producer/consumer；只有实际断点落在调度、
 prefix cache 或 copy lifetime 时才把 Scheduler 加为 owner。
 
-## SCHED-1a — prefix cache 的关键 key 必须显式声明，禁止抬 cap 或关缓存
+## SCHED-1a — prefix cache 命中后仍须交付完整的下游 payload
+
+- 当前实现按 `core/prefix_cache/interface.py::ModelCachePolicy` 审查 hidden states、deferred keys 和 sample 写入时序。对照同一请求 cold/hit 两次逐 token 输出、长度与边界，不得靠关闭缓存、放宽预算或容忍短输入消除报错。^[vllm_omni/core/prefix_cache/interface.py]
+- 以下为旧实现事故复盘。单文件缓存、逐 key cap、`required_mm_cache_keys` 补丁及测试命令仅对应当时版本。当前入口见 [architecture](architecture.md)。
+
+### 历史案例与排查步骤
 
 skill 元数据：`fix-talker-truncated-prefill-prefix-cache-key-cap`，
 modules=[worker_runner, model_executor]，status=active，run_count=54，2026-06-10 创建 / 07-11 最后使用。
@@ -68,7 +73,7 @@ modules=[worker_runner, model_executor]，status=active，run_count=54，2026-06
   （`_MAX_MM_CACHE_BYTES_PER_KEY`，为 qwen3-tts 类模型设的 OOM 防线）——大 KV cache
   下（如 L20X 682,896 token → 2048 维 bf16 每 key 2667.6 MiB）两个 layer key 被
   **静默丢弃**，prefix 命中的请求带着截断的 `embed.prefill` 在 talker 侧爆 shape。
-- 修法（skill 的 4 处小改，模型声明豁免，沿既有
+- 修法（旧实现的 4 处小改，模型声明豁免，沿既有
   `requires_full_prefix_cached_hidden_states` / `deferred_prefix_cache_mm_keys` 模式）：
   1. `vllm_omni/core/prefix_cache.py` —— `OmniTensorPrefixCache.__init__` 增
      `required_mm_cache_keys: set[str] | None`；`maybe_init_missing_mm_cache_keys`
@@ -85,14 +90,14 @@ modules=[worker_runner, model_executor]，status=active，run_count=54，2026-06
   - key 命名：`flatten_payload`（`vllm_omni/data_entry_keys.py`）把
     `{"hidden_states": {"layers": {N: t}}}` 展平成 `"hidden_states.layer_N"`，
     **声明展平后的名字**。
-  - main @5c390096 现状：布尔合同 `requires_full_prefix_cached_hidden_states`
+  - 历史快照 @5c390096：布尔合同 `requires_full_prefix_cached_hidden_states`
     （`gpu_ar_model_runner.py:603`，qwen3_tts/higgs_v3 talker 显式 False）与集合
     `deferred_prefix_cache_mm_keys`（:692/:730，模型声明如
     `qwen3_tts_talker.py:321` `{"codes.audio"}`）已在；skill 的 `required_*` 命名
     在该提交尚未出现——按 skill 的 Watch Out，该修复属 vllm-omni upstream，需提/跟
     upstream PR。
-- 验证：`python -m pytest tests/core/test_prefix_cache.py -q` 全过；
-  `CUDA_VISIBLE_DEVICES=0,1 python -m pytest -s -v
+- 当时验证记录：`python -m pytest tests/core/test_prefix_cache.py -q` 全过；
+  `python -m pytest -s -v
   tests/e2e/online_serving/test_qwen3_omni.py -m 'core_model' --run-level 'core_model'`
   → 4 passed；stage-0 日志出现 `... exceeds the 512.0 MiB cap ... but is required for
   downstream-stage correctness; allocating it on CPU anyway`，且 `_send_single_request`
@@ -100,7 +105,7 @@ modules=[worker_runner, model_executor]，status=active，run_count=54，2026-06
 - 禁止：全局抬高/删除逐 key cap（那是别的模型的 OOM 防线）；在测试或 deploy 配置里
   关 prefix caching 掩盖正确性 bug；在 talker 侧容忍短 embed（payload 早已错了）。
 - Watch out：下游 stage 消费**全 prompt 逐 token** mm 输出的模型，在 stage-0 可能开
-  prefix caching 时都必须声明 required keys —— Qwen2.5-omni 今天不用 layer-capture
+  prefix caching 时都必须声明 required keys —— Qwen2.5-omni 当时不用 layer-capture
   机制，机制变了要复查；绕过 cap 的缓存住在主机内存（本例每 key ~2.6 GiB）——TB 级内存的 CI 主机
   可承受，小内存主机要标注。^[SK-fix-talker-truncated-prefill-prefix-cache-key-cap]
 
@@ -139,6 +144,12 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
   **纯测试配置改动**，不碰产品代码。
 - 禁止：把挂死当模型/驱动 bug 直接重试；用超大预算掩盖小批路径不测。
   ^[SK-gpu-hang-low-max-num-batched-tokens]
+
+## SCHED-2b — 生成调度须区分剩余预算不足与超大就绪 chunk
+
+- 触发：改 `OmniGenerationScheduler.schedule` 的 running / waiting、fallback 或接收端就绪检查。
+- 强制：`_requires_atomic_input` 对 async chunk 和接收 full payload 的 stage 成立。fast path 剩余 token 不够时延后整块。零调度且 `streams_chunks` 时恢复队列，不调用基类。其他空批次可回退，仍须尊重 readiness gate 并恢复预算和队列。
+- 只有 async transport 下已就绪、未结束且没有在途工作的 chunk 超过整步 `max_num_scheduled_tokens`，才由 `_reject_oversized_ready_chunks` 对该请求走 `FINISHED_ERROR`。验收覆盖首次与后续 chunk、恰等预算、正常同行请求及 `update_from_output` 只交付一次不可恢复的错误。^[vllm_omni/core/sched/omni_generation_scheduler.py] ^[tests/core/sched/test_generation_scheduler_atomic_chunk.py]
 
 ## SCHED-3a — rebase 前必须对照 live upstream 调度接口
 
@@ -294,8 +305,6 @@ modules=[online_serving, worker_runner]，status=active，run_count=38，2026-06
 - 验收：AR 与 generation 路径覆盖多 token frame、prefill 无 placeholder、连续旧/新 segment 和
   queued update 后的 async stop，断言 stale counter 恰好归零且首个新 segment 输出不被吞；真实质量
   指标必须另行验证。^[PR #5976] ^[PR #6619]
-
-## 相关
 
 ## SCHED-6b — full-payload admission 是解析后的 downstream capability
 

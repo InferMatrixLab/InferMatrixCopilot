@@ -1,14 +1,14 @@
 ---
 title: Beam attention runtime architecture
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-27'
 type: architecture
 tags:
 - vllm-gr
 - attention-runtime
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/attention/backends/beam_attn_gpu.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/attention/backends/beam_attn_metadata.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/attention/backends/beam_attn_gpu.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/attention/backends/beam_attn_metadata.py
 ---
 
 # Beam attention runtime architecture
@@ -30,7 +30,7 @@ Metadata partitions standard and beam queries and supplies cache geometry. GPU a
 
 Read `vllm_gr/v1/attention/backends/beam_attn_metadata.py` for query indices and cache geometry, then `beam_attn_gpu.py` for prefix/suffix kernels, LSE layouts and output writes. Check ordinary and grouped queries, supported FlashAttention versions, causal suffix lengths and caller output ownership. Inspect platform-specific peers before extending a GPU conclusion to NPU.
 
-Focused tests: `tests/test_beam_attention_metadata.py`.
+Use the [owner test selectors](_index.md).
 
 ## Validation
 

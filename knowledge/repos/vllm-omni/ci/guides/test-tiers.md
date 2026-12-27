@@ -1,30 +1,37 @@
 ---
 title: "测试分级（L1–L5）与 pytest markers"
 created: 2026-07-16
-updated: 2026-09-05
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, ci]
-sources: [docs/contributing/ci/test_system_overview.md, docs/contributing/ci/test_writing_guide.md, "PR #6650"]
+entry_points: [.buildkite/cuda/test-ready.yml, docs/contributing/ci/test_system_overview.md, docs/contributing/ci/test_writing_guide.md, tests/helpers/mark.py]
+sources: [docs/contributing/ci/test_system_overview.md, docs/contributing/ci/test_writing_guide.md, "PR #6650", ".buildkite/cuda/test-ready.yml"]
 ---
 
 # 测试分级（L1–L5）与 pytest markers
 
-官方 spec：`docs/contributing/ci/test_system_overview.md` +
-`test_writing_guide.md`（`v0.26.0 @ a4ea67a2` 复核）。测试金字塔五级 + Common 规范
-（PR 模板/checklist 与 CI 失败说明）。
+以 `a42ea47c` 的 `docs/contributing/ci/test_system_overview.md`、`test_writing_guide.md`
+和 `.buildkite/cuda/test-ready.yml` 为依据。先确认实际选择器、运行级别、fixture 和硬件，再判断测试能证明什么。
 
 ## 五级定义
 
-| 级别 | 范围 | marker | 触发 | 目录 |
-|---|---|---|---|---|
-| L1 | 单元/逻辑（CPU，<15min） | `core_model and cpu` | 每个带 `ready` label 的 PR | `tests/<component>/test_*` |
-| L2 | 高优模型 E2E + 需 GPU 的单测（请求成功/输出非空/格式对——**不含精度**） | `core_model` | `ready` PR / main+nightly | `tests/e2e/...` |
-| L3 | 进阶模型 E2E | `advanced_model` | 每次 merge 到 main | `tests/e2e/...` |
-| L4 | 全量模型：功能 + 性能 + 精度 + 文档示例 | `full_model` | nightly（或 PR label + rebuild） | `tests/e2e/`、`tests/dfx/perf/`、doc example 测试 |
-| L5 | 长期稳定性 | — | weekly | `tests/dfx/stability/` |
+| 级别 | 范围 | pytest 分级与资源 | 典型触发 |
+|---|---|---|---|
+| L1 | 组件逻辑、异常分支 | `core_model and cpu` | PR ready |
+| L2 | 模型基础 E2E、需要 GPU 的测试 | `core_model` 与硬件、卡数和领域标记 | PR ready，E2E 可按变更路径过滤 |
+| L3 | 重点集成、性能与精度 | `advanced_model` | CUDA merge-test 或合入 main |
+| L4 | 全量模型、性能、精度与文档示例 | `full_model` | nightly 或经标签触发 |
+| L5 | 长期稳定性 | 核对具体作业选择器 | weekly |
 
-与仓库硬门禁的对应（[rules.md](../../rules.md)）：**L2 只许 CPU/mock 功能、不得触发
-真实 stage/device/GPU 初始化；真实权重、精度、性能与 profiling 属 L4**。
+**L2 能不能跑 GPU？** CUDA ready 的 L2 会运行 GPU 模型作业，可使用 dummy 权重或轻量真实模型。
+`tests/e2e/online_serving/` 和 `offline_inference/` 验证请求成功及基本输出，例如音频非空、
+格式匹配或生成了有效媒体。仅凭这些断言无法证明精度、吞吐或跨平台正确性。
+
+- `core_model` 同时覆盖 L1 与 L2。`cpu` 测试要避免意外启动真实模型和 GPU。
+  使用 mock 权重的 runner 仍可能初始化设备，需追到实际 fixture。
+- pytest 的 `L4` 表示 NVIDIA L4 型号，`full_model` 才表示 L4 夜间测试级别。
+- 按 `source_file_dependencies` 过滤的组须核对 job 是否上传、用例是否实际收集与执行。
+  合并放行与平台验证见 [CI 检查](../rules-checks.md)。
 
 ## markers（pyproject.toml 定义）
 

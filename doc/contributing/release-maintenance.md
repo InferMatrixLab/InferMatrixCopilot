@@ -69,7 +69,8 @@ python tools/audit_vllm_omni_release.py `
 底层实现不 checkout 版本：它用 `git rev-parse` 固定两个提交，用
 `git diff --name-status -M` 找新增、修改、删除和重命名，再用
 `git show <sha>:<path>` 直接读取 Git 对象。Python AST 负责提取模型和
-pipeline registry，deploy YAML 直接按提交列举；结果做排序和哈希后与 baseline、
+pipeline registry。流水线同时比较键和目标表达式，避免漏掉静态配置改为动态解析器的变化。
+deploy YAML 直接按提交列举；结果做排序和哈希后与 baseline、
 owner 路由、manifest、知识 `sources:` 和 pin 对账，最后输出稳定 JSON。
 这个命令只报告证据，不编辑任何文件。
 

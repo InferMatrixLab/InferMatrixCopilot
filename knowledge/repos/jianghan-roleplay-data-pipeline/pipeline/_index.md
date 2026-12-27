@@ -15,5 +15,5 @@
 | 理解完整数据管线 | [architecture](architecture.md) |
 | 查看各阶段职责 | [stages](stages.md) |
 | 查看数据约束与表达机制 | [data contracts](data-contracts.md) |
-| 查看当前交接和远端卫生 | [handoff](handoff.md) |
+| 复核交接快照、失效条件与远端卫生 | [handoff](handoff.md) |
 | 调查历史错误 | [incidents](incidents/_index.md) |

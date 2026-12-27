@@ -31,9 +31,9 @@ modules:
   kv_discovery:
     local_paths:
     - src/kv_index/source/
-    - tests/python/e2e/acc/test_kv_event
-    - tests/python/e2e/acc/test_kv_recovery
-    - tests/python/e2e/acc/kv_events.py
+    - tests/python/e2e/reliability/test_kv_event
+    - tests/python/e2e/reliability/test_kv_recovery
+    - tests/python/e2e/helpers/kv_events.py
     wave: 1
     risk: high
   kv_index:
@@ -48,8 +48,8 @@ modules:
     - src/kv_index/types.rs
     - src/policies/kv_aware.rs
     - docs/load_balancing/kv_
-    - tests/python/e2e/acc/test_kv_credit
-    - tests/python/e2e/acc/test_kv_hash
+    - tests/python/e2e/reliability/test_kv_credit
+    - tests/python/e2e/reliability/test_kv_hash
     - tests/python/integration/load_balancing/test_kv_aware
     - tests/python/integration/load_balancing/cases/kv_aware
     - tests/python/e2e/function/kv_aware/
@@ -150,7 +150,7 @@ modules:
     - src/policies/cache_aware.rs
     - src/policies/consistent_hash.rs
     - src/policies/factory.rs
-    - src/policies/hash_key.rs
+    - src/routing_key/
     - src/policies/least_load.rs
     - src/policies/mod.rs
     - src/policies/power_of_two.rs
@@ -176,6 +176,7 @@ modules:
   program_scheduling:
     local_paths:
     - src/program_scheduling/
+    - src/admission/
     - src/token_estimator.rs
     - docs/program_scheduling/
     - tests/rust/test_pd_program_scheduling.rs
@@ -283,9 +284,9 @@ modules:
 
 review_routes:
   - {prefix: src/kv_index/source/, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
-  - {prefix: tests/python/e2e/acc/test_kv_event, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
-  - {prefix: tests/python/e2e/acc/test_kv_recovery, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
-  - {prefix: tests/python/e2e/acc/kv_events.py, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
+  - {prefix: tests/python/e2e/reliability/test_kv_event, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
+  - {prefix: tests/python/e2e/reliability/test_kv_recovery, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
+  - {prefix: tests/python/e2e/helpers/kv_events.py, owner: kv-discovery, doc: repos/vllm-router/components/kv-discovery/rules.md}
   - {prefix: src/metrics.rs, owner: observability, doc: repos/vllm-router/components/observability/rules.md}
   - {prefix: src/logging.rs, owner: observability, doc: repos/vllm-router/components/observability/rules.md}
   - {prefix: src/otel_, owner: observability, doc: repos/vllm-router/components/observability/rules.md}
@@ -303,8 +304,8 @@ review_routes:
   - {prefix: src/kv_index/types.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
   - {prefix: src/policies/kv_aware.rs, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
   - {prefix: docs/load_balancing/kv_, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
-  - {prefix: tests/python/e2e/acc/test_kv_credit, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
-  - {prefix: tests/python/e2e/acc/test_kv_hash, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
+  - {prefix: tests/python/e2e/reliability/test_kv_credit, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
+  - {prefix: tests/python/e2e/reliability/test_kv_hash, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
   - {prefix: tests/python/integration/load_balancing/test_kv_aware, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
   - {prefix: tests/python/integration/load_balancing/cases/kv_aware, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
   - {prefix: tests/python/e2e/function/kv_aware/, owner: kv-index, doc: repos/vllm-router/components/kv-index/rules.md}
@@ -381,7 +382,7 @@ review_routes:
   - {prefix: src/policies/cache_aware.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/policies/consistent_hash.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/policies/factory.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
-  - {prefix: src/policies/hash_key.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
+  - {prefix: src/routing_key/, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/policies/least_load.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/policies/mod.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/policies/power_of_two.rs, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
@@ -403,6 +404,7 @@ review_routes:
   - {prefix: tests/python/integration/load_balancing/test_random.py, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: tests/python/integration/load_balancing/test_round_robin.py, owner: policies, doc: repos/vllm-router/components/policies/rules.md}
   - {prefix: src/program_scheduling/, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/rules.md}
+  - {prefix: src/admission/, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/rules.md}
   - {prefix: src/token_estimator.rs, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/rules.md}
   - {prefix: docs/program_scheduling/, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/rules.md}
   - {prefix: tests/rust/test_pd_program_scheduling.rs, owner: program-scheduling, doc: repos/vllm-router/components/program-scheduling/rules.md}

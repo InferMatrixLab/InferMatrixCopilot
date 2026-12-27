@@ -1,9 +1,10 @@
 ---
 title: "DreamZero 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, diffusion]
+entry_points: [vllm_omni/diffusion/models/dreamzero/pipeline_dreamzero.py, vllm_omni/diffusion/models/dreamzero/causal_wan_model.py, vllm_omni/diffusion/models/dreamzero/state_dreamzero.py, vllm_omni/deploy/dreamzero.yaml]
 sources: [vllm_omni/diffusion/models/dreamzero/pipeline_dreamzero.py, vllm_omni/diffusion/models/dreamzero/causal_wan_model.py, vllm_omni/diffusion/models/dreamzero/state_dreamzero.py, vllm_omni/deploy/dreamzero.yaml]
 ---
 

@@ -1,16 +1,18 @@
 ---
-title: "docx-pro Word 文档操作 CLI：实现深读"
+title: "docx-pro Word 文档操作 CLI：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L404-L421, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_replace.py:L212-L236, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/setup_check.py:L9-L26, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L31-L31, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L174-L179, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L414-L421, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L424-L425, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L141-L171, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py:L174-L181, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/SKILL.md:L66-L81, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/docx-pro/SKILL.md:L107-L113]
 feature: "docx-pro-cli"
-entry_points: ["jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py", "jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/setup_check.py"]
-source_globs: ["jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py", "jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/setup_check.py", "jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_replace.py", "jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/renderer.py", "jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/md_export.py"]
+entry_points: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_pro.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/setup_check.py"]
+source_globs: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_pro.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/setup_check.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_replace.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/renderer.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/md_export.py"]
 ---
 
 # docx-pro Word 文档操作 CLI：实现深读
+
+> `5d112867` 的核对入口为 [docx_pro.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_pro.py)、[setup_check.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/setup_check.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-docx-pro-cli.md) · [owner 入口](_index.md)
 

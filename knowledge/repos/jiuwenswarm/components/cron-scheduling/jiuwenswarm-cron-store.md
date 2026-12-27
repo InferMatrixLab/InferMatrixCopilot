@@ -1,7 +1,7 @@
 ---
-title: "Cron 文件与 etcd 存储后端"
+title: "Cron 文件与 etcd 存储后端（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -17,6 +17,8 @@ sources:
 ---
 
 # Cron 文件与 etcd 存储后端
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 ## 职责和边界
 

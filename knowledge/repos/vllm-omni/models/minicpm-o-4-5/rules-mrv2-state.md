@@ -1,10 +1,10 @@
 ---
 title: "MiniCPM-o 4.5 MRv2 turn 与输出状态合同"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, models, model-executor]
-sources: ["PR #8222", vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni.py, vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni_tts.py, vllm_omni/worker_v2/omni_sampler.py]
+sources: ["PR #8222", vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni.py, vllm_omni/model_executor/models/minicpmo_4_5/minicpmo_4_5_omni_tts.py, vllm_omni/worker/omni_sampler.py]
 confidence: high
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: "Legacy stage YAML 与顶层 EngineArgs"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config]
+entry_points: [vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/arg_utils.py, vllm_omni/entrypoints/utils.py]
 sources: ["PR #5524", "claude-workflow-starter-private@296ea45", tests/engine/test_arg_utils.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/arg_utils.py, vllm_omni/entrypoints/utils.py]
 ---
 

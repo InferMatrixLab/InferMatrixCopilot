@@ -1,9 +1,10 @@
 ---
 title: "Ming-flash-omni 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, diffusion]
+entry_points: [vllm_omni/model_executor/models/ming_flash_omni/pipeline.py, vllm_omni/model_executor/models/ming_flash_omni/talker_module.py, vllm_omni/diffusion/models/ming_flash_omni/pipeline_ming_imagegen.py, vllm_omni/model_executor/stage_input_processors/ming_flash_omni.py]
 sources: [vllm_omni/model_executor/models/ming_flash_omni/pipeline.py, vllm_omni/model_executor/models/ming_flash_omni/talker_module.py, vllm_omni/diffusion/models/ming_flash_omni/pipeline_ming_imagegen.py, vllm_omni/model_executor/stage_input_processors/ming_flash_omni.py]
 ---
 

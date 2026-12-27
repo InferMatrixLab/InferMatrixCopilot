@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni 文档"
 created: 2026-07-10
-updated: 2026-09-22
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, docs]
 sources: ["PR #5715", "PR #6029", "PR #6858", .claude/skills/readme.md, README.md, docs/configuration/README.md, docs/contributing/README.md, docs/getting_started/installation/README.md, docs/getting_started/installation/gpu/cuda.inc.md, docs/getting_started/installation/npu/npu.inc.md]
@@ -26,8 +26,8 @@ sources: ["PR #5715", "PR #6029", "PR #6858", .claude/skills/readme.md, README.m
 | 编写或评审 RAT 需求文档 | [RAT requirement template](guides/rat-requirement-template.md) |
 | 对已基线需求发起 CCB 变更申请 | [CCB change request template](guides/ccb-change-request-template.md) |
 | 找上游官方设计文档与其知识树 owner | [design-doc map](design-doc-map.md) |
-| generated example URL/nav、supported-model recipe 与硬件证据 | [generation and support rules](generation-and-support-rules.md) |
-| contributor agent workflow、repository skill catalog 与信任边界 | [repository skill rules](repository-skills.md) |
+| generated example URL/nav、supported-model recipe 与硬件证据 | [generation and support rules](rules-generation-and-support.md) |
+| contributor agent workflow、repository skill catalog 与信任边界 | [repository skill rules](rules-repository-skills.md) |
 
 ## 发布与安装边界
 

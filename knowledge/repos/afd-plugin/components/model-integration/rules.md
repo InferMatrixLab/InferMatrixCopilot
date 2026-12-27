@@ -1,7 +1,7 @@
 ---
 title: "AFD 模型包装（afd_plugin/model_executor/models）评审规则"
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin]
 sources: []
@@ -62,7 +62,7 @@ sources: []
 
 - 以下类都直接调用 `nn.Module.__init__`，但仍复用 native 的 `forward` 或 `load_weights`（例如 `super().forward`、`super().load_weights`）：`AFDDeepseekV2RemoteExpertsMoE`、`AFDDeepseekV2DecoderLayer`、`AFDDeepseekV2Model`、`AFDDeepseekV4DecoderLayer`、`AFDDeepseekV4Model`。
 - 因此不要删除下列属性：`is_sequence_parallel`、`n_logical_experts`/`n_physical_experts`/`n_local_physical_experts`、`use_mha`、`num_redundant_experts`（代码注释写明 Needed by load_weights）、`aux_hidden_state_layers`、`make_empty_intermediate_tensors`、`routed_scaling_factor`、`use_sequence_parallel_moe`，以及 V4 的 `hc_head_*`、`_mtp_hidden_buffer`、`use_mega_moe`。缺少这些属性时，往往只在 EPLB、PP、fp16 这类特定路径上才会报错。
-- 每个 patch 头都记录了 vLLM v0.26.0 和 commit `568afb3a13806beb53bb2e6bd518269357b237c0`，`### PATCH START/END` 之外的代码应与该 commit 的 native 实现保持一致。升级 vLLM 时，必须重新 diff native `__init__`，补上新增的属性，并更新 patch 头。
+- 在历史基线中，patch 头记录了 vLLM v0.26.0 和 commit `568afb3a13806beb53bb2e6bd518269357b237c0`，`### PATCH START/END` 之外的代码应与该 commit 的 native 实现保持一致。升级 vLLM 时，必须重新 diff native `__init__`，补上新增的属性，并更新 patch 头。
 
 <!-- kb:rule status=active since=init-9cae2d2ddaae -->
 

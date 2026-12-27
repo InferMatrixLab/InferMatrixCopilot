@@ -15,7 +15,8 @@ from infermatrix_copilot.kb_service.sources import GitHubReader, SourceError
 
 from test_kb_init_deepen import CodeGateway, _chain, _churn
 from test_kb_init_modules import _modules_lifecycle, _world_with_tools
-from test_kb_init_skeleton import FakeGh, _commit, _git, _index, _runtime, _tree, world  # noqa: F401
+from test_kb_init_skeleton import FakeGh, _commit, _git, _index, _runtime, _tree
+from test_kb_init_skeleton import world as world  # noqa: PLC0414 - re-export the pytest fixture
 
 
 def _payload(prompt):
@@ -536,3 +537,123 @@ def test_series_refuses_empty_commits_and_wrong_reviewer(world):
     with pytest.raises(InitError, match="codex provider"):
         run_stage(_runtime(world, environ={"KB_INIT_REVIEWER": "claude-code:some-model"}),
                   _modules_lifecycle(), "pr-history", dry_run=True)
+
+
+def test_history_partitions_complete_topics_and_resumes_once(world, monkeypatch):
+    from infermatrix_copilot.kb_service import init_history
+
+    gateway, source = _setup(world)
+    rt = _runtime(world, gateway, github=source)
+    # Supply two already split owner topics to the real packing code. Each
+    # contains non-ASCII and fence-sensitive data. Never mutate the KB.
+    original = _PrHistory._owner_batches
+    topics = {f"repos/toy/rules-{token}.md": f"## TEST-{i} — {token}\n" + "验证<" * 500
+              for i, token in enumerate(["other", "core.py"], 1)}
+
+    def batches(self, owners, query):
+        before = self.head
+        try:
+            self.head = {**before, **topics}
+            return original(self, owners, query)
+        finally:
+            self.head = before
+
+    monkeypatch.setattr(_PrHistory, "_owner_batches", batches)
+    monkeypatch.setattr(init_history, "MAX_KNOWLEDGE_BYTES", 8000)
+    original_call, calls = gateway.call_json, []
+
+    def request(*args, **kwargs):
+        if kwargs["system"] == SYSTEM_HISTORY:
+            body = _payload(kwargs["prompt"])
+            assert len(init_history._fence(body["existing_rules"]).encode()) <= 8000
+            calls.append(body)
+            if len(calls) == 2:
+                raise ModelUnavailable("interrupted after first batch")
+        return original_call(*args, **kwargs)
+
+    monkeypatch.setattr(gateway, "call_json", request)
+    first = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True, pr_count=1)
+    assert first.status == "blocked" and "interrupted" in first.problems[0]
+    progress = first.history["extracting"]
+    assert progress["next_batch"] == 1 and progress["remaining_pages"]
+    assert "ignore rules" not in json.dumps(progress)
+    assert "repos/toy/rules-core.py.md" in calls[0]["existing_rules"]
+
+    original_read = source.history_evidence
+    monkeypatch.setattr(source, "history_evidence",
+                        lambda *args: {**original_read(*args), "body": "changed during replay"})
+    stale = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True, pr_count=1)
+    assert stale.status == "blocked" and "inputs changed" in stale.problems[0]
+    assert len(calls) == 2
+    monkeypatch.setattr(source, "history_evidence", original_read)
+    final = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True, pr_count=1)
+    assert final.status == "dry_run", final.problems
+    assert "extracting" not in final.history
+    assert [p["batch"] for p in calls] == [1, 2, *range(2, calls[0]["batch_count"] + 1)]
+    assert calls[2]["prior_titles"] == [_rule(101)["title"]]
+    assert set(topics) <= {path for item in calls for path in item["existing_rules"]}
+    assert len(final.history["commits"]) == len(final.history["commits"][0]["rule_ids"]) == 1
+    assert any(item["why"] == "duplicate rule body" for item in final.dropped)
+    assert len(gateway.review_calls) == 1
+
+
+def test_history_reports_unowned_changes_without_an_empty_extraction(world, monkeypatch):
+    gateway, source = _setup(world)
+    read = source.history_evidence
+    monkeypatch.setattr(source, "history_evidence",
+                        lambda *args: {**read(*args), "files": [{"filename": "no_owner/file.md"}]})
+    rt = _runtime(world, gateway, github=source)
+    record = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True, pr_count=1)
+    assert record.status == "empty", record.problems
+    assert not gateway.extract_calls
+    assert "no component or model owner" in record.history["completed"][0]["not_adopted"][0]
+
+
+def test_aggregate_review_batches_only_baselines_and_requires_every_approval(world, monkeypatch):
+    from infermatrix_copilot.kb_service import init_history
+
+    gateway, source = _setup(world)
+    rt = _runtime(world, gateway, github=source)
+    original = init_history._review_prompts
+    baseline = {}
+
+    def add_topics(payload, pages):
+        baseline.update(pages)
+        for i in range(3):
+            baseline[f"repos/toy/rules-topic-{i}.md"] = f"## TEST-{i} — topic\n" + "检查<" * 1000
+        limit = len(init_history._fence({**payload, "baseline_rule_pages": pages}).encode()) + 13000
+        monkeypatch.setattr(init_history, "MAX_REVIEW_BYTES", limit)
+        prompts = original(payload, baseline)
+        assert all(len(prompt.encode()) <= limit for prompt in prompts)
+        return prompts
+
+    monkeypatch.setattr(init_history, "_review_prompts", add_topics)
+    original_call = gateway.call_json
+
+    def reject_second(*args, **kwargs):
+        if kwargs["system"] == SYSTEM_REVIEW:
+            gateway.review_verdict = "request_changes" if len(gateway.review_calls) == 1 else "approve"
+        return original_call(*args, **kwargs)
+
+    monkeypatch.setattr(gateway, "call_json", reject_second)
+    first = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True)
+    assert first.status == "blocked" and first.review["verdict"] == "request_changes"
+    assert len(gateway.review_calls) == 2 and len(first.review["approved_batches"]) == 1
+    resumed = run_stage(rt, _modules_lifecycle(), "pr-history", dry_run=True)
+    assert resumed.status == "dry_run" and resumed.review["verdict"] == "approve"
+    calls = gateway.review_calls
+    assert calls[1] == calls[2]  # resume exactly at the rejected packet
+    packets = [calls[0], *calls[2:]]
+    assert len(packets) == len(resumed.review["approved_batches"])
+    assert {p: t for item in packets for p, t in item["baseline_rule_pages"].items()} == baseline
+    assert sum(len(item["baseline_rule_pages"]) for item in packets) == len(baseline)
+    for key in ("complete_diff", "rule_evidence", "commits", "owner_routes", "model_routes"):
+        assert all(item[key] == packets[0][key] for item in packets)
+
+
+def test_aggregate_review_refuses_one_oversized_baseline_page(monkeypatch):
+    from infermatrix_copilot.kb_service import init_history
+
+    monkeypatch.setattr(init_history, "MAX_REVIEW_BYTES", 500)
+    with pytest.raises(InitError, match="no truncated review"):
+        init_history._review_prompts({"complete_diff": "full"}, {"a.md": "small", "b.md": "<" * 100})

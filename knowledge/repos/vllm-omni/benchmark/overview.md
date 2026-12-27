@@ -1,10 +1,10 @@
 ---
 title: "Benchmark Notes"
 created: 2026-07-10
-updated: 2026-09-05
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, benchmark]
-sources: ["PR #6404", "PR #6634", vllm_omni/benchmarks/data_modules/daily_omni_dataset.py, vllm_omni/benchmarks/duplex/, vllm_omni/entrypoints/cli/benchmark/omni_duplex_eval.py, vllm_omni/experimental/fullduplex/client.py]
+sources: ["PR #6404", "PR #6634", vllm_omni/benchmarks/data_modules/daily_omni_dataset.py, vllm_omni/benchmarks/duplex/, vllm_omni/entrypoints/cli/benchmark/omni_duplex_eval.py, vllm_omni/clients/duplex.py]
 ---
 
 # Benchmark Notes

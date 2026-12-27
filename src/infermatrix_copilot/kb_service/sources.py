@@ -213,9 +213,23 @@ class PullRequest:
             "base_ref": self.base_ref,
             "head_ref": self.head_ref,
             "head_sha": self.head_sha,
-            "changed_files": list(self.changed_files[:MAX_CHANGED_PATHS]),
+            "changed_files": list(self.changed_files),
             "diff_excerpt": self.diff_excerpt,
         }
+
+
+def prompt_evidence(evidence: dict) -> dict:
+    """Bound model input only after routing and per-rule diff selection."""
+    out = dict(evidence)
+    for key in ("changed_files", "diffs_omitted"):
+        paths = out.get(key) or []
+        if len(paths) > MAX_CHANGED_PATHS:
+            out[key] = paths[:MAX_CHANGED_PATHS]
+            out[key + "_total"] = len(paths)
+    if isinstance(out.get("evidence"), list):
+        out["evidence"] = [prompt_evidence(e) if isinstance(e, dict) else e
+                           for e in out["evidence"]]
+    return out
 
 
 class GitHubReader:
@@ -288,12 +302,34 @@ class GitHubReader:
             key=lambda pair: (pair[1], pair[0]))
         return ordered[:limit]
 
+    def _changed_files(self, root: str, expected: int | None):
+        # Page through metadata, retaining only filenames and the bounded patch
+        # excerpt. A missing page must not advance the merged-event cursor.
+        if expected is not None and (type(expected) is not int or not 0 <= expected <= 3000):
+            raise SourceError("changed-file count invalid or above the GitHub files endpoint limit")
+        seen = set()
+        for page in range(1, 31):
+            batch = self.get(root + "/files", per_page=100, page=page)
+            if not isinstance(batch, list) or len(batch) > 100:
+                raise SourceError("GitHub returned a malformed changed-file page")
+            for item in batch:
+                name = item.get("filename") if isinstance(item, dict) else None
+                if not isinstance(name, str) or not name or name in seen:
+                    raise SourceError("GitHub returned a malformed or repeated changed-file path")
+                seen.add(name)
+                yield item
+            if len(batch) < 100 or len(seen) == expected:
+                if expected is not None and len(seen) != expected:
+                    break
+                return
+        raise SourceError("changed-file evidence is incomplete")
+
     def pull_request(self, full_name: str, number: int) -> PullRequest:
-        pr = self.get(f"/repos/{full_name}/pulls/{number}")
-        files = self.get(f"/repos/{full_name}/pulls/{number}/files", per_page=100)
+        root = f"/repos/{full_name}/pulls/{number}"
+        pr = self.get(root)
         paths, excerpt, used = [], [], 0
-        for item in files:
-            paths.append(str(item.get("filename", "")))
+        for item in self._changed_files(root, pr.get("changed_files")):
+            paths.append(item["filename"])
             patch = str(item.get("patch") or "")
             if patch and used < MAX_DIFF_BYTES:
                 chunk = f"--- {item.get('filename')}\n{patch}\n"

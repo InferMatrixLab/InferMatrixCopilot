@@ -1,10 +1,10 @@
 ---
 title: "并行拓扑合同"
 created: 2026-09-04
-updated: 2026-10-06
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, config]
-sources: [vllm_omni/config/composable_parallel/, vllm_omni/config/config_factory.py, vllm_omni/config/stage_config.py, "PR #5531", "PR #5140", "PR #8162"]
+sources: [vllm_omni/config/composable_parallel/, vllm_omni/config/config_factory.py, vllm_omni/config/stage_config.py, "PR #5531", "PR #5140", "PR #8162", "PR #4281"]
 confidence: high
 ---
 
@@ -20,7 +20,7 @@ confidence: high
 - 禁止：接受但静默忽略 axis；关键 strategy/deploy 文件缺失时 conditional skip；以
   可漂移的 stage index 作为长期 identity。
 - 验收：每个公开 axis 都有 spec → translator → final stage config 的正向测试和
-  unsupported fail-fast 测试；stage 使用稳定名称。
+  unsupported fail-fast 测试；stage 使用稳定名称。 ^[PR #4281]
 
 ## CONF-4b — 标准与 headless 启动必须解析出同一拓扑
 
@@ -28,7 +28,7 @@ confidence: high
 - 强制：同一命令语义在所有入口转发相同 override，并比较展开后的逐 stage 配置。
 - 禁止：只测 parser 输出，未证明值到达 engine/config consumer。
 - 验收：标准与 headless 路径对同一 override 生成等价 topology；缺字段时直接失败，
-  不允许用 skip 隐藏路径漂移。
+  不允许用 skip 隐藏路径漂移。 ^[PR #4281]
 
 ## CONF-4c — 新并行轴必须进入最终拓扑并由 consumer 校验
 

@@ -52,7 +52,7 @@ class KnowledgeCurator(ApplyMixin, ProposalMixin, PromptMixin, CatalogMixin):
         *,
         max_rules: int = 8,
         max_events: int = 20,
-        max_catalog_pages: int = 200,
+        max_catalog_pages: int = 2000,
         validator_timeout_seconds: int = 600,
         lock_timeout_seconds: int = 30,
     ) -> None:

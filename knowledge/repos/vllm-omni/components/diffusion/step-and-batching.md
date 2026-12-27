@@ -1,25 +1,31 @@
 ---
 title: "Step 执行合同与 batching 模式"
 created: 2026-07-16
-updated: 2026-09-05
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, diffusion]
-sources: ["PR #5599", "PR #5810", "PR #6045", "PR #6359", "PR #7049", docs/design/feature/diffusion_continuous_batching.md, docs/user_guide/diffusion/execution_modes.md, vllm_omni/diffusion/diffusion_engine.py, vllm_omni/diffusion/models/interface.py, vllm_omni/diffusion/sched/request_scheduler.py, vllm_omni/diffusion/sched/step_scheduler.py, vllm_omni/diffusion/worker/diffusion_model_runner.py, tests/diffusion/test_diffusion_engine.py, tests/diffusion/test_diffusion_step_pipeline.py, tests/diffusion/models/bagel/test_step_execution.py]
+entry_points: [vllm_omni/diffusion/models/interface.py, vllm_omni/diffusion/worker/diffusion_model_runner.py, vllm_omni/diffusion/diffusion_engine.py, vllm_omni/diffusion/sched/step_scheduler.py, vllm_omni/diffusion/sched/request_scheduler.py, tests/diffusion/test_sampling_step.py]
+sources: ["PR #5599", "PR #5810", "PR #6045", "PR #6359", "PR #7049", docs/design/feature/diffusion_continuous_batching.md, docs/user_guide/diffusion/execution_modes.md, vllm_omni/diffusion/diffusion_engine.py, vllm_omni/diffusion/models/interface.py, vllm_omni/diffusion/sched/request_scheduler.py, vllm_omni/diffusion/sched/step_scheduler.py, vllm_omni/diffusion/worker/diffusion_model_runner.py, tests/diffusion/test_diffusion_engine.py, tests/diffusion/test_diffusion_step_pipeline.py, tests/diffusion/models/bagel/test_step_execution.py, "tests/diffusion/test_sampling_step.py"]
 ---
 
 # Step 执行合同与 batching 模式
 
 官方设计入口已合并为 `docs/design/feature/diffusion_continuous_batching.md`，用户配置入口是
-`docs/user_guide/diffusion/execution_modes.md`（`main @ 9f978923` 复核）。旧的 step、request
+`docs/user_guide/diffusion/execution_modes.md`（`main @ a42ea47c` 复核）。旧的 step、request
 batching 设计页及两份用户指南已删除；迁移依赖 MkDocs redirects，不能继续把旧路径当 source。
 
 ## 两个开关组成四种配置，不是四个 engine mode
+
+下表使用 `diffusion_engine.py::_resolve_execution_mode` 解析后的 `step_execution`。
+需要分步的 MixFusion 配置会自动启用它。请求 `streaming_output` 时，支持分步的 pipeline
+也会自动启用。仅支持整请求执行的 pipeline 仍为 `REQUEST_BATCH`，只有绑定 chunk emitter
+才有中间媒体输出。`hsdp_data_parallel` 不兼容分步执行，MiniMax-H3 两个 pipeline 还会提前拒绝该并行配置。
 
 | `step_execution` | `max_num_seqs` | scheduler / 执行语义 |
 |---|---:|---|
 | false | 1 | `RequestScheduler`；一次完整 `forward()`，串行 request |
 | false | >1 | `RequestScheduler`；兼容 request 融合为一次完整 `forward()` |
-| true | 1 | `StepScheduler`；每个 tick 推进一个 request 的一个 denoise step |
+| true | 1 | `StepScheduler`；单请求分步推进，另查 chunk step grouping |
 | true | >1 | `StepScheduler`；兼容 request 共享 step wave，即 continuous batching |
 
 前两行在 engine 中同属 `REQUEST_BATCH`，后两行同属 `STEP_BATCH`。`max_num_seqs>1` 只是容量，
@@ -29,8 +35,7 @@ batching 设计页及两份用户指南已删除；迁移依赖 MkDocs redirects
 
 `step_execution=True`（serving：`--step-execution`）只对实现了
 `vllm_omni/diffusion/models/interface.py` 中**分段有状态合同**的 pipeline 生效；
-它是"作者实现合同 + 用户 opt-in 旋钮"的两层结构——给新 pipeline 加支持要按该
-接口实现，不要当成 runtime 配置随手打开。
+用户开关和上述自动启用路径都需要核对接口能力。给新 pipeline 加支持时先完成接口，再检查调度和分组。
 
 ## 两种 batching，别混
 
@@ -51,14 +56,22 @@ stable window 与 deadline 已归 `RequestScheduler`；见
 
 ## step capability 必须验证 grouped contract
 
-`supports_step_execution=True` 只证明四段 stateful contract（`prepare_encode`、
-`denoise_step(input_batch, *, states=...)`、`step_scheduler`、`post_decode`）存在，不证明
-`denoise_step` 能处理多个 state。Qwen-Image 支持 grouped step；HunyuanImage3 只有 resolved
+`models/interface.py::supports_step_execution` 接受两种协议。先区分状态推进的归属，再核对多请求支持。
+
+| 协议 | `prepare_encode` 与 `post_decode` 之间的推进方式 |
+|---|---|
+| `SupportsStepExecution` | `denoise_step(input_batch, *, states=...)` 产生预测，runner 分发后逐请求调用 `step_scheduler`。 |
+| `SupportsSamplingStep` 且 `denoise_step_updates_state=True` | `denoise_step` 自行更新 latents 和 step_index，返回全部活跃 request ID 到 None 或异常的映射。失败请求不推进，runner 不再调用 `step_scheduler`。 |
+
+`diffusion_model_runner.py` 优先处理已安装的 MixFusion driver；请求 MixFusion 而没有 driver 时直接报错。
+自更新分支需覆盖漏 ID、额外 ID、单请求失败与无重复推进。协议成立本身不证明能同时处理多个 state。
+
+Qwen-Image 支持 grouped step；HunyuanImage3 只有 resolved
 self-attention backend 为 `TORCH_SDPA` 时支持 grouped step；Helios 会拒绝 `len(states) != 1`，
 因此必须使用 `--step-execution --max-num-seqs 1`。新增 pipeline 不能只凭 capability flag
 宣称 continuous batching，须用两个重叠且兼容的真实请求覆盖 state 隔离、abort 与输出归属。
 
-step mode 当前拒绝所有 diffusion cache backend，但这不等于拒绝 inter-stage KV transfer：
+step mode 拒绝仍处于启用状态的 [diffusion cache backend](cache-acceleration.md)，但这不等于拒绝 inter-stage KV transfer：
 runner 对新 admission 先调用 `receive_multi_kv_cache_distributed()`，再 `prepare_encode()`，且有
 顺序测试。限制描述必须区分这两个机制。
 

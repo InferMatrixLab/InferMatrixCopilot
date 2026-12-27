@@ -1,7 +1,7 @@
 ---
-title: ACP 与 stdio 桥接 的职责、接口与配置
+title: "ACP 与 stdio 桥接 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,10 +10,12 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/ACP插件使用.md
 feature: "acp"
 entry_points: ["jiuwenswarm/acp/stdio_client.py"]
-source_globs: ["jiuwenswarm/acp/stdio_client.py", "jiuwenswarm/acp/*.py", "jiuwenswarm/agents/harness/common/tools/acp_chat/__init__.py", "jiuwenswarm/agents/harness/common/tools/acp_chat/tool.py", "jiuwenswarm/channels/acp/app_acp.py", "jiuwenswarm/gateway/channel_manager/protocol/acp/acp_connect.py", "scripts/run_gateway_acp.cmd", "scripts/run_gateway_acp.sh", "jiuwenswarm/agents/harness/common/tools/acp_output_tools.py", "jiuwenswarm/gateway/message_handler/message_handler.py", "jiuwenswarm/common/e2a/acp/session_updates.py", "jiuwenswarm/acp/cli.py", "jiuwenswarm/common/acp/stdio_client.py", "jiuwenswarm/acp/__init__.py", "jiuwenswarm/acp/subprocess_env.py", "jiuwenswarm/common/acp/subprocess_env.py", "jiuwenswarm/common/e2a/acp/acp_tool_updates.py", "jiuwenswarm/common/e2a/adapters.py", "jiuwenswarm/server/agent_ws_server.py"]
+source_globs: ["jiuwenswarm/acp/stdio_client.py", "jiuwenswarm/acp/*.py", "jiuwenswarm/agents/harness/common/tools/acp_chat/__init__.py", "jiuwenswarm/agents/harness/common/tools/acp_chat/tool.py", "jiuwenswarm/channels/acp/app_acp.py", "scripts/run_gateway_acp.cmd", "scripts/run_gateway_acp.sh", "jiuwenswarm/agents/harness/common/tools/acp_output_tools.py", "jiuwenswarm/acp/cli.py", "jiuwenswarm/common/acp/stdio_client.py", "jiuwenswarm/acp/__init__.py", "jiuwenswarm/acp/subprocess_env.py", "jiuwenswarm/common/acp/subprocess_env.py", "jiuwenswarm/server/agent_ws_server.py"]
 ---
 
 # ACP 与 stdio 桥接 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [stdio_client.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/acp/stdio_client.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

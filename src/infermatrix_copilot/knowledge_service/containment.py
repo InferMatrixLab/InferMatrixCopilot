@@ -326,6 +326,31 @@ def _context_paths(context):
 def _verify_context_documents(context, view):
     """Check issued resource hashes and excerpts against the pinned real files."""
     from .lifecycle import visible_text
+    # The SDK may replace a repeated entry/related excerpt with an exact
+    # reference. Its route must carry the same document and revision here,
+    # and walk() still verifies the route bytes against the pinned view.
+    routes = context.get("knowledge_routes")
+    routes = routes if isinstance(routes, (list, tuple)) else ()
+    supplied = {
+        doc["document_id"]: doc for route in routes
+        if isinstance(route, dict) and isinstance(doc := route.get("document"), dict)
+        and isinstance(doc.get("document_id"), str) and doc.get("excerpt") and doc.get("sha256")
+    }
+
+    def shared_reference(value, document):
+        source = supplied.get(document)
+        if not source or value != {**source, "excerpt": "", "truncated": True}:
+            return False
+        if any(isinstance(route, dict) and value is route.get("document") for route in routes):
+            return True
+        if value is context.get("knowledge_entry"):
+            return True
+        related = context.get("related_knowledge")
+        rows = related.get("documents") if isinstance(related, dict) else None
+        return isinstance(rows, (list, tuple)) and any(
+            isinstance(row, dict) and value is row.get("document") for row in rows
+        )
+
     def walk(value):
         if isinstance(value,dict):
             document = value.get("document_id")
@@ -336,7 +361,8 @@ def _verify_context_documents(context, view):
                     data = visible_text(data.decode("utf-8")).encode("utf-8")
                 if "sha256" in value and value["sha256"]!="sha256:"+hashlib.sha256(data).hexdigest():
                     raise ContainmentError("issued document digest does not match actual provider bytes")
-                if "excerpt" in value and value["excerpt"]!=data[:65536].decode("utf-8",errors="replace"):
+                if ("excerpt" in value and value["excerpt"] != data[:65536].decode("utf-8", errors="replace")
+                        and not shared_reference(value, document)):
                     raise ContainmentError("issued document excerpt does not match actual provider bytes")
                 if "content" in value:
                     offset = value.get("offset",0)

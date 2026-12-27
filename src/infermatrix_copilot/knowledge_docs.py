@@ -133,6 +133,8 @@ class KnowledgeDocs:
         limit = max(1, min(limit, 100))
         folded = query.casefold()
         terms = [t.casefold() for t in re.findall(r"[\w.-]+", query, re.UNICODE)]
+        # Prefer whole identifiers over incidental substrings (e.g. L2 in L20X).
+        boundary = re.compile(r"(?<![a-z0-9])" + re.escape(folded) + r"(?![a-z0-9])")
         hits: list[KnowledgeHit] = []
         seen_files: set[Path] = set()
         for scope in self.scopes:
@@ -160,13 +162,18 @@ class KnowledgeDocs:
                         score += 10
                     if path_match:
                         score += 5
+                    if exact and boundary.search(line_folded):
+                        score += 45
+                    if {"incidents", "history", "results", "_archive"}.intersection(target.parts):
+                        score -= 70
                     hits.append(KnowledgeHit(rel, lineno, line[:500], score))
         hits.sort(key=lambda h: (-h.score, h.path, h.line))
         return [hit.as_dict() for hit in hits[:limit]]
 
     def related(self, changed_files: list[str], *, query: str = "",
                 max_documents: int = 2, max_content_chars: int = 6000,
-                max_page_chars: int = 3000, max_changed_files: int | None = 100) -> dict:
+                max_page_chars: int = 3000, max_changed_files: int | None = 100,
+                excluded_prefixes: tuple[str, ...] = ()) -> dict:
         """Select at most two explanatory documents with 6k characters of prose.
 
         Source/entry-point matches outrank declared globs and description hints.
@@ -197,6 +204,8 @@ class KnowledgeDocs:
             try:
                 self._checked(path)  # corruption/stale policy still fails closed
             except HeldKnowledgeError:
+                continue
+            if excluded_prefixes and path.relative_to(self.root).as_posix().startswith(excluded_prefixes):
                 continue
             if path.stat().st_size > 524288:
                 continue

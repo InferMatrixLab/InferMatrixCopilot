@@ -1,9 +1,10 @@
 ---
 title: "GLM-Image 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, diffusion]
+entry_points: [vllm_omni/model_executor/models/glm_image/glm_image_ar.py, vllm_omni/diffusion/models/glm_image/pipeline_glm_image.py, vllm_omni/diffusion/models/glm_image/glm_image_transformer.py, vllm_omni/model_executor/stage_input_processors/glm_image.py, vllm_omni/model_executor/models/glm_image/pipeline.py, vllm_omni/deploy/glm_image.yaml]
 sources: [vllm_omni/model_executor/models/glm_image/glm_image_ar.py, vllm_omni/diffusion/models/glm_image/pipeline_glm_image.py, vllm_omni/diffusion/models/glm_image/glm_image_transformer.py, vllm_omni/model_executor/stage_input_processors/glm_image.py, vllm_omni/model_executor/models/glm_image/pipeline.py, vllm_omni/deploy/glm_image.yaml]
 ---
 

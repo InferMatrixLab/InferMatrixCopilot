@@ -1,10 +1,10 @@
 ---
 title: "请求输入合同"
 created: 2026-09-04
-updated: 2026-09-22
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #3805", "PR #5374", "PR #5885", "PR #6598", vllm_omni/data_entry_keys.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/entrypoints/openai/, vllm_omni/entrypoints/omni_base.py, vllm_omni/engine/orchestrator.py, vllm_omni/inputs/, tests/engine/test_async_omni_engine_input.py, tests/engine/test_orchestrator_error_handling.py, tests/entrypoints/test_omni_entrypoints.py, tests/entrypoints/openai_api/test_invalid_audio_speech.py, tests/entrypoints/openai_api/test_serving_speech.py, "PR #5181", "PR #6182", "PR #6963", "PR #4741", "PR #4167", "PR #7447", "PR #7459", "PR #7463", "PR #5691"]
+sources: ["PR #3805", "PR #5374", "PR #5885", "PR #6598", vllm_omni/data_entry_keys.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/entrypoints/openai/, vllm_omni/entrypoints/omni_base.py, vllm_omni/engine/orchestrator.py, vllm_omni/inputs/, tests/engine/test_async_omni_engine_input.py, tests/engine/test_orchestrator_error_handling.py, tests/entrypoints/test_omni_entrypoints.py, tests/entrypoints/openai_api/test_serving_speech.py, "PR #5181", "PR #6182", "PR #6963", "PR #4741", "PR #4167", "PR #7447", "PR #7459", "PR #7463", "PR #5691"]
 confidence: high
 ---
 

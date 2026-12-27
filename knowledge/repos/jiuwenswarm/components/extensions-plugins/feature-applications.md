@@ -1,7 +1,7 @@
 ---
-title: Application Plugin 与前端贡献 的职责、接口与配置
+title: "Application Plugin 与前端贡献 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -9,11 +9,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/extensions/application_host.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/application-plugins.md
 feature: "applications"
-entry_points: ["jiuwenswarm/extensions/application_host.py"]
-source_globs: ["jiuwenswarm/extensions/application_host.py", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/manifest.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/types.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/useApplicationPlugins.ts", "jiuwenswarm/extensions/sdk/application_plugin.py", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationTaskControls.tsx", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/taskProgressStore.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationPluginOutlet.tsx", "jiuwenswarm/channels/web/frontend/src/App.tsx"]
+entry_points: ["jiuwenswarm/extensions/app_market/app_market/market_service.py"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/applicationPlugins/manifest.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/types.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/useApplicationPlugins.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationTaskControls.tsx", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/taskProgressStore.ts", "jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationPluginOutlet.tsx", "jiuwenswarm/channels/web/frontend/src/App.tsx", "jiuwenswarm/extensions/app_market/app_market/market_service.py"]
 ---
 
 # Application Plugin 与前端贡献 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [market_service.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/extensions/app_market/app_market/market_service.py)。本仓库从应用市场服务核对实例管理。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

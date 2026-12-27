@@ -244,21 +244,19 @@ def _registry_entries(
     source: str,
     variable: str,
     path: str,
-    include_targets: bool,
-) -> dict[str, list[str]] | list[str]:
+    tuple_targets: bool,
+) -> dict[str, list[str]]:
     dictionary = _assigned_dict(source, variable, path)
     entries: dict[str, list[str]] = {}
-    keys: list[str] = []
     for key_node, value_node in zip(dictionary.keys, dictionary.values):
         if not isinstance(key_node, ast.Constant) or not isinstance(
             key_node.value, str
         ):
             raise ReleaseAuditError(f"{path}:{variable} has a non-string key")
         key = key_node.value
-        if key in keys:
+        if key in entries:
             raise ReleaseAuditError(f"{path}:{variable} has duplicate key {key!r}")
-        keys.append(key)
-        if include_targets:
+        if tuple_targets:
             try:
                 value = ast.literal_eval(value_node)
             except (ValueError, TypeError, SyntaxError) as exc:
@@ -274,7 +272,11 @@ def _registry_entries(
                     f"{path}:{variable}[{key!r}] is not a 3-string target tuple"
                 )
             entries[key] = list(value)
-    return dict(sorted(entries.items())) if include_targets else sorted(keys)
+        else:
+            # A stable key can switch from a fixed pipeline to a resolver.
+            # Record the target expression without importing upstream code.
+            entries[key] = [ast.unparse(value_node)]
+    return dict(sorted(entries.items()))
 
 
 def _fingerprint(value: Any) -> dict[str, int | str]:
@@ -292,12 +294,12 @@ def _fingerprint(value: Any) -> dict[str, int | str]:
 
 def snapshot_inventory(reader: GitSnapshotReader, commit: str) -> dict[str, Any]:
     inventories: dict[str, Any] = {}
-    for name, (path, variable, include_targets) in _REGISTRIES.items():
+    for name, (path, variable, tuple_targets) in _REGISTRIES.items():
         inventories[name] = _registry_entries(
             reader.read_text(commit, path),
             variable,
             path,
-            include_targets,
+            tuple_targets,
         )
     inventories["deploy_yamls"] = sorted(
         path

@@ -1,6 +1,20 @@
 # knowledge_service/ — provider curation components
 
-<!-- verified-against: 2026-10-29 -->
+<!-- verified-against: 2026-12-27 -->
+
+The default catalog admits up to 2,000 owner pages. The output budget remains
+bounded. Summaries prioritize the task's owners, filenames and identifiers.
+Identifier checks include split topics and declared rule pages outside the
+writable catalog, including YAML-quoted page types. Named model variants
+take precedence over shorter family names. Each proposal must satisfy its
+cited owners and model scope. Nested rule IDs outside code fences cannot
+supply evidence for the parent heading. Each proposed rule must cite its own evidence in the syntax
+used by the read-back check. An old page-level source alone does not prove
+that a particular rule was reviewed.
+
+For a shared Direct excerpt, issuance checks the redundant reference against
+the selected route and verifies the route bytes in the pinned snapshot.
+A missing route, empty canonical excerpt or different digest fails validation.
 
 Pinned source identities and depth markers accept full SHA-1 or SHA-256 Git
 commits. Evidence bodies, stored hashes and native approval semantics remain

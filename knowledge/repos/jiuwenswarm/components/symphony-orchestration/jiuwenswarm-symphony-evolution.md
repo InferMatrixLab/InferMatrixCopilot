@@ -1,7 +1,7 @@
 ---
-title: "Symphony 动态图谱演化（evolution）"
+title: "Symphony 动态图谱演化（evolution）（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -13,6 +13,8 @@ sources:
 ---
 
 # Symphony 动态图谱演化（evolution）
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 本模块把 Symphony 运行时事件（如计划结果、选中的技能、边的成败和失败归因）追加写入图谱目录下的 evolution 存储。它再把这些事件聚合成动态图谱 overlay，按边、节点、路径统计结果并计算运行时权重，供加载和查询状态使用。
 

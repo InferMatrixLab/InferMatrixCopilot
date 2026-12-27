@@ -1,9 +1,10 @@
 ---
 title: "Connector 与端口分配已修产品坑"
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, distributed]
+entry_points: [vllm_omni/engine/stage_engine_startup.py, vllm_omni/distributed/omni_connectors/connectors/mooncake_transfer_engine_connector.py]
 sources: ["vllm-omni-rebase-agent@122a9468:agent/skills/fix-mooncake-put-concurrency/SKILL.md", "vllm-omni-rebase-agent@122a9468:agent/skills/fix-mooncake-tcp-deserialize-leading-byte/SKILL.md", "vllm-omni-rebase-agent@122a9468:agent/skills/fix-omni-master-server-zmq-port-collision/SKILL.md"]
 ---
 

@@ -48,8 +48,8 @@ knowledge:
   # on-demand through doc_read/doc_search.
   briefing_docs_extra:
   - repos/vllm-omni/review/guides/maintainer-pattern-routing.md
-  # repo-specific review checklist injected (first 4k chars) into the Strict
-  # reviewer's system prompt — triggered checks distilled from maintainer
+  # repo-specific review checklist injected (first 8,000 chars) into the Strict
+  # reviewer's user prompt — triggered checks distilled from maintainer
   # review patterns; the page lives in the shared knowledge tree so Direct
   # and knowledge maintenance see the same source
   review_checklist: repos/vllm-omni/review/guides/strict-review-checklist.md
@@ -68,21 +68,23 @@ knowledge:
 # scoping) may only ever gain coverage here, never lose it.
 modules:
   worker_runner:
+    # Retain old scope prefixes for diffs spanning the worker migration.
     local_paths: [vllm_omni/worker/, vllm_omni/worker_v2/]
     upstream_paths: [vllm/v1/worker/]
-    test_paths: [tests/worker/, tests/worker_v2/, tests/diffusion/test_diffusion_worker.py, tests/e2e/features/custom_pipeline/, tests/e2e/online_serving/test_qwen3_tts_base.py, tests/entrypoints/test_omni_sleep_mode.py]
-    import_check: "from vllm_omni.worker.gpu_model_runner import *; from vllm_omni.worker.gpu_generation_model_runner import *; from vllm_omni.worker.gpu_ar_model_runner import *; from vllm_omni.worker.gpu_ar_worker import *; from vllm_omni.worker_v2.omni_ar_model_runner import *; from vllm_omni.worker_v2.omni_generation_model_runner import *; print('Worker/Runner imports OK')"
+    test_paths: [tests/worker/, tests/diffusion/test_diffusion_worker.py, tests/e2e/features/custom_pipeline/, tests/e2e/online_serving/test_qwen3_tts_base.py, tests/entrypoints/test_omni_sleep_mode.py]
+    import_check: "from vllm_omni.worker.omni_model_runner import *; from vllm_omni.worker.omni_generation_model_runner import *; from vllm_omni.worker.omni_ar_model_runner import *; from vllm_omni.worker.gpu_ar_worker import *; print('Worker/Runner imports OK')"
     wave: 1
     risk: high
   model_executor:
-    local_paths: [vllm_omni/model_executor/, vllm_omni/experimental/, vllm_omni/model_extras/, vllm_omni/transformers_utils/]
+    local_paths: [vllm_omni/model_executor/, vllm_omni/experimental/, vllm_omni/model_extras/, vllm_omni/transformers_utils/, vllm_omni/lora/, vllm_omni/cudagraph/]
     upstream_paths: [vllm/model_executor/]
     test_paths: [tests/model_executor/, tests/diffusion/, tests/e2e/offline_inference/]
     import_check: "from vllm_omni.model_executor.models.registry import *; print('Model Executor imports OK')"
     wave: 1
     risk: high
   input_output:
-    local_paths: [vllm_omni/inputs/, vllm_omni/outputs/, vllm_omni/utils/mm_outputs.py, vllm_omni/data_entry_keys.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/orchestrator.py, vllm_omni/engine/serialization.py, vllm_omni/engine/stage_init_utils.py, vllm_omni/engine/stage_engine_core_client.py, vllm_omni/engine/output_processor.py, vllm_omni/request.py]
+    # Parent maps retain engine/output_processor.py. Current implementation lives under outputs/.
+    local_paths: [vllm_omni/inputs/, vllm_omni/outputs/, vllm_omni/utils/mm_outputs.py, vllm_omni/data_entry_keys.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/orchestrator.py, vllm_omni/engine/serialization.py, vllm_omni/engine/stage_init_utils.py, vllm_omni/engine/stage_engine_core_client.py, vllm_omni/engine/output_processor.py, vllm_omni/request.py, vllm_omni/protocol/, vllm_omni/utils/]
     upstream_paths: [vllm/inputs/, vllm/renderers/, vllm/v1/engine/input_processor.py, vllm/v1/engine/output_processor.py, vllm/v1/request.py]
     test_paths: [tests/inputs/, tests/entrypoints/test_omni_new_request_data.py, tests/engine/test_async_omni_engine_input.py, tests/engine/test_omni_request_output.py]
     import_check: "from vllm_omni.inputs.data import *; from vllm_omni.inputs.preprocess import *; from vllm_omni.engine.async_omni_engine import AsyncOmniEngine; from vllm_omni.engine.orchestrator import Orchestrator; from vllm_omni.engine.serialization import serialize_additional_information; print('Input/Output imports OK')"
@@ -95,13 +97,13 @@ modules:
     wave: 1
     risk: high
   online_serving:
-    local_paths: [vllm_omni/entrypoints/, vllm_omni/engine/]
+    local_paths: [vllm_omni/entrypoints/, vllm_omni/engine/, vllm_omni/reasoning/, vllm_omni/watermarking/]
     upstream_paths: [vllm/entrypoints/]
     test_paths: [tests/entrypoints/test_async_omni.py, tests/entrypoints/test_async_omni_diffusion_config.py, tests/entrypoints/openai_api/]
     import_check: "from vllm_omni.entrypoints.omni import Omni; from vllm_omni.entrypoints.async_omni import AsyncOmni; from vllm_omni.entrypoints.openai.api_server import omni_run_server; from vllm_omni.entrypoints.openai.serving_speech import ServingSpeech; from vllm_omni.entrypoints.cli.serve import OmniServeCommand; print('Online Serving imports OK')"
     wave: 1
   model_config:
-    local_paths: [vllm_omni/config/, vllm_omni/deploy/, vllm_omni/engine/arg_utils.py]
+    local_paths: [vllm_omni/config/, vllm_omni/deploy/, vllm_omni/engine/arg_utils.py, vllm_omni/env_override.py]
     upstream_paths: [vllm/config/, vllm/engine/arg_utils.py]
     test_paths: [tests/entrypoints/test_stage_utils.py, tests/metrics/test_stats.py]
     import_check: "from vllm_omni.config.model import OmniModelConfig; from vllm_omni.engine.arg_utils import OmniEngineArgs; print('Model Config imports OK')"
@@ -147,7 +149,7 @@ modules:
     local_paths: [vllm_omni/quantization/]
     wave: 1
   runtime_patch:
-    local_paths: [vllm_omni/patch.py]
+    local_paths: [vllm_omni/patch.py, vllm_omni/__init__.py, vllm_omni/errors.py]
     test_paths: [tests/diffusion/test_inductor_divisibility_patch.py]
     wave: 1
     risk: high
@@ -166,7 +168,7 @@ modules:
     local_paths: [vllm_omni/tokenizers/]
     wave: 1
   metrics:
-    local_paths: [vllm_omni/metrics/]
+    local_paths: [vllm_omni/metrics/, vllm_omni/profiler/, vllm_omni/tracing.py]
     wave: 2
   benchmarks:
     local_paths: [benchmarks/, vllm_omni/benchmarks/, vllm_omni/entrypoints/cli/benchmark/]
@@ -175,7 +177,7 @@ modules:
     import_check: "from vllm_omni.benchmarks.serve import main; from vllm_omni.entrypoints.cli.benchmark.serve import OmniBenchmarkServingSubcommand; print('Benchmarks imports OK')"
     wave: 2
   fullduplex:
-    local_paths: [vllm_omni/clients/, vllm_omni/experimental/fullduplex/]
+    local_paths: [vllm_omni/clients/, vllm_omni/protocol/duplex/]
     test_paths: [tests/clients/, tests/benchmarks/duplex/, tests/e2e/features/fullduplex/]
     import_check: "from vllm_omni.clients.duplex import DuplexClient; print('Full-duplex client imports OK')"
     wave: 2
@@ -316,7 +318,7 @@ rebase:
       model_config: [tests/entrypoints/test_stage_utils.py, tests/metrics/test_stats.py]
       input_output: [tests/entrypoints/test_omni_new_request_data.py, tests/engine/, tests/engine/test_omni_request_output.py]
       scheduler: [tests/distributed/]
-      worker_runner: [tests/worker/, tests/worker_v2/, tests/diffusion/test_diffusion_worker.py, tests/e2e/features/custom_pipeline/]
+      worker_runner: [tests/worker/, tests/diffusion/test_diffusion_worker.py, tests/e2e/features/custom_pipeline/]
       model_executor: [tests/model_executor/, tests/diffusion/, tests/e2e/offline_inference/]
       online_serving: [tests/entrypoints/, tests/e2e/online_serving/]
       benchmarks: [tests/benchmarks/test_serve_cli.py]
@@ -377,7 +379,7 @@ rebase:
     curated:
       local_paths:
         input_output:
-          candidates: [vllm_omni/inputs/data.py, vllm_omni/inputs/preprocess.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/orchestrator.py, vllm_omni/engine/serialization.py, vllm_omni/engine/stage_init_utils.py, vllm_omni/engine/stage_engine_core_client.py, vllm_omni/engine/input_processor.py, vllm_omni/engine/output_processor.py, vllm_omni/request.py]
+          candidates: [vllm_omni/inputs/data.py, vllm_omni/inputs/preprocess.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/orchestrator.py, vllm_omni/engine/serialization.py, vllm_omni/engine/stage_init_utils.py, vllm_omni/engine/stage_engine_core_client.py, vllm_omni/engine/input_processor.py, vllm_omni/outputs/output_processor.py, vllm_omni/request.py]
           fallback: vllm_omni/inputs/data.py
         online_serving:
           candidates: [vllm_omni/entrypoints/omni_base.py, vllm_omni/entrypoints/omni.py, vllm_omni/entrypoints/async_omni.py, vllm_omni/entrypoints/async_omni_diffusion.py, vllm_omni/entrypoints/openai/api_server.py, vllm_omni/entrypoints/openai/serving_chat.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/entrypoints/openai/utils.py]

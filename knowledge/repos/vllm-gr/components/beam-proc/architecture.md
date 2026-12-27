@@ -1,7 +1,7 @@
 ---
-title: Rust BeamProc runtime architecture
+title: Historical Rust BeamProc runtime architecture
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-27'
 type: architecture
 tags:
 - vllm-gr
@@ -12,30 +12,32 @@ sources:
 - JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:rust/beam-proc/src/main.rs
 ---
 
-# Rust BeamProc runtime architecture
+# Historical Rust BeamProc runtime architecture
 
 ## Responsibilities and boundary
 
-Rust BeamProc process, worker queues, beam decisions, and the BP side of CE and API-server communication.
+Historical code at `a05103dc` only. The Rust tree is absent at `044eafd4`. For current reviews use [serving](../serving/architecture.md), [EngineCore](../engine-core/architecture.md) and [worker IPC](../model-runner/rules.md).
 
-## Source and entrypoints
+The old owner covered the Rust BeamProc process, worker queues, beam decisions, and the BP side of CE and API-server communication.
+
+## Historical entrypoints at `a05103dc`
 
 - `rust/beam-proc/src/worker/io_worker.rs`
 - `rust/beam-proc/src/worker/beam_worker.rs`
 - `rust/beam-proc/src/main.rs`
 
-## Data flow
+## Historical data flow
 
-The process owns worker and I/O managers. I/O decodes CE messages, dispatches them to beam workers and publishes plans or final results. CE replies and API-server final-result delivery are distinct channels. Changes to native CE transport must also inspect the live Python caller and the CE wire contract.
+In the former Rust process, I/O workers decoded CE messages and dispatched them to beam workers. The workers published plans or final results on separate CE reply and API-server delivery channels.
 
 ## Direct review map
 
-Read `rust/beam-proc/src/main.rs` for process startup and shutdown; `worker/io_worker.rs` for framing, worker routing and result delivery; `worker/beam_worker.rs` for beam state, selection and terminal output. Inspect the pinned `rust/Cargo.toml` and lockfile before using native dependency APIs. Review the enabled transport path and partial-startup cleanup separately from the default path.
+Historical code at `a05103dc` only. The Rust tree is absent at `044eafd4`. For current reviews use [serving](../serving/architecture.md), [EngineCore](../engine-core/architecture.md) and [worker IPC](../model-runner/rules.md).
 
-Focused tests: `tests/test_beamproc_scheduler_unit.py`.
+Follow `OnlineBeamSearchRequest` through `run_beam_search_async` and inspect `submit_gr_session` for batch admission.
 
-## Validation
+## Historical validation
 
-Use the target head's declared dependency versions and test selectors. Bind evidence to that head; a missing native build or incompatible environment is a validation gap.
+For changes based on the old tree, check the original Cargo manifest, lockfile, transport selection and partial startup cleanup at the reviewed revision. Record missing native build or test coverage as a validation gap.
 
 See the [owner entry](_index.md) and [component map](../_index.md) for neighboring boundaries.

@@ -4,19 +4,19 @@
 
 ## 先确认你在哪条路径上
 
-知识只由这三条路径更新。**目标仓库不会向本仓库提 PR** —— 它的 owner 走 `[Knowledge]`
-issue，由维护者转成第 3 条路径。
+先区分提案、校验和发布。目标仓库的维护者可提交 `[Knowledge]` issue，
+由本仓库维护者复核归属，再按人工路径处理。
 
-| 路径 | 触发 | 谁写 | 细则在哪 |
-|---|---|---|---|
-| **`imupdate`** | 上游发版或目录变化 | agent 产出、人工审核 | [发版漂移审计](../contributing/release-maintenance.md) |
-| **运行中的 agent** | 复盘、记录一条教训 | agent **只能提 candidate**，人工晋升 | [writing.md §2](writing.md) + `SPEC/memory/skills.md` |
-| **人工** | 维护者沉淀一条规则 | 维护者（可源自一条 `[Knowledge]` issue） | **本页以下全部内容** |
+| 路径 | 触发 | 落盘与审批 |
+|---|---|---|
+| 人工 | 维护者整理规则、拆页或修正 | 按下方流程提交 PR，核对证据与归属 |
+| 任务学习 | 已获授权的任务提供证据 | 学习服务生成候选，校验来源、作用域、唯一编号和写入前页面摘要。ReviewBot 导出的本地提案仍需后续审核 |
+| 增量服务 | 已订阅的合并 PR、运行经验或巡检 | `kb_service` 依据 adapter 的 `knowledge_lifecycle` 配置提取，经过校准、质量门、暂停与发布队列。配置允许自动合并不能证明已经发布 |
+| 历史提取 | 初始化阶段显式启用 PR 历史 | 在固定版本上分职责、分批提取，检查重复、已处理范围及未完成批次，按初始化发布流程审核 |
+| 发版同步 | 上游发版或目录变更 | `imupdate` 更新经核实的结构清单、路径与版本，语义和职责归属仍需人工核实。见[发版漂移审计](../contributing/release-maintenance.md) |
 
-**下面的「最短落盘流程」是第 3 条路径的流程。** 前两条各有自己的产出与门禁：
-`imupdate` 只更新机器已经证明的结构事实（release baseline、model catalog、source
-map、SHA pin、adapter manifest），不做 owner 归属判断，也不生成或改写规则；运行中的
-agent 只提 candidate。落盘位置和页型选择属于人工路径，两个校验器**三条路径共用**。
+运行中的 agent 只能提出经验候选。技能和记忆候选遵循 [写入规范](writing.md)。
+以下最短流程适用于人工路径。所有正式知识树变更都运行两个校验器。
 
 现行契约只有四样：本页、[contributing/](contributing/_index.md)、[SCHEMA.md](SCHEMA.md)
 和两个校验器。[知识重组计划](../archive/PLAN-knowledge-reorg.md) 是已归档的历史记录，

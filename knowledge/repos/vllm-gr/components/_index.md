@@ -1,7 +1,7 @@
 ---
 title: vLLM-GR component map
 created: '2026-09-30'
-updated: '2026-12-25'
+updated: '2026-12-27'
 type: index
 tags:
 - vllm-gr
@@ -23,8 +23,8 @@ Repository identity and supported versions belong to the [repository entry](../_
 
 | Task | Entry | Source scope |
 |---|---|---|
-| EngineCore beam scheduling | [engine-core](engine-core/_index.md) | `vllm_gr/v1/engine/` |
-| Rust BeamProc runtime | [beam-proc](beam-proc/_index.md) | `rust/beam-proc/` |
+| EngineCore beam scheduling | [engine-core](engine-core/_index.md) | `vllm_gr/v1/engine/`, `vllm_gr/v1/beam/`, `vllm_gr/v1/core/` |
+| Historical Rust BeamProc at `a05103dc` only | [beam-proc](beam-proc/_index.md) | `rust/beam-proc/` |
 | OpenAI beam serving | [serving](serving/_index.md) | `vllm_gr/entrypoints/` |
 | Beam attention runtime | [attention](attention/_index.md) | `vllm_gr/v1/attention/` |
 | Native packaging and validation | [packaging](packaging/_index.md) | `setup.py` |

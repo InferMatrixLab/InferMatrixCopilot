@@ -96,11 +96,9 @@ features:
   - jiuwenswarm/common/config.py
   - jiuwenswarm/common/utils.py
   - jiuwenswarm/debug_launcher.py
-  - jiuwenswarm/resources/agent/workspace/skills/delayed-restart-app/launch_delayed_restart.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/delayed-restart-app/launch_delayed_restart.py
   - jiuwenswarm/server/lifecycle.py
-  - jiuwenswarm/gateway/app_gateway.py
   - jiuwenswarm/gateway/__init__.py
-  - jiuwenswarm/gateway/channel_manager/channel_manager.py
   - scripts/harmony_entry.py
   - jiuwenswarm/common/process_supervision.py
   - jiuwenswarm/runtime/service.py
@@ -117,7 +115,6 @@ features:
   - jiuwenswarm/instance_manager/bootstrap.py
   - jiuwenswarm/instance_manager/*.py
   - jiuwenswarm/dotenv_early.py
-  - jiuwenswarm/gateway/app_gateway.py
   - jiuwenswarm/instance_manager/__init__.py
   - jiuwenswarm/instance_manager/config.py
   - jiuwenswarm/instance_manager/lock.py
@@ -161,7 +158,6 @@ features:
   - scripts/installer.iss
   - jiuwenswarm/common/version_source.py
   - jiuwenswarm/common/updater_restart_helper.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/app_web.py
   - jiuwenswarm/channels/web/frontend/src/components/UpdatePanel/index.tsx
   - jiuwenswarm/channels/web/frontend/src/App.tsx
@@ -179,9 +175,6 @@ features:
   - scripts/build-electron-exe.sh
   - scripts/*
   - Dockerfile.claw
-  - docker/Dockerfile.claw
-  - docker/Dockerfile.claw.base
-  - docker/Dockerfile.yr.rt.mgr
   - jiuwenswarm/channels/browser/frontend/eslint.config.js
   - jiuwenswarm/channels/browser/frontend/scripts/pack.js
   - jiuwenswarm/channels/browser/frontend/vite.config.ts
@@ -194,7 +187,7 @@ features:
   - scripts/build-electron-exe.ps1
   - scripts/build-exe.ps1
   - scripts/jiuwenswarm_exe_entry.py
-  - deploy/yuanrong/gateway_handler.sh
+  - deploy/adx/gateway_handler.sh
   - scripts/build-harmony.sh
   - scripts/build-harmony-hap.sh
   - scripts/nfs/setup_nfs_client.sh
@@ -209,27 +202,24 @@ features:
   - scripts/build_tui.py
   - packages/jiuwenswarm-tui/setup.py
   - packages/jiuwenswarm-tui/jiuwenswarm_tui/app.py
-  - deploy/yuanrong/web_handler.sh
+  - deploy/adx/web_handler.sh
   - scripts/installer.iss
   - scripts/jiuwenswarm.iss
-  - deploy/yuanrong/args_handler.sh
-  - deploy/yuanrong/check_handler.sh
-  - deploy/yuanrong/deploy.sh
-  - deploy/yuanrong/global_vars.sh
-  - deploy/yuanrong/jiuwenswarm_handler.sh
-  - deploy/yuanrong/envfile_handler.sh
-  - deploy/yuanrong/template_handler.sh
-  - deploy/yuanrong/cmd_handler.sh
-  - deploy/yuanrong/common.sh
+  - deploy/adx/args_handler.sh
+  - deploy/adx/check_handler.sh
+  - deploy/adx/deploy.sh
+  - deploy/adx/global_vars.sh
+  - deploy/adx/jiuwenswarm_handler.sh
+  - deploy/adx/envfile_handler.sh
+  - deploy/adx/template_handler.sh
+  - deploy/adx/cmd_handler.sh
+  - deploy/adx/common.sh
   docs:
   - docs/zh/desktop-electron-packaging.md
   page: repos/jiuwenswarm/components/packaging-deploy/feature-deployment.md
   entry_points:
   - scripts/build-electron-exe.sh
   - Dockerfile.claw
-  - docker/Dockerfile.claw
-  - docker/Dockerfile.claw.base
-  - docker/Dockerfile.yr.rt.mgr
 - id: process-cli
   title: 机器执行与本地 CLI
   owner: gateway-channels
@@ -279,8 +269,6 @@ features:
   - jiuwenswarm/cli/gateway_client.py
   - jiuwenswarm/channels/cli/events.py
   - jiuwenswarm/channels/cli/gateway_client.py
-  - jiuwenswarm/gateway/message_handler/prompts/__init__.py
-  - jiuwenswarm/gateway/message_handler/prompts/review_prompt.py
   docs:
   - docs/zh/命令行指令.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-cli.md
@@ -292,7 +280,6 @@ features:
   source_globs:
   - jiuwenswarm/channels/tui/frontend/src/index.ts
   - jiuwenswarm/channels/tui/*
-  - jiuwenswarm/gateway/routing/agent_request_timeout.py
   - jiuwenswarm/server/runtime/gateway_adapter/harmonyos_adapter.py
   - jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts
   - jiuwenswarm/server/runtime/gateway_adapter/memory_adapter.py
@@ -300,7 +287,6 @@ features:
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/memory.ts
   - jiuwenswarm/channels/tui/frontend/src/ui/memory-view.ts
   - jiuwenswarm/server/runtime/agent_adapter/statusline_setup_agent.py
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/chrome.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/collapse.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/color.ts
@@ -348,7 +334,6 @@ features:
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/keybindings.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/mcp.ts
   - jiuwenswarm/channels/tui/frontend/src/ui/components/messages/shared.ts
-  - jiuwenswarm/gateway/channel_manager/tui/tui_channel.py
   - jiuwenswarm/channels/tui/frontend/src/core/pasted-text.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/persist.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/plan.ts
@@ -414,8 +399,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/hooks/useWebSocket.ts
   - jiuwenswarm/channels/web/frontend/src/*
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/index.tsx
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
-  - jiuwenswarm/gateway/channel_manager/base.py
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/BeamSearchTree.css
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/BeamSearchTree.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/ChatPanel.css
@@ -435,8 +418,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/MarkdownRenderer/codeBlocks/fencedCode.ts
   - jiuwenswarm/channels/web/frontend/src/components/MarkdownRenderer/codeBlocks/registry.tsx
   - jiuwenswarm/channels/web/frontend/src/components/MarkdownRenderer/codeBlocks/types.ts
-  - jiuwenswarm/gateway/message_handler/command_parser/slash_command.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/imeComposition.ts
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/InlineQuestionCard.tsx
   - jiuwenswarm/channels/web/frontend/src/components/InteractionSlot/index.tsx
@@ -464,7 +445,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/primitives/markdown/highlight.ts
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/SkillTreePath.tsx
   - jiuwenswarm/channels/web/frontend/src/types/skillTree.ts
-  - jiuwenswarm/gateway/channel_manager/web/ws_connection_adapter.py
   - jiuwenswarm/channels/web/frontend/src/services/streamDeltaBatcher.ts
   - jiuwenswarm/channels/web/frontend/src/utils/svgDimensions.ts
   - jiuwenswarm/channels/web/frontend/src/components/MarkdownRenderer/diagrams/SvgDiagram.tsx
@@ -482,8 +462,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/utils/documentMessage.ts
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/VirtualTimeline.tsx
   - jiuwenswarm/channels/web/frontend/src/stores/sessionStore.ts
-  - jiuwenswarm/gateway/channel_manager/web/web_connect.py
-  - jiuwenswarm/gateway/channel_manager/web/web_channel_app.py
   - jiuwenswarm/channels/web/frontend/src/stores/chatStore.ts
   - jiuwenswarm/channels/web/frontend/src/utils/writeClipboard.ts
   - jiuwenswarm/channels/web/frontend/src/features/contextUsage/contextUsageCategories.ts
@@ -492,7 +470,6 @@ features:
   - jiuwenswarm/channels/web/app_web.py
   - jiuwenswarm/channels/web/frontend/src/features/chatTimeline/buildTurnTimeline.ts
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/primitives/markdown/MarkdownText.tsx
-  - jiuwenswarm/channels/web/file_picker.py
   - jiuwenswarm/channels/web/frontend/src/stores/pendingQuestionQueue.ts
   - jiuwenswarm/channels/web/frontend/src/App.tsx
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/SingleAgentSurface.tsx
@@ -513,7 +490,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/services/webClient.ts
   - jiuwenswarm/channels/browser/frontend/src/webview/chat.html
   - jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py
-  - jiuwenswarm/gateway/routing/base_ws_channel.py
   - jiuwenswarm/channels/web/frontend/src/utils/wsEventDedup.ts
   - jiuwenswarm/channels/web/frontend/src/types/websocket.ts
   docs:
@@ -598,7 +574,6 @@ features:
   - jiuwenswarm/server/runtime/session/session_archive.py
   - jiuwenswarm/channels/web/frontend/src/features/workspace/archivedTaskGrouping.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/archivedTasks/useArchivedTaskLists.ts
-  - jiuwenswarm/common/cleanup.py
   - jiuwenswarm/channels/browser/frontend/src/background/SessionManager.ts
   - jiuwenswarm/channels/browser/frontend/src/sidepanel/index.ts
   - jiuwenswarm/channels/browser/frontend/src/sidepanel/sidepanel.html
@@ -618,7 +593,6 @@ features:
   - jiuwenswarm/server/control/repositories/session_repository.py
   - jiuwenswarm/server/control/session_service.py
   - jiuwenswarm/channels/web/frontend/src/features/code-mode/gitClient.ts
-  - jiuwenswarm/gateway/app_gateway.py
   - jiuwenswarm/common/utils.py
   - jiuwenswarm/common/git_safe_directory.py
   - jiuwenswarm/server/runtime/session/session_history.py
@@ -629,14 +603,12 @@ features:
   - jiuwenswarm/server/front/router.py
   - jiuwenswarm/server/wire_truncate.py
   - jiuwenswarm/channels/ide/packages/vscode-extension/src/ui/ChatPanel.ts
-  - jiuwenswarm/gateway/im_pipeline/im_session_input.py
   - jiuwenswarm/server/runtime/session/session_metadata.py
   - jiuwenswarm/agents/harness/common/session_ops_service.py
   - jiuwenswarm/channels/web/frontend/src/multi-session/state/newConversationLifecycle.ts
   - jiuwenswarm/channels/web/frontend/src/multi-session/state/newConversationPreviousSession.ts
   - jiuwenswarm/channels/web/frontend/src/multi-session/state/newConversationProject.ts
   - jiuwenswarm/server/runtime/offline_session_cleanup.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/channels/process_cli/app.py
   - jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts
@@ -662,14 +634,12 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/SessionsPanel/index.tsx
   - jiuwenswarm/server/runtime/session/session_info.py
   - jiuwenswarm/server/runtime/session/lifecycle.py
-  - jiuwenswarm/gateway/routing/session_map.py
   - jiuwenswarm/server/runtime/session/model_selection_store.py
   - jiuwenswarm/server/runtime/session/session_rename.py
   - jiuwenswarm/server/runtime/agent_manager.py
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/ProjectArchiveDialog.tsx
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/projectArchiveModel.ts
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/useSidebarMenu.tsx
-  - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/ProjectCreateMenu.tsx
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/projectCreateErrors.ts
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/SidebarActionMenu.tsx
   - jiuwenswarm/channels/web/frontend/src/multi-session/sidebar/SidebarMenu.tsx
@@ -683,14 +653,12 @@ features:
   - jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/resume.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/rewind.ts
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/sessions.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/archivedTasks/ArchivedTasksSettings.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/archivedTasks/definition.ts
   - jiuwenswarm/channels/web/frontend/src/features/historyPagination.ts
   - jiuwenswarm/channels/web/frontend/src/App.tsx
   - jiuwenswarm/channels/web/frontend/src/features/historyRecordReassembler.ts
-  - jiuwenswarm/gateway/channel_manager/web/lifecycle_handlers.py
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/index.tsx
   - jiuwenswarm/channels/web/frontend/src/multi-session/dialogs/Dialogs.tsx
   - jiuwenswarm/channels/web/frontend/src/multi-session/dialogs/dialogs.css
@@ -700,7 +668,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/stores/workspaceStore.ts
   - jiuwenswarm/channels/browser/frontend/src/webview/chat.html
   - jiuwenswarm/channels/web/frontend/src/features/workspace/workModeStorage.ts
-  - jiuwenswarm/common/work_mode.py
   docs:
   - docs/zh/项目与会话管理.md
   - .doc_project_maintainer/project/flows/agentserver-history-stream.md
@@ -724,7 +691,6 @@ features:
   owner: agent-server-runtime
   source_globs:
   - jiuwenswarm/runtime/mode_catalog.py
-  - jiuwenswarm/common/mode_matrix.py
   - jiuwenswarm/server/runtime/agent_adapter/*.py
   - jiuwenswarm/server/runtime/agent_manager.py
   - jiuwenswarm/runtime/request.py
@@ -732,7 +698,6 @@ features:
   - jiuwenswarm/agents/harness/code/rails/code_confirm_interrupt_rail.py
   - jiuwenswarm/channels/web/frontend/src/features/code-mode/gitPublishState.ts
   - jiuwenswarm/channels/web/frontend/src/features/planMode/wireMode.ts
-  - jiuwenswarm/server/runtime/tenant_agent_pool.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/mode.ts
   - jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts
   - jiuwenswarm/channels/tui/frontend/src/core/event-handlers.ts
@@ -750,14 +715,12 @@ features:
   page: repos/jiuwenswarm/components/agent-server-runtime/feature-modes.md
   entry_points:
   - jiuwenswarm/runtime/mode_catalog.py
-  - jiuwenswarm/common/mode_matrix.py
 - id: team
   title: 多智能体团队协作
   owner: agents-team
   source_globs:
   - jiuwenswarm/agents/harness/team/team_manager.py
   - jiuwenswarm/agents/harness/team/*.py
-  - jiuwenswarm/agents/swarm/agent_group.py
   - jiuwenswarm/server/runtime/extension_package_manager.py
   - jiuwenswarm/agents/harness/team/bootstrap.py
   - jiuwenswarm/common/config.py
@@ -802,7 +765,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/stores/sessionStore.ts
   - jiuwenswarm/channels/web/frontend/src/components/teamArea/ProcessListCard.tsx
   - jiuwenswarm/channels/web/frontend/src/stores/teamTaskNormalize.ts
-  - jiuwenswarm/channels/web/frontend/src/features/teamTaskProgressBaseline.ts
   docs:
   - docs/zh/AgentTeam.md
   page: repos/jiuwenswarm/components/agents-team/feature-team.md
@@ -827,9 +789,7 @@ features:
   source_globs:
   - jiuwenswarm/agents/harness/team/team_manager.py
   - jiuwenswarm/agents/harness/team/*
-  - jiuwenswarm/gateway/routing/session_sharing.py
   - jiuwenswarm/server/runtime/agent_adapter/team_helpers.py
-  - jiuwenswarm/gateway/message_handler/join_exit_handlers.py
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/index.tsx
   docs:
   - docs/zh/AgentTeam人类成员联机协作.md
@@ -936,9 +896,6 @@ features:
   source_globs:
   - jiuwenswarm/agents/harness/code/rails/code_task_planning_rail.py
   - jiuwenswarm/agents/harness/common/*
-  - jiuwenswarm/agents/harness/code/prompt/code_todo_tool_prompts.py
-  - jiuwenswarm/agents/harness/code/tools/__init__.py
-  - jiuwenswarm/agents/harness/code/tools/code_todo_tools.py
   - jiuwenswarm/channels/web/frontend/src/components/MemberTaskDrawer/index.tsx
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/channels/web/frontend/src/components/TodoList/TodoItem.tsx
@@ -953,7 +910,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/AgentPanel/FileViewer.tsx
   - jiuwenswarm/channels/web/frontend/src/types/todo.ts
   - jiuwenswarm/agents/harness/common/tools/todo_toolkits.py
-  - jiuwenswarm/agents/harness/common/tools/todo_compat.py
   - jiuwenswarm/channels/tui/frontend/src/ui/components/todo-list.ts
   - jiuwenswarm/channels/tui/frontend/src/app-state.ts
   - jiuwenswarm/channels/web/frontend/src/components/teamArea/index.tsx
@@ -1005,10 +961,10 @@ features:
   - jiuwenswarm/server/runtime/skill/skills_multipart_http.py
   - jiuwenswarm/server/runtime/skill/skillpack.py
   - jiuwenswarm/common/utils.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/md_parser.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/md_parser.py
   - jiuwenswarm/channels/web/frontend/src/utils/skillNetUrl.ts
   - jiuwenswarm/channels/web/frontend/src/utils/mySkills.ts
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/sync-runtime-skill.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/sync-runtime-skill.js
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/server/runtime/skill/archive_store.py
   - jiuwenswarm/server/runtime/skill/skill_content_images.py
@@ -1026,7 +982,7 @@ features:
   - jiuwenswarm/agents/swarm/providers/member_rails.py
   - jiuwenswarm/agents/harness/team/rails/team_member_skill_toolkit_rail.py
   - jiuwenswarm/agents/harness/team/rails/team_skill_library_reload_rail.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/url_safety.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/url_safety.py
   - jiuwenswarm/channels/web/frontend/src/components/SkillPanel/index.tsx
   - jiuwenswarm/channels/web/app_web.py
   - jiuwenswarm/channels/browser/frontend/src/webview/chat.html
@@ -1045,7 +1001,7 @@ features:
   - jiuwenswarm/agents/swarm/*
   - jiuwenswarm/agents/swarm/config_specs.py
   - jiuwenswarm/agents/swarm/providers/tools.py
-  - jiuwenswarm/resources/agent/workspace/skills/swarmskill-creator/scripts/validate_swarmskill.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/swarmskill-creator/scripts/validate_swarmskill.py
   - jiuwenswarm/server/runtime/agent_adapter/team_helpers.py
   - jiuwenswarm/agents/harness/team/rails/team_skill_storage_policy_rail.py
   docs:
@@ -1060,7 +1016,6 @@ features:
   source_globs:
   - jiuwenswarm/server/runtime/marketplace/hub_client.py
   - jiuwenswarm/server/runtime/marketplace/*
-  - jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublication.ts
   - jiuwenswarm/channels/web/frontend/src/components/AssetPublishDrawer/index.tsx
   - jiuwenswarm/channels/web/frontend/src/components/AssetPublishDrawer/style.css
   - jiuwenswarm/channels/web/frontend/src/services/assetPublishApi.ts
@@ -1083,7 +1038,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/marketplace/CatalogCacheNotice.tsx
   - jiuwenswarm/channels/web/frontend/src/components/marketplace/InstallationFilterSelect.tsx
   - jiuwenswarm/channels/web/frontend/src/components/marketplace/MarketplaceSurface.tsx
-  - jiuwenswarm/channels/web/frontend/src/components/marketplace/PublicationDetailStatus.tsx
   - jiuwenswarm/server/runtime/marketplace/asset_package_builder.py
   - jiuwenswarm/channels/web/frontend/src/features/OnlineSkillSearchPanel/index.tsx
   - jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useHubMarketplace.ts
@@ -1104,8 +1058,6 @@ features:
   source_globs:
   - jiuwenswarm/server/runtime/agent_adapter/evolution_helpers.py
   - jiuwenswarm/agents/harness/common/rails/*
-  - jiuwenswarm/gateway/message_handler/evolution_approval.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/evolution-status.ts
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/runtime/evolution.py
@@ -1125,8 +1077,8 @@ features:
   title: Symphony 检索与图谱编排
   owner: symphony-orchestration
   source_globs:
-  - jiuwenswarm/symphony/service.py
-  - jiuwenswarm/symphony/*.py
+  - jiuwenswarm/runtime/symphony/service.py
+  - jiuwenswarm/runtime/symphony/*.py
   - jiuwenswarm/agents/harness/common/rails/skill_retrieval_prompt_rail.py
   - jiuwenswarm/server/runtime/skill/skill_manager.py
   - jiuwenswarm/channels/web/frontend/src/components/SkillGraphPanel/index.tsx
@@ -1139,28 +1091,21 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/SkillPanel/useRetrievalIndexBuild.ts
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/agents/swarm/providers/evolution_rails.py
-  - jiuwenswarm/symphony/build.py
-  - jiuwenswarm/symphony/adapter.py
-  - jiuwenswarm/symphony/experience.py
+  - jiuwenswarm/runtime/symphony/build.py
+  - jiuwenswarm/runtime/symphony/adapter.py
+  - jiuwenswarm/runtime/symphony/experience.py
   - jiuwenswarm/agents/harness/common/rails/symphony/orchestration_rail.py
-  - jiuwenswarm/symphony/graph_state.py
-  - jiuwenswarm/symphony/graph_storage.py
-  - jiuwenswarm/symphony/llm.py
-  - jiuwenswarm/symphony/shared/llm_payload.py
+  - jiuwenswarm/runtime/symphony/graph_storage.py
+  - jiuwenswarm/runtime/symphony/llm.py
   - jiuwenswarm/agents/harness/common/rails/symphony/__init__.py
-  - jiuwenswarm/symphony/shared/rich_compat.py
-  - jiuwenswarm/symphony/shared/__init__.py
-  - jiuwenswarm/symphony/shared/storage.py
   - jiuwenswarm/agents/harness/common/tools/symphony_toolkits.py
-  - jiuwenswarm/symphony/skill_retrieval/__init__.py
-  - jiuwenswarm/symphony/skill_retrieval/runtime.py
-  - jiuwenswarm/symphony/shared/profiling.py
-  - jiuwenswarm/symphony/shared/tags.py
+  - jiuwenswarm/runtime/symphony/skill_retrieval/__init__.py
+  - jiuwenswarm/runtime/symphony/skill_retrieval/runtime.py
   docs:
   - docs/zh/Symphony-技能编排与分发.md
   page: repos/jiuwenswarm/components/symphony-orchestration/feature-symphony.md
   entry_points:
-  - jiuwenswarm/symphony/service.py
+  - jiuwenswarm/runtime/symphony/service.py
 - id: auto-harness
   title: Auto Harness 评测优化
   owner: auto-harness
@@ -1225,7 +1170,6 @@ features:
   - jiuwenswarm/agents/harness/common/rsi/harness_activation.py
   - jiuwenswarm/agents/harness/common/rsi/*
   - jiuwenswarm/agents/harness/common/auto_harness/service.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/agents/harness/common/rsi/plugin_catalog.py
   - jiuwenswarm/channels/web/frontend/src/features/rsi/rsiApi.ts
   docs:
@@ -1257,12 +1201,11 @@ features:
   - jiuwenswarm/agents/harness/common/memory/external_memory_config.py
   - jiuwenswarm/agents/harness/common/memory/external_memory_builder.py
   - jiuwenswarm/agents/harness/common/memory/forbidden.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/memory_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/memory_collector.py
   - jiuwenswarm/agents/harness/common/memory/embeddings.py
   - jiuwenswarm/agents/harness/common/tools/memory_tools.py
   - jiuwenswarm/common/config.py
   - jiuwenswarm/agents/harness/common/rails/memory_forbidden_rail.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/agents/harness/common/memory/internal.py
   - jiuwenswarm/agents/harness/common/memory/config.py
   - jiuwenswarm/agents/harness/common/memory/__init__.py
@@ -1380,7 +1323,6 @@ features:
   - jiuwenswarm/agents/harness/common/rails/permissions/permissions_config_rpc.py
   - jiuwenswarm/agents/harness/common/rails/permissions/permissions_persist.py
   - jiuwenswarm/server/runtime/agent_manager.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/agents/harness/common/rails/permissions/protected_paths.py
   - jiuwenswarm/agents/harness/common/rails/permissions/_auto_permission/readonly_tool_bindings.py
   - jiuwenswarm/agents/harness/common/rails/permissions/auto_reviewer.py
@@ -1397,9 +1339,7 @@ features:
   - jiuwenswarm/agents/harness/common/rails/permissions/root_permission_queue.py
   - jiuwenswarm/agents/harness/common/rails/permissions/root_permission_queue_rail.py
   - jiuwenswarm/runtime/permission_catalog.py
-  - jiuwenswarm/agents/harness/common/rails/permissions/send_file_approval_scope.py
   - jiuwenswarm/agents/harness/common/rails/permissions/send_file_path_guard.py
-  - jiuwenswarm/agents/harness/common/rails/permissions/session_deny.py
   - jiuwenswarm/server/runtime/agent_adapter/permission_runtime_state.py
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/agents/harness/common/tools/bash_tool_safety.py
@@ -1427,22 +1367,9 @@ features:
   title: 生命周期 Hooks 与扩展
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/manager.py
   - jiuwenswarm/extensions/*.py
-  - jiuwenswarm/extensions/callback_compat.py
-  - jiuwenswarm/extensions/loader.py
-  - jiuwenswarm/extensions/registry.py
-  - jiuwenswarm/extensions/sdk/agent_server_client.py
-  - jiuwenswarm/extensions/sdk/base.py
-  - jiuwenswarm/extensions/sdk/crypto_utility.py
-  - jiuwenswarm/extensions/sdk/third_agent.py
-  - jiuwenswarm/extensions/types.py
   - jiuwenswarm/extensions/sdk/__init__.py
   - jiuwenswarm/extensions/__init__.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/extensions/hook_event.py
-  - jiuwenswarm/extensions/hooks_context.py
-  - jiuwenswarm/gateway/hooks/handler.py
   - jiuwenswarm/server/hooks/executor.py
   - jiuwenswarm/common/hooks_config.py
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
@@ -1453,51 +1380,44 @@ features:
   - docs/zh/Slash命令表.md
   page: repos/jiuwenswarm/components/extensions-plugins/feature-hooks.md
   entry_points:
-  - jiuwenswarm/extensions/manager.py
+  - jiuwenswarm/server/hooks/executor.py
+  - jiuwenswarm/common/hooks_config.py
 - id: applications
   title: Application Plugin 与前端贡献
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/application_host.py
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/manifest.ts
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/types.ts
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/useApplicationPlugins.ts
-  - jiuwenswarm/extensions/sdk/application_plugin.py
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationTaskControls.tsx
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/taskProgressStore.ts
   - jiuwenswarm/channels/web/frontend/src/applicationPlugins/ApplicationPluginOutlet.tsx
   - jiuwenswarm/channels/web/frontend/src/App.tsx
+  - jiuwenswarm/extensions/app_market/app_market/market_service.py
   docs:
   - docs/zh/application-plugins.md
   page: repos/jiuwenswarm/components/extensions-plugins/feature-applications.md
   entry_points:
-  - jiuwenswarm/extensions/application_host.py
+  - jiuwenswarm/extensions/app_market/app_market/market_service.py
 - id: video-duplex
   title: 音视频双工扩展
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py
+  - jiuwenswarm/server/runtime/video_task/rail.py
   - jiuwenswarm/extensions/video_duplex/*
   - jiuwenswarm/extensions/video_duplex/backend/video_search.py
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/index.tsx
   - jiuwenswarm/extensions/video_duplex/backend/video_live.py
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiPromptLifecycle.ts
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiProvider.ts
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiToolContext.ts
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiVoice.ts
-  - jiuwenswarm/extensions/video_duplex/backend/joyai_provider.py
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniProtocol.ts
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniSession.ts
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniTools.ts
+  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/realtimeTools.ts
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/videoSource.ts
-  - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/searchPresentation.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/VideoDuplexModelSettings.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts
   - jiuwenswarm/extensions/video_duplex/frontend/index.tsx
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/types.ts
-  - jiuwenswarm/extensions/video_duplex/backend/video_files.py
-  - jiuwenswarm/extensions/video_duplex/backend/tasks/server_adapter.py
+  - jiuwenswarm/server/runtime/video_task/files.py
   - jiuwenswarm/extensions/video_duplex/backend/tasks/store.py
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/replyLanguage.ts
   - jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/taskPrompts.ts
@@ -1505,47 +1425,14 @@ features:
   - docs/zh/application-plugins.md
   page: repos/jiuwenswarm/components/extensions-plugins/feature-video-duplex.md
   entry_points:
-  - jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py
+  - jiuwenswarm/server/runtime/video_task/rail.py
 - id: e2a
   title: E2A 统一请求响应协议
   owner: protocols
   source_globs:
-  - jiuwenswarm/common/e2a/models.py
-  - jiuwenswarm/common/e2a/*.py
-  - jiuwenswarm/common/e2a/adapters.py
-  - jiuwenswarm/gateway/routing/agent_http_bridge.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/common/client/agent_client.py
-  - jiuwenswarm/gateway/routing/agent_client.py
-  - jiuwenswarm/server/gateway_push/__init__.py
-  - jiuwenswarm/server/gateway_push/transport.py
-  - jiuwenswarm/server/gateway_push/wire.py
-  - jiuwenswarm/server/agent_ws_server.py
-  - jiuwenswarm/server/runtime/agent_adapter/interface.py
-  - jiuwenswarm/server/utils/utils.py
-  - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
+  - jiuwenswarm/common/e2a/request_wire.py
   - jiuwenswarm/common/e2a/agent_compat.py
-  - jiuwenswarm/common/e2a/gateway_normalize.py
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
-  - jiuwenswarm/common/e2a/constants.py
-  - jiuwenswarm/gateway/channel_manager/protocol/acp/acp_connect.py
-  - jiuwenswarm/common/e2a/wire_codec.py
-  - jiuwenswarm/server/front/connection.py
-  - jiuwenswarm/server/front/event_forwarder.py
-  - jiuwenswarm/server/front/router.py
-  - jiuwenswarm/server/front/protocol.py
-  - jiuwenswarm/server/runtime/gateway_adapter/__init__.py
-  - jiuwenswarm/server/runtime/gateway_adapter/base.py
-  - jiuwenswarm/gateway/app_gateway.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
-  - jiuwenswarm/channels/ide/packages/vscode-extension/src/ui/ChatPanel.ts
-  - jiuwenswarm/channels/ide/packages/vscode-extension/src/client/SessionManager.ts
-  - jiuwenswarm/server/utils/stream_utils.py
-  - jiuwenswarm/common/protocol_ids.py
-  - jiuwenswarm/server/runtime/session/session_metadata.py
-  - jiuwenswarm/common/ws_diagnostics.py
-  - jiuwenswarm/common/ws_limits.py
-  - jiuwenswarm/server/ws_send.py
+  - jiuwenswarm/common/e2a/__init__.py
   docs:
   - docs/zh/E2A-protocol.md
   - .doc_project_maintainer/project/flows/agentserver-server-push.md
@@ -1554,19 +1441,18 @@ features:
   - .doc_project_maintainer/code/jiuwenswarm/server/agent_ws_server.py/Class AgentWebSocketServer/AgentWebSocketServer._handle_message/risks.md
   page: repos/jiuwenswarm/components/protocols/feature-e2a.md
   entry_points:
-  - jiuwenswarm/common/e2a/models.py
+  - jiuwenswarm/common/e2a/request_wire.py
+  - jiuwenswarm/common/e2a/agent_compat.py
 - id: a2a
   title: A2A 接入与 AgentCard
   owner: protocols
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/protocol/a2a/a2a_connect.py
-  - jiuwenswarm/gateway/channel_manager/protocol/a2a/*.py
-  - jiuwenswarm/gateway/app_gateway.py
+  - jiuwenswarm/agents/harness/team/a2x/client/client.py
   docs:
   - docs/zh/A2A.md
   page: repos/jiuwenswarm/components/protocols/feature-a2a.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/protocol/a2a/a2a_connect.py
+  - jiuwenswarm/agents/harness/team/a2x/client/client.py
 - id: acp
   title: ACP 与 stdio 桥接
   owner: protocols
@@ -1576,19 +1462,14 @@ features:
   - jiuwenswarm/agents/harness/common/tools/acp_chat/__init__.py
   - jiuwenswarm/agents/harness/common/tools/acp_chat/tool.py
   - jiuwenswarm/channels/acp/app_acp.py
-  - jiuwenswarm/gateway/channel_manager/protocol/acp/acp_connect.py
   - scripts/run_gateway_acp.cmd
   - scripts/run_gateway_acp.sh
   - jiuwenswarm/agents/harness/common/tools/acp_output_tools.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/common/e2a/acp/session_updates.py
   - jiuwenswarm/acp/cli.py
   - jiuwenswarm/common/acp/stdio_client.py
   - jiuwenswarm/acp/__init__.py
   - jiuwenswarm/acp/subprocess_env.py
   - jiuwenswarm/common/acp/subprocess_env.py
-  - jiuwenswarm/common/e2a/acp/acp_tool_updates.py
-  - jiuwenswarm/common/e2a/adapters.py
   - jiuwenswarm/server/agent_ws_server.py
   docs:
   - docs/zh/ACP插件使用.md
@@ -1601,24 +1482,16 @@ features:
   title: SSH 频道与远程终端
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/ssh_connect.py
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/*.py
   - jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py
   - jiuwenswarm/extensions/agentos/auth/ssh_key_issuer.py
   - jiuwenswarm/extensions/agentos/auth/ssh_key_registry.py
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
-  - jiuwenswarm/extensions/agentos/agentos_router/ssh_relay.py
   - jiuwenswarm/extensions/agentos/auth/common.py
   - jiuwenswarm/extensions/agentos/auth/credential_authenticator.py
-  - jiuwenswarm/gateway/app_gateway.py
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/__init__.py
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/config.py
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/server.py
   docs:
   - docs/zh/频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-ssh.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/protocol/ssh/ssh_connect.py
+  - jiuwenswarm/extensions/agentos/auth/ssh_authenticator.py
 - id: a2ui
   title: A2UI 生成式界面
   owner: a2ui
@@ -1661,28 +1534,26 @@ features:
   owner: agents-team
   source_globs:
   - jiuwenswarm/agents/swarm/browser_runtime.py
-  - jiuwenswarm/agents/harness/common/browser_config.py
   - jiuwenswarm/agents/harness/common/*
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/navigate.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/navigate.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/browser/definition.ts
   - jiuwenswarm/agents/harness/common/tools/browser_timeout_policy.py
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/ensure_browser.py
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/lib/cdp_client.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/ensure_browser.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/lib/cdp_client.py
   - scripts/verify_playwright_mcp_offline.py
   - jiuwenswarm/common/playwright_mcp_runtime.py
   - scripts/update_playwright_mcp_runtime.py
   - jiuwenswarm/agents/swarm/config_specs.py
   - jiuwenswarm/agents/swarm/providers/code_subagents.py
-  - jiuwenswarm/server/runtime/agent_adapter/trusted_web_search.py
   - jiuwenswarm/channels/web/frontend/src/features/browserAgentActivity.ts
   - jiuwenswarm/agents/harness/common/tools/web_fetch_tools.py
+  - jiuwenswarm/common/browser_config.py
   docs:
   - docs/zh/浏览器.md
   page: repos/jiuwenswarm/components/agents-team/feature-browser-tools.md
   entry_points:
   - jiuwenswarm/agents/swarm/browser_runtime.py
-  - jiuwenswarm/agents/harness/common/browser_config.py
+  - jiuwenswarm/common/browser_config.py
 - id: browser-client
   title: Chromium 浏览器扩展
   owner: browser-client
@@ -1869,10 +1740,9 @@ features:
   - jiuwenswarm/llm_sse_patch.py
   - jiuwenswarm/common/auth/model_catalog.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/FreeModelSettingsDialog.tsx
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/validate_config.py
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/config_writer.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/validate_config.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/config_writer.py
   - jiuwenswarm/server/runtime/model_compiler_adapter.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/modelAdapters.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/modelValidation.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/modelListOperations.ts
@@ -1880,14 +1750,12 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/ModelProviderIcon/index.tsx
   - jiuwenswarm/channels/web/frontend/src/assets/providers/index.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/modelReasoning.ts
-  - jiuwenswarm/common/model_selection.py
   - jiuwenswarm/common/model_errors.py
   - jiuwenswarm/common/model_migration.py
   - jiuwenswarm/server/runtime/model_routing_registry.py
   - jiuwenswarm/channels/web/frontend/src/features/modelSetupGuide/ModelSetupGuide.css
   - jiuwenswarm/channels/web/frontend/src/features/modelSetupGuide/ModelSetupGuide.tsx
   - jiuwenswarm/channels/web/frontend/src/features/modelSetupGuide/modelSetupGuideState.ts
-  - jiuwenswarm/common/model_vendor_registry.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/definition.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/index.ts
   - jiuwenswarm/common/openrouter_attribution.py
@@ -1924,7 +1792,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/ModelProviderSelect.tsx
   - jiuwenswarm/channels/web/frontend/src/App.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/ModelsSettings.tsx
-  - jiuwenswarm/gateway/app_gateway.py
   docs:
   - docs/zh/配置信息.md
   page: repos/jiuwenswarm/components/common-core/feature-models.md
@@ -1971,23 +1838,16 @@ features:
   source_globs:
   - jiuwenswarm/common/auth/service.py
   - jiuwenswarm/common/auth/*.py
-  - jiuwenswarm/extensions/agentos/agentos_router/agentos_authenticator.py
   - jiuwenswarm/channels/web/frontend/src/services/authClient.ts
   - jiuwenswarm/common/auth/session_store.py
-  - jiuwenswarm/gateway/channel_manager/web/web_http_auth.py
-  - jiuwenswarm/gateway/app_gateway.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
   - jiuwenswarm/common/auth/__init__.py
   - jiuwenswarm/common/auth/account_kit.py
   - jiuwenswarm/channels/web/hub_oauth.py
   - jiuwenswarm/channels/web/frontend/src/components/AssetPublishDrawer/index.tsx
   - jiuwenswarm/channels/web/app_web.py
   - jiuwenswarm/common/auth/login_credentials.py
-  - jiuwenswarm/common/auth/passthrough.py
   - jiuwenswarm/server/runtime/agent_adapter/interface_deep.py
   - jiuwenswarm/common/auth/net.py
-  - jiuwenswarm/common/auth/session_owners.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/models/OpenAIAccountField.tsx
   - jiuwenswarm/common/auth/remote_config.py
   - jiuwenswarm/channels/web/frontend/src/stores/authStore.ts
@@ -2005,28 +1865,18 @@ features:
   source_globs:
   - jiuwenswarm/runtime/cron/factory.py
   - jiuwenswarm/runtime/cron/*.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/gateway/cron/controller.py
   - jiuwenswarm/agents/harness/common/tools/cron/cron_tools.py
   - jiuwenswarm/agents/harness/common/tools/cron/cron_runtime.py
-  - jiuwenswarm/gateway/channel_manager/channel_manager.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/cronExprValidation.ts
   - jiuwenswarm/runtime/cron/cron_expr.py
   - jiuwenswarm/runtime/cron/store.py
-  - jiuwenswarm/gateway/cron/scheduler.py
   - jiuwenswarm/server/runtime/agent_adapter/team_helpers.py
   - jiuwenswarm/runtime/cron/models.py
   - jiuwenswarm/runtime/cron/cron_job_mutations.py
-  - jiuwenswarm/gateway/cron/cron_json_convert.py
-  - jiuwenswarm/gateway/cron/lifecycle_owners.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/ModeSelector.tsx
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/index.tsx
   - jiuwenswarm/server/runtime/session/project_store.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/cronProjectDisplay.ts
-  - jiuwenswarm/gateway/cron/cron_expr.py
-  - jiuwenswarm/gateway/cron/dingtalk_routing.py
-  - jiuwenswarm/gateway/cron/factory.py
-  - jiuwenswarm/gateway/cron/models.py
   - jiuwenswarm/runtime/cron/__init__.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/ScheduleEditor.tsx
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/ConfirmDialog.tsx
@@ -2038,21 +1888,15 @@ features:
   - jiuwenswarm/common/cron_session.py
   - jiuwenswarm/runtime/cron/etcd_store.py
   - jiuwenswarm/runtime/cron/store_base.py
-  - jiuwenswarm/gateway/cron/store.py
-  - jiuwenswarm/gateway/cron/store_base.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/CronTaskDrawer.tsx
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/StatusBadge.tsx
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/cronMode.ts
-  - jiuwenswarm/common/cron_team_completion.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/cronWakeOffset.ts
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/cronWeekAlpha.ts
   - jiuwenswarm/runtime/cron/dingtalk_routing.py
   - jiuwenswarm/server/agent_ws_server.py
-  - jiuwenswarm/gateway/cron/proactive_cron_sync.py
   - jiuwenswarm/agents/swarm/providers/runtime_tools.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/cron.ts
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
   - jiuwenswarm/channels/web/frontend/src/stores/cronStore.ts
   - jiuwenswarm/channels/web/frontend/src/components/CronPanel/xiaoyiCronTarget.ts
   docs:
@@ -2132,12 +1976,10 @@ features:
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/primitives/Tooltip.tsx
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/trajectoryTurnGaps.ts
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/featureConfig.ts
-  - jiuwenswarm/gateway/message_handler/message_handler.py
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/projector/trajectory-v2-reducer.ts
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/trajectoryLayout.ts
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/trajectoryWindow.ts
   - jiuwenswarm/channels/web/frontend/src/features/trajectory/TeamTrajectoryWorkspace.tsx
-  - jiuwenswarm/gateway/channel_manager/web/web_connect.py
   - jiuwenswarm/channels/web/frontend/src/App.tsx
   - jiuwenswarm/channels/web/frontend/src/App.css
   - jiuwenswarm/channels/browser/frontend/src/webview/chat.html
@@ -2241,118 +2083,97 @@ features:
   title: 飞书 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/*
-  - jiuwenswarm/gateway/channel_manager/channel_manager.py
   - jiuwenswarm/common/config.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_streaming_card.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_file_service.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/platform_adapter/message.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelRequirements.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useChannelForm.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/FeishuChannelForm.tsx
   docs:
   - docs/zh/国内频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-feishu.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/FeishuChannelForm.tsx
 - id: im-wechat
   title: 微信 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wechat/wechat_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wechat/*
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
+  - jiuwenswarm/common/schema/message.py
   docs:
   - docs/zh/国内频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-wechat.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wechat/wechat_connect.py
+  - jiuwenswarm/common/schema/message.py
 - id: im-wecom
   title: 企业微信 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wecom/*
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_im_adapter.py
+  - jiuwenswarm/server/heartbeat_push.py
   docs:
   - docs/zh/国内频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-wecom.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py
+  - jiuwenswarm/server/heartbeat_push.py
 - id: im-dingtalk
   title: 钉钉 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/*
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/DingtalkChannelForm.tsx
   docs:
   - docs/zh/国内频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-dingtalk.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/DingtalkChannelForm.tsx
 - id: im-xiaoyi
   title: 小艺 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/xiaoyi_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/*
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/xiaoyi_utils/formatter.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/xiaoyi_utils/media.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/xiaoyi_utils/push.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/XiaoyiChannelForm.tsx
   docs:
   - docs/zh/国内频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-xiaoyi.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/xiaoyi/xiaoyi_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/XiaoyiChannelForm.tsx
 - id: im-slack
   title: Slack 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/slack/*
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelAdapters.ts
   docs:
   - docs/zh/海外频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-slack.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelAdapters.ts
 - id: im-telegram
   title: Telegram 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/telegram/telegram_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/telegram/*
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelRequirements.ts
   docs:
   - docs/zh/海外频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-telegram.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/telegram/telegram_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelRequirements.ts
 - id: im-discord
   title: Discord 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/discord/*
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts
   docs:
   - docs/zh/海外频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-discord.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/discord/discord_connect.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelFormItems.ts
 - id: im-whatsapp
   title: WhatsApp 频道
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/whatsapp/whatsapp_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/whatsapp/*
   - jiuwenswarm/scripts/whatsapp-bridge.js
   docs:
   - docs/zh/海外频道.md
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-whatsapp.md
   entry_points:
-  - jiuwenswarm/gateway/channel_manager/im_platforms/whatsapp/whatsapp_connect.py
+  - jiuwenswarm/scripts/whatsapp-bridge.js
 - id: agent-management
   title: 智能体资产管理与工作区浏览
   owner: web-frontend
@@ -2377,22 +2198,21 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/AgentGroupDetailPage.tsx
   - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/AgentGroupEditor.tsx
   - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/AgentGroupMemberPicker.tsx
-  - jiuwenswarm/resources/agent/workspace/skills/agent-group-creator/scripts/register_group.py
-  - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/SelectionPagination.tsx
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-group-creator/scripts/register_group.py
   - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/AgentTagPicker.tsx
-  - jiuwenswarm/resources/agent/workspace/skills/agent-creator/scripts/init_template.py
-  - jiuwenswarm/resources/agent/workspace/skills/agent-creator/scripts/register_template.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-creator/scripts/init_template.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-creator/scripts/register_template.py
   - jiuwenswarm/server/runtime/agent_config_service.py
   - jiuwenswarm/channels/web/app_web.py
   - jiuwenswarm/server/runtime/skill/skill_manager.py
   - jiuwenswarm/channels/web/frontend/vite.config.ts
-  - jiuwenswarm/channels/web/frontend/src/components/AgentManagementPanel/useDialogFocusTrap.ts
+  - jiuwenswarm/channels/web/frontend/src/components/ui/useDialogFocusTrap.ts
   - jiuwenswarm/channels/web/frontend/src/components/ui/FilePreviewPanel/FilePreviewPanel.css
   - jiuwenswarm/channels/web/frontend/src/components/ui/FilePreviewPanel/FilePreviewPanel.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ui/FilePreviewPanel/filePreviewShared.ts
   - jiuwenswarm/channels/web/frontend/src/components/ui/FilePreviewPanel/FilePreviewTree.tsx
   - jiuwenswarm/server/runtime/agent_adapter/interface.py
-  - jiuwenswarm/resources/agent/workspace/skills/plugin-creator/scripts/register_plugin.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/register_plugin.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/agents.ts
   - jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts
   - jiuwenswarm/channels/web/frontend/src/components/AgentPanel/FileViewer.tsx
@@ -2438,23 +2258,23 @@ features:
   source_globs:
   - jiuwenswarm/agents/harness/common/tools/image_tools.py
   - jiuwenswarm/agents/harness/common/tools/multimodal_config.py
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/build-batch.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/agnes.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/azure.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/main.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/codex-cli.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/dashscope.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/google.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/jimeng.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/minimax.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/codex-imagegen/cache.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/codex-imagegen/main.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/codex-imagegen/types.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/types.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/openrouter.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/replicate.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/seedream.ts
-  - jiuwenswarm/resources/agent/workspace/skills/baoyu-image-gen/scripts/providers/zai.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/build-batch.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/agnes.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/azure.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/main.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/codex-cli.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/dashscope.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/google.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/jimeng.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/minimax.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/codex-imagegen/cache.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/codex-imagegen/main.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/codex-imagegen/types.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/types.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/openrouter.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/replicate.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/seedream.ts
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/baoyu-image-gen/scripts/providers/zai.ts
   docs:
   - docs/zh/配置信息.md
   page: repos/jiuwenswarm/components/agents-team/feature-image-generation.md
@@ -2484,12 +2304,6 @@ features:
   source_globs:
   - jiuwenswarm/agents/harness/common/rails/avatar_rail.py
   - jiuwenswarm/agents/harness/common/rails/permissions/owner_scopes.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_connect.py
-  - jiuwenswarm/gateway/channel_manager/im_platforms/feishu/feishu_im_adapter.py
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/gateway/im_pipeline/im_inbound.py
-  - jiuwenswarm/gateway/im_pipeline/im_outbound.py
-  - jiuwenswarm/gateway/routing/interaction_context.py
   docs:
   - docs/zh/频道.md
   - docs/zh/国内频道.md
@@ -2511,7 +2325,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/FormPageLayout.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/MarketCard.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/MarketplacePage.tsx
-  - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/PickerModal.tsx
   - jiuwenswarm/server/runtime/extension_package_manager.py
   - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/Toast.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ConnectorMarket/ConnectTokenModal.tsx
@@ -2546,15 +2359,12 @@ features:
   - jiuwenswarm/common/external_cli_catalog.py
   - jiuwenswarm/common/config_panel/config_set_handlers.py
   - jiuwenswarm/common/config.py
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
   - jiuwenswarm/channels/web/frontend/src/components/ExternalCliAgentsSection.tsx
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/components/ExternalCliInstallDialog.css
   - jiuwenswarm/channels/web/frontend/src/components/ExternalCliInstallDialog.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx
-  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/externalCliInstallState.ts
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/agent/externalCliInstallState.ts
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
   - jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/switch.ts
   - jiuwenswarm/channels/tui/frontend/src/core/commands/registry.ts
   - jiuwenswarm/channels/web/frontend/src/App.tsx
@@ -2628,7 +2438,6 @@ features:
   source_globs:
   - jiuwenswarm/agents/harness/code/rails/heartbeat/models.py
   - jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py
-  - jiuwenswarm/gateway/heartbeat/proxy.py
   - jiuwenswarm/agents/harness/code/rails/heartbeat/tools.py
   - jiuwenswarm/channels/web/frontend/src/utils/heartbeatAutomation.ts
   - jiuwenswarm/agents/harness/code/rails/heartbeat/cron_schedule.py
@@ -2646,12 +2455,10 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatStatusBadge.tsx
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatStatusText.ts
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/index.tsx
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatScheduleEditor.tsx
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatTaskDrawer.tsx
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatCronValidation.ts
   - jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatScheduleConvert.ts
-  - jiuwenswarm/gateway/channel_manager/tui/tui_connect.py
   docs:
   - docs/zh/项目与会话管理.md
   - jiuwenswarm/channels/web/AGENTS.md
@@ -2659,7 +2466,6 @@ features:
   entry_points:
   - jiuwenswarm/agents/harness/code/rails/heartbeat/models.py
   - jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py
-  - jiuwenswarm/gateway/heartbeat/proxy.py
 - id: artifacts
   title: 会话产物列表、预览与下载
   owner: web-frontend
@@ -2671,7 +2477,6 @@ features:
   - jiuwenswarm/channels/web/frontend/src/components/ArtifactsPanel/codeLanguages.ts
   - jiuwenswarm/channels/web/frontend/src/components/ArtifactsPanel/SpreadsheetPreview.tsx
   - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/MessageItem.tsx
-  - jiuwenswarm/gateway/channel_manager/web/container_file_http.py
   - jiuwenswarm/channels/web/frontend/src/utils/fileDownloadDedup.ts
   - jiuwenswarm/channels/web/frontend/vite.config.ts
   - jiuwenswarm/channels/web/frontend/src/components/FileIcon/fileIconModel.ts
@@ -2734,25 +2539,25 @@ features:
   - jiuwenswarm/server/runtime/skill/skilldev/deps.py
   - jiuwenswarm/server/runtime/skill/skilldev/context.py
   - jiuwenswarm/channels/web/frontend/src/components/SkillPanel/DocToSkillModal.tsx
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/aggregate_benchmark.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/eval-viewer/viewer.html
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/aggregate_benchmark.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/eval-viewer/viewer.html
   - jiuwenswarm/server/runtime/skill/skill_manager.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/improve_description.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/run_loop.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/run_eval.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/eval-viewer/generate_review.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/assets/eval_review.html
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/quick_validate.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/download_images.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/prepare_images.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/image_review.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/save_images.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/utils.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/generate_report.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/validator.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-creator-normal/scripts/package_skill.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/finalize_scripts.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/common.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/improve_description.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/run_loop.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/run_eval.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/eval-viewer/generate_review.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/assets/eval_review.html
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/quick_validate.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/download_images.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/prepare_images.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/image_review.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/save_images.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/utils.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/generate_report.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/validator.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-creator-normal/scripts/package_skill.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/finalize_scripts.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/common.py
   - jiuwenswarm/server/runtime/skill/skilldev/store.py
   - jiuwenswarm/server/runtime/skill/skilldev/workspace.py
   - jiuwenswarm/server/runtime/skill/skilldev/schema.py
@@ -2777,28 +2582,18 @@ features:
   title: 主动推荐、频率限制与主 Agent 交付
   owner: agent-server-runtime
   source_globs:
-  - jiuwenswarm/agents/harness/common/recommendation/proactive_engine.py
-  - jiuwenswarm/server/runtime/proactive_adapter.py
-  - jiuwenswarm/agents/harness/common/recommendation/calendar_source.py
-  - jiuwenswarm/agents/harness/common/recommendation/proactive_actions.py
-  - jiuwenswarm/agents/harness/common/recommendation/feedback_collector.py
   - jiuwenswarm/server/agent_ws_server.py
-  - jiuwenswarm/agents/harness/common/recommendation/gradient_updater.py
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx
   - jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts
-  - jiuwenswarm/channels/web/frontend/src/components/ChatPanel/ProactiveRecommendationCard.tsx
   - jiuwenswarm/agents/harness/common/recommendation/__init__.py
   - jiuwenswarm/server/runtime/agent_adapter/interface.py
-  - jiuwenswarm/agents/harness/common/recommendation/proactive_prompts.py
-  - jiuwenswarm/agents/harness/common/recommendation/profile_extractor.py
-  - jiuwenswarm/agents/harness/common/recommendation/situation_report.py
   - jiuwenswarm/channels/web/frontend/src/App.tsx
+  - jiuwenswarm/server/management/proactive.py
   docs:
   - docs/zh/设置与频道升级迁移指南.md
   page: repos/jiuwenswarm/components/agent-server-runtime/feature-proactive-recommendation.md
   entry_points:
-  - jiuwenswarm/agents/harness/common/recommendation/proactive_engine.py
-  - jiuwenswarm/server/runtime/proactive_adapter.py
+  - jiuwenswarm/server/management/proactive.py
 - id: a2x-registry-client-sdk
   title: A2X Registry Client SDK — mirrored sync/async service registry client
   owner: agents-team
@@ -2821,133 +2616,135 @@ features:
   title: Agent 模板分层校验器（L0 规范 / L1 静态 AST / L2 子进程编排）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/agent-creator/scripts/validate_template.py
-  - jiuwenswarm/resources/agent/workspace/skills/agent-creator/scripts/validate_hot_load_worker.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-creator/scripts/validate_template.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-creator/scripts/validate_hot_load_worker.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/agent-creator/scripts/validate_template.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/agent-creator/scripts/validate_template.py
   page: repos/jiuwenswarm/components/config-resources/feature-agent-template-layered-validation.md
 - id: agentos-sandbox-create-lifecycle
   title: AgentOS 沙箱创建与幂等对账
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
-  - jiuwenswarm/extensions/agentos/agentos_router/agent_manager.py
-  - jiuwenswarm/extensions/agentos/agentos_router/config.py
-  - jiuwenswarm/extensions/agentos/agentos_router/stale_cleanup.py
+  - jiuwenswarm/common/agentos_runtime.py
   docs: []
   entry_points:
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
+  - jiuwenswarm/common/agentos_runtime.py
   page: repos/jiuwenswarm/components/extensions-plugins/feature-agentos-sandbox-create-lifecycle.md
 - id: arxiv-visual-extraction
   title: arXiv 论文 Figure/Table 检测与高清导出（extract_arxiv_visuals）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/extract_arxiv_visuals_v2_2.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/extract_arxiv_visuals_v2_2.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/extract_arxiv_visuals_v2_2.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/extract_arxiv_visuals_v2_2.py
   page: repos/jiuwenswarm/components/config-resources/feature-arxiv-visual-extraction.md
 - id: ascend-chrome-trace-generator
   title: Chrome Trace JSON 生成器（trace_collector）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_collector.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_save.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_utils.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/inspect_rank_pt.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/bootstrap_trace_toolchain.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/verify_trace_scaffold.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_save.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_utils.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/inspect_rank_pt.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/bootstrap_trace_toolchain.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/verify_trace_scaffold.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_collector.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-chrome-trace-generator.md
 - id: ascend-trace-analysis-pipeline
   title: ascend-moe-optimizer-trace-analyzer CLI 主流程
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/phase_mapper.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/diagnosis.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/metrics.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/parser.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/plots.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/analyzers/reporter.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/app.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/phase_mapper.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/diagnosis.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/llm_analysis.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/metrics.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/parser.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/plots.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/analyzers/reporter.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-trace-analyzer/app.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-trace-analyzer/app.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-trace-analysis-pipeline.md
 - id: ascend-trace-auto-instrumentation
   title: TRACE_POINT 自动埋点改写（instrument_operator）
   owner: config-resources
-  source_globs: &id001
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/instrument_operator.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/instrument_operator.py
   docs: []
-  entry_points: *id001
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/instrument_operator.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-trace-auto-instrumentation.md
 - id: ascend-trace-compile-safety-checker
   title: 插桩编译安全静态检查器
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/check_compile_safety.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/run_instrumentation_checks.sh
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/validate_trace_points.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/check_compile_safety.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/run_instrumentation_checks.sh
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/validate_trace_points.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/check_compile_safety.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/check_compile_safety.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-trace-compile-safety-checker.md
 - id: ascend-trace-instrumentation-planner
   title: 插桩计划生成器（调用图深度受限展开）
   owner: config-resources
-  source_globs: &id002
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/generate_instrumentation_plan.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/generate_instrumentation_plan.py
   docs: []
-  entry_points: *id002
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/generate_instrumentation_plan.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-trace-instrumentation-planner.md
 - id: ascend-trace-preprocessor
   title: TRACE_POINT 预处理器与 point_map 映射导出
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_preprocessor.py
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/apply_trace_scaffold.sh
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/patch_build_pipeline.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_preprocessor.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/apply_trace_scaffold.sh
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/patch_build_pipeline.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ascend-moe-optimizer-auto-trace/scripts/trace_preprocessor.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ascend-moe-optimizer-auto-trace/scripts/trace_preprocessor.py
   page: repos/jiuwenswarm/components/config-resources/feature-ascend-trace-preprocessor.md
 - id: at-file-reference-inlining-b1a822e1
   title: '@path 文件引用内联与 @agent 提及解析'
   owner: gateway-channels
-  source_globs: &id003
-  - jiuwenswarm/gateway/message_handler/message_handler.py
+  source_globs:
+  - jiuwenswarm/common/schema/chat_send.py
   docs: []
-  entry_points: *id003
+  entry_points:
+  - jiuwenswarm/common/schema/chat_send.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-at-file-reference-inlining-b1a822e1.md
 - id: audit-integrity-hmac-signing
   title: 符号审计完整性 HMAC 签名与信任验证（audit_integrity.py）
   owner: config-resources
-  source_globs: &id004
-  - jiuwenswarm/resources/agent/workspace/skills/project-maintainer/scripts/audit_integrity.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/project-maintainer/scripts/audit_integrity.py
   docs: []
-  entry_points: *id004
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/project-maintainer/scripts/audit_integrity.py
   page: repos/jiuwenswarm/components/config-resources/feature-audit-integrity-hmac-signing.md
 - id: audit-report-html-renderer
   title: 自包含审计可视化 HTML 报告生成器
   owner: config-resources
-  source_globs: &id005
-  - jiuwenswarm/resources/agent/workspace/skills/project-maintainer/scripts/render_audit_report.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/project-maintainer/scripts/render_audit_report.py
   docs: []
-  entry_points: *id005
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/project-maintainer/scripts/render_audit_report.py
   page: repos/jiuwenswarm/components/config-resources/feature-audit-report-html-renderer.md
 - id: channel-security-review-slash-command
   title: /security-review 安全审查斜杠命令与 git 预执行
   owner: gateway-channels
-  source_globs: &id006
-  - jiuwenswarm/gateway/message_handler/message_handler.py
-  - jiuwenswarm/gateway/message_handler/prompts/security_review_prompt.py
+  source_globs:
+  - jiuwenswarm/server/management/commands.py
   docs: []
-  entry_points: *id006
+  entry_points:
+  - jiuwenswarm/server/management/commands.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-channel-security-review-slash-command.md
 - id: chat-session-stats-dashboard
   title: Chat Session Stats Bar and Per-Turn Mini Charts
@@ -3002,45 +2799,46 @@ features:
 - id: cross-channel-history-search-skill
   title: Cross-Channel Session History Search Skill
   owner: config-resources
-  source_globs: &id009
-  - jiuwenswarm/resources/agent/workspace/skills/cross-channel-history-retrieval/scripts/search_history.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/cross-channel-history-retrieval/scripts/search_history.py
   docs: []
-  entry_points: *id009
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/cross-channel-history-retrieval/scripts/search_history.py
   page: repos/jiuwenswarm/components/config-resources/feature-cross-channel-history-search-skill.md
 - id: daily-report-skill
   title: 进阶版日报/周报/月报生成器 Skill
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/generators/__init__.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/generators/report_generator.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/run_report.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/analyzers/ai_analyzer.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/email_collector.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/git_collector.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/__init__.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/aggregator.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/report_helper.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/todo_collector.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/analyzers/work_analyzer.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/generators/__init__.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/generators/report_generator.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/run_report.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/analyzers/ai_analyzer.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/email_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/git_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/__init__.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/aggregator.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/report_helper.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/todo_collector.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/analyzers/work_analyzer.py
   docs:
   - docs/zh/开发实践/JiuwenSwarm日报生成器开发实践.md
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/generators/__init__.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/generators/report_generator.py
-  - jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/run_report.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/generators/__init__.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/generators/report_generator.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/run_report.py
   page: repos/jiuwenswarm/components/config-resources/feature-daily-report-skill.md
 - id: deepsearch-research-pipeline
   title: openJiuwen-DeepSearch 深度研究执行管线
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/main.py
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/validate_environment.py
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/convert_docx.py
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/convert_html.py
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/verify_skill_structure.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/main.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/validate_environment.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/convert_docx.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/convert_html.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/verify_skill_structure.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/openJiuwen-DeepSearch/scripts/main.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/openJiuwen-DeepSearch/scripts/main.py
   page: repos/jiuwenswarm/components/config-resources/feature-deepsearch-research-pipeline.md
 - id: dev-ws-traffic-logger
   title: Vite Dev WS Traffic Logger (/__dev/ws-log)
@@ -3057,33 +2855,34 @@ features:
   title: docx-pro Word 文档操作 CLI
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/setup_check.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_replace.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/renderer.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/md_export.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_pro.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/setup_check.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_replace.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/renderer.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/md_export.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/docx_pro.py
-  - jiuwenswarm/resources/agent/workspace/skills/docx-pro/scripts/setup_check.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/docx_pro.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/docx-pro/scripts/setup_check.py
   page: repos/jiuwenswarm/components/config-resources/feature-docx-pro-cli.md
 - id: dynamic-memory-cli
   title: Dynamic Memory CLI（SQLite UT 记忆库与发布/构建流水线）
   owner: agents-team
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/dynamic-memory-cli/scripts/dynamic_memory_cli.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/dynamic-memory-cli/scripts/dynamic_memory_cli.py
   - jiuwenswarm/agents/harness/common/rails/eternal_conversation/memory_cli.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/dynamic-memory-cli/scripts/dynamic_memory_cli.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/dynamic-memory-cli/scripts/dynamic_memory_cli.py
   page: repos/jiuwenswarm/components/agents-team/feature-dynamic-memory-cli.md
 - id: financial-document-parser
   title: 财务文档解析 Skill（发票/收据/对账单解析与报告生成）
   owner: config-resources
-  source_globs: &id010
-  - jiuwenswarm/resources/agent/workspace/skills/financial-document-parser/financial_parser.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/financial-document-parser/financial_parser.py
   docs: []
-  entry_points: *id010
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/financial-document-parser/financial_parser.py
   page: repos/jiuwenswarm/components/config-resources/feature-financial-document-parser.md
 - id: frontend-incremental-lint-gate
   title: 增量 ESLint 门禁（相对基线只报新增诊断）
@@ -3097,70 +2896,68 @@ features:
   title: Gateway Config-Save Hot Reload (agent.reload_config retry, restart fallback,
     browser/proactive side effects)
   owner: gateway-channels
-  source_globs: &id012
-  - jiuwenswarm/gateway/app_gateway.py
+  source_globs:
+  - jiuwenswarm/common/config_panel/config_set_handlers.py
   docs: []
-  entry_points: *id012
+  entry_points:
+  - jiuwenswarm/common/config_panel/config_set_handlers.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-gateway-config-hot-reload.md
 - id: gateway-health-check
   title: Gateway HealthCheck 周期探活服务
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/health_check/__init__.py
-  - jiuwenswarm/gateway/health_check/health_check.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
+  - jiuwenswarm/server/control/health_service.py
   docs: []
   entry_points:
-  - jiuwenswarm/gateway/health_check/__init__.py
-  - jiuwenswarm/gateway/health_check/health_check.py
+  - jiuwenswarm/server/control/health_service.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-gateway-health-check.md
 - id: gateway-server-multi-route-ws
   title: GatewayServer 多路由 WebSocket 宿主与会话/请求路由表
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/app_gateway.py
-  - jiuwenswarm/gateway/channel_manager/channel_manager.py
-  - jiuwenswarm/gateway/routing/route_binding.py
-  - jiuwenswarm/gateway/channel_manager/base.py
-  - jiuwenswarm/gateway/routing/keys.py
+  - jiuwenswarm/channels/cli/gateway_client.py
   docs: []
   entry_points:
-  - jiuwenswarm/gateway/app_gateway.py
+  - jiuwenswarm/channels/cli/gateway_client.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-gateway-server-multi-route-ws.md
 - id: github-issue-feedback-script
   title: GitHub Issue 反馈创建脚本
   owner: config-resources
-  source_globs: &id013
-  - jiuwenswarm/resources/agent/workspace/skills/gitcode-api/scripts/open_github_issue.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/gitcode-api/scripts/open_github_issue.py
   docs: []
-  entry_points: *id013
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/gitcode-api/scripts/open_github_issue.py
   page: repos/jiuwenswarm/components/config-resources/feature-github-issue-feedback-script.md
 - id: huawei-maas-apikey-creation
   title: 华为云 MaaS API Key 自动创建与捕获（auto_create_apikey）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/auto_create_apikey.py
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/lib/huawei_selectors.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_create_apikey.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/lib/huawei_selectors.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/auto_create_apikey.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_create_apikey.py
   page: repos/jiuwenswarm/components/config-resources/feature-huawei-maas-apikey-creation.md
 - id: huawei-maas-cdp-authorize
   title: 华为云 MaaS 委托授权自动化（auto_authorize）
   owner: config-resources
-  source_globs: &id014
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/auto_authorize.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_authorize.py
   docs: []
-  entry_points: *id014
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_authorize.py
   page: repos/jiuwenswarm/components/config-resources/feature-huawei-maas-cdp-authorize.md
 - id: huawei-realname-account-check
   title: 华为云账号实名认证状态检测（check_account）
   owner: config-resources
-  source_globs: &id015
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/check_account.py
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/lib/huawei_selectors.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/check_account.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/lib/huawei_selectors.py
   docs: []
-  entry_points: *id015
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/check_account.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/lib/huawei_selectors.py
   page: repos/jiuwenswarm/components/config-resources/feature-huawei-realname-account-check.md
 - id: ide-file-edit-diff-apply
   title: IDE 端代理文件编辑直接应用（DiffApplier）
@@ -3202,21 +2999,21 @@ features:
 - id: im-attachment-persist-hook-969909e1
   title: IM Attachment Persist Hook (E2A + HTTP Bridge)
   owner: gateway-channels
-  source_globs: &id016
-  - jiuwenswarm/gateway/channel_manager/channel_manager.py
+  source_globs:
+  - jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py
   docs: []
-  entry_points: *id016
+  entry_points:
+  - jiuwenswarm/server/runtime/gateway_adapter/workspace_file_adapter.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-attachment-persist-hook-969909e1.md
 - id: im-channel-hot-reconfig
   title: IM Channel Hot Reconfiguration (_apply_channel_config lifecycle across 11
     channels)
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/gateway/app_gateway.py
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts
   docs: []
   entry_points:
-  - jiuwenswarm/gateway/app_gateway.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/useSettingsChannelsController.ts
   page: repos/jiuwenswarm/components/gateway-channels/feature-im-channel-hot-reconfig.md
 - id: llm-wiki-knowledge-base
   title: LLM Wiki 知识库（wiki_ingest/query/lint 子代理）
@@ -3230,50 +3027,53 @@ features:
   title: 本地离线 OCR 管线（RapidOCR：PDF/图片 → Markdown）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/ocr_offline.py
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/write_ocr_md.py
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/preprocess_img.py
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/pdf_to_images.py
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/setup.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/ocr_offline.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/write_ocr_md.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/preprocess_img.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/pdf_to_images.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/setup.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/local-doc-ocr/scripts/ocr_offline.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/local-doc-ocr/scripts/ocr_offline.py
   page: repos/jiuwenswarm/components/config-resources/feature-local-doc-ocr-offline.md
 - id: locale-conf-rpc
   title: 界面语言配置 RPC（preferred_language）
   owner: gateway-channels
-  source_globs: &id018
-  - jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py
+  source_globs:
+  - jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py
   docs: []
-  entry_points: *id018
+  entry_points:
+  - jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-locale-conf-rpc.md
 - id: maas-auto-open-models
   title: 华为云 MaaS 预置服务批量开通自动化（CDP）
   owner: config-resources
-  source_globs: &id019
-  - jiuwenswarm/resources/agent/workspace/skills/huawei-cloud-maas-setup/scripts/auto_open_model.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_open_model.py
   docs: []
-  entry_points: *id019
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/huawei-cloud-maas-setup/scripts/auto_open_model.py
   page: repos/jiuwenswarm/components/config-resources/feature-maas-auto-open-models.md
 - id: opc-add-slide
   title: 解包 PPTX 幻灯片添加工具（opc/add_slide.py）
   owner: config-resources
-  source_globs: &id020
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/add_slide.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/add_slide.py
   docs: []
-  entry_points: *id020
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/add_slide.py
   page: repos/jiuwenswarm/components/config-resources/feature-opc-add-slide.md
 - id: opc-pack-validate
   title: OOXML 打包与 schema 校验（opc/pack.py）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/pack.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/repair.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/unpack.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/validate.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/pack.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/repair.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/unpack.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/validate.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/pack.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/pack.py
   page: repos/jiuwenswarm/components/config-resources/feature-opc-pack-validate.md
 - id: pdf-reading-tool
   title: 分页 PDF 文本读取工具（read_pdf）
@@ -3286,96 +3086,101 @@ features:
 - id: plugin-package-initializer
   title: plugin-creator 插件包脚手架初始化
   owner: config-resources
-  source_globs: &id022
-  - jiuwenswarm/resources/agent/workspace/skills/plugin-creator/scripts/init_plugin.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/init_plugin.py
   docs: []
-  entry_points: *id022
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/init_plugin.py
   page: repos/jiuwenswarm/components/config-resources/feature-plugin-package-initializer.md
 - id: plugin-package-layered-validator
   title: plugin-creator 插件包分层校验器（L0/L1/L2）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/plugin-creator/scripts/validate_plugin.py
-  - jiuwenswarm/resources/agent/workspace/skills/plugin-creator/scripts/validate_plugin_hot_load_worker.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/validate_plugin.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/validate_plugin_hot_load_worker.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/plugin-creator/scripts/validate_plugin.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/plugin-creator/scripts/validate_plugin.py
   page: repos/jiuwenswarm/components/config-resources/feature-plugin-package-layered-validator.md
 - id: ppt-deck-finalize
   title: 一键成片流水线与质量门禁（finalize_deck.py）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/finalize_deck.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/make_blank_template.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/fill_cover.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/prune.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/merge_slides.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/finalize_deck.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/make_blank_template.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/fill_cover.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/prune.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/merge_slides.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/finalize_deck.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/finalize_deck.py
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-deck-finalize.md
 - id: ppt-evidence-preparation
   title: Evidence Plan Preparation and Review Lifecycle
   owner: config-resources
-  source_globs: &id023
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/prepare_evidence.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/prepare_evidence.py
   docs: []
-  entry_points: *id023
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/prepare_evidence.py
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-evidence-preparation.md
 - id: ppt-execution-lock-validator
   title: PPT 执行锁（execution-lock.json）语义校验器
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/validate-execution-lock.js
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/validate-evidence-plan.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/validate-execution-lock.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/validate-evidence-plan.js
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/validate-execution-lock.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/validate-execution-lock.js
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-execution-lock-validator.md
 - id: ppt-figure-panel-layout
   title: PPT 图表面板布局引擎（figure-panel.js）
   owner: config-resources
-  source_globs: &id024
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/figure-panel.js
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/figure-panel.js
   docs: []
-  entry_points: *id024
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/figure-panel.js
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-figure-panel-layout.md
 - id: ppt-opc-thumbnail
   title: Deck Thumbnail Contact-Sheet Renderer
   owner: config-resources
-  source_globs: &id025
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/opc/thumbnail.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/thumbnail.py
   docs: []
-  entry_points: *id025
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/opc/thumbnail.py
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-opc-thumbnail.md
 - id: ppt-system-diagram-renderer
   title: PPT 系统架构图原生形状渲染引擎
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/system-diagram.js
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/components.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/system-diagram.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/components.js
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/system-diagram.js
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/system-diagram.js
   page: repos/jiuwenswarm/components/config-resources/feature-ppt-system-diagram-renderer.md
 - id: pptx-structural-audit
   title: PPTX 结构与可读性审计脚本
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/audit_pptx.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/qa_density.py
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/qa_geometry.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/audit_pptx.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/qa_density.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/qa_geometry.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/ppt-creation/scripts/audit_pptx.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/ppt-creation/scripts/audit_pptx.py
   page: repos/jiuwenswarm/components/config-resources/feature-pptx-structural-audit.md
 - id: rsi-dataset-folder-check
   title: RSI 数据集任务文件夹完整性预检
   owner: config-resources
-  source_globs: &id026
-  - jiuwenswarm/resources/agent/workspace/skills/rsi-program-dataset-creator/scripts/check_folder.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/rsi-program-dataset-creator/scripts/check_folder.py
   docs: []
-  entry_points: *id026
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/rsi-program-dataset-creator/scripts/check_folder.py
   page: repos/jiuwenswarm/components/config-resources/feature-rsi-dataset-folder-check.md
 - id: rsi-experiment-ui
   title: RSI 自我改进实验页（创建/列表/配置回显）
@@ -3477,52 +3282,50 @@ features:
   title: skill-gen CLI（sop-text / url-fetch 子命令）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_generator_cli.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/web_page.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/__init__.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/models.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/router.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/wechat_article.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_generator_cli.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/web_page.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/__init__.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/models.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/router.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/url_ingest/wechat_article.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_generator_cli.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_generator_cli.py
   page: repos/jiuwenswarm/components/config-resources/feature-skill-generator-cli.md
 - id: skill-page-scrape-blocks
   title: Web Page Scraping to Unified Stage01 Blocks
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/print_blocks.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/common.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/download_images.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/environment_gate.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/scrape_page.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/print_blocks.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/common.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/download_images.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/environment_gate.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/scrape_page.py
   page: repos/jiuwenswarm/components/config-resources/feature-skill-page-scrape-blocks.md
 - id: sop-structure-extraction
   title: SOP 结构化抽取（parse_sop_raw_text / parse_sop_file）
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_parser.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_chunk_merge.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_fallback.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/__init__.py
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/models.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_parser.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_chunk_merge.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_fallback.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/__init__.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/models.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_parser.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-gen-4-enterprise-doc/scripts/skill_gen/sop_parser.py
   page: repos/jiuwenswarm/components/config-resources/feature-sop-structure-extraction.md
 - id: thirdagent-list-switch
   title: 3rdagent.list / 3rdagent.switch 第三方智能体切换
   owner: gateway-channels
   source_globs:
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
   - jiuwenswarm/common/client/third_agent.py
-  - jiuwenswarm/gateway/routing/third_agent.py
   docs: []
   entry_points:
-  - jiuwenswarm/extensions/agentos/agentos_router/router_client.py
+  - jiuwenswarm/common/client/third_agent.py
   page: repos/jiuwenswarm/components/gateway-channels/feature-thirdagent-list-switch.md
 - id: user-todos-tool
   title: user_todos Personal Per-Channel Todo Tool
@@ -3538,7 +3341,7 @@ features:
   owner: extensions-plugins
   source_globs:
   - jiuwenswarm/extensions/video_duplex/backend/tasks/service.py
-  - jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py
+  - jiuwenswarm/server/runtime/video_task/rail.py
   docs: []
   entry_points:
   - jiuwenswarm/extensions/video_duplex/backend/tasks/service.py
@@ -3546,10 +3349,11 @@ features:
 - id: video-coarse-scan-frame-extraction
   title: 视频粗扫抽帧与审核批次门控（analyze_video.py）
   owner: config-resources
-  source_globs: &id029
-  - jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/analyze_video.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/analyze_video.py
   docs: []
-  entry_points: *id029
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/analyze_video.py
   page: repos/jiuwenswarm/components/config-resources/feature-video-coarse-scan-frame-extraction.md
 - id: video-generation-tools
   title: generate_video / check_video_status Submit-then-Poll Video Generation
@@ -3567,7 +3371,6 @@ features:
   source_globs:
   - jiuwenswarm/channels/web/frontend/src/hooks/useAssetPublish.ts
   - jiuwenswarm/channels/web/frontend/src/types/assetPublish.ts
-  - jiuwenswarm/channels/web/frontend/src/features/assetPublication.ts
   - jiuwenswarm/channels/web/frontend/src/features/assetPublishErrors.ts
   - jiuwenswarm/channels/web/frontend/src/features/assetPublishEvents.ts
   - jiuwenswarm/channels/web/frontend/src/features/assetPublishState.ts
@@ -3588,10 +3391,11 @@ features:
 - id: web-native-directory-picker
   title: Web 通道本机目录/可执行文件选择器（跨平台后端链）
   owner: web-frontend
-  source_globs: &id030
-  - jiuwenswarm/channels/web/directory_picker.py
+  source_globs:
+  - jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts
   docs: []
-  entry_points: *id030
+  entry_points:
+  - jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts
   page: repos/jiuwenswarm/components/web-frontend/feature-web-native-directory-picker.md
 - id: web-search-tools
   title: MCP Free/Paid Search Tools with Trusted-Search Provenance Lease
@@ -3714,73 +3518,76 @@ features:
 - id: xlsx-add-computed-column
   title: XLSX Computed Column Adder
   owner: config-resources
-  source_globs: &id040
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_add_column.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_add_column.py
   docs: []
-  entry_points: *id040
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_add_column.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-add-computed-column.md
 - id: xlsx-doctor-selfcheck
   title: XLSX 技能环境自检（doctor.py）
   owner: config-resources
-  source_globs: &id041
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/doctor.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/doctor.py
   docs: []
-  entry_points: *id041
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/doctor.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-doctor-selfcheck.md
 - id: xlsx-formula-check
   title: XLSX 公式静态校验（formula_check.py）
   owner: config-resources
-  source_globs: &id042
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/formula_check.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/formula_check.py
   docs: []
-  entry_points: *id042
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/formula_check.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-formula-check.md
 - id: xlsx-insert-row
   title: XLSX Row Insert with Range Extension
   owner: config-resources
   source_globs:
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_insert_row.py
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_shift_rows.py
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/_xlsx_common.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_insert_row.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_shift_rows.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/_xlsx_common.py
   docs: []
   entry_points:
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_insert_row.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_insert_row.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-insert-row.md
 - id: xlsx-reader-structural-diff
   title: XLSX Read-Only Structure Reader and Edit-Damage Differ
   owner: config-resources
-  source_globs: &id043
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_reader.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_reader.py
   docs: []
-  entry_points: *id043
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_reader.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-reader-structural-diff.md
 - id: xlsx-workbook-unpack-repack
   title: XLSX Skill Format-Preserving Unpack/Repack
   owner: config-resources
-  source_globs: &id044
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_pack.py
-  - jiuwenswarm/resources/agent/workspace/skills/xlsx/scripts/xlsx_unpack.py
+  source_globs:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_pack.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_unpack.py
   docs: []
-  entry_points: *id044
+  entry_points:
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_pack.py
+  - jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/xlsx/scripts/xlsx_unpack.py
   page: repos/jiuwenswarm/components/config-resources/feature-xlsx-workbook-unpack-repack.md
 - id: yuanrong-agent-file-transfer
   title: YuanRong Agent 容器文件上传/下载/列举/建目录
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/yuanrong_frontend_client.py
-  - jiuwenswarm/gateway/channel_manager/web/container_file_http.py
+  - jiuwenswarm/extensions/runtime_management_extension/pod_rest_map.py
   docs: []
   entry_points:
-  - jiuwenswarm/extensions/yuanrong_frontend_client.py
+  - jiuwenswarm/extensions/runtime_management_extension/pod_rest_map.py
   page: repos/jiuwenswarm/components/extensions-plugins/feature-yuanrong-agent-file-transfer.md
 - id: yuanrong-faas-invocation
   title: YuanRong FaaS 函数调用（非流式 + SSE 流式）
   owner: extensions-plugins
   source_globs:
-  - jiuwenswarm/extensions/yuanrong_frontend_client.py
-  - jiuwenswarm/extensions/clawee.py
-  - jiuwenswarm/extensions/agent_client/extension.py
+  - jiuwenswarm/common/config.py
   docs: []
   entry_points:
-  - jiuwenswarm/extensions/yuanrong_frontend_client.py
+  - jiuwenswarm/common/config.py
   page: repos/jiuwenswarm/components/extensions-plugins/feature-yuanrong-faas-invocation.md

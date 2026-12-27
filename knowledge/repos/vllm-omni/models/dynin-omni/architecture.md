@@ -1,13 +1,16 @@
 ---
-title: "Dynin-Omni 架构"
+title: "旧版存档（移除前）· Dynin-Omni 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models]
-sources: [vllm_omni/model_executor/models/dynin_omni/dynin_omni_common.py, vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2text.py, vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2image.py, vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2audio.py, vllm_omni/model_executor/models/dynin_omni/pipeline.py, vllm_omni/model_executor/stage_input_processors/dynin_omni.py]
+sources: ["vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dynin_omni/dynin_omni_common.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2text.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2image.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dynin_omni/dynin_omni_token2audio.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dynin_omni/pipeline.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/stage_input_processors/dynin_omni.py", "PR #7655"]
 ---
 
-# Dynin-Omni 架构
+# 旧版存档（仅适用于 `6a03e45c3` 之前）· Dynin-Omni 架构
+
+> 上游 `6a03e45c3`（2026-09-20）已删除此模型。当前查询转至 [CONF-3e 清理条件](../../components/configuration/rules.md#conf-3e-已删除的-dotstts-与-dynin-omni-不得残留注册面)。
+> 以下只供核对旧版本的拓扑、配置及测试，不可用于推荐现有模型或部署。^[PR #7655]
 
 事实在 `main @ 5d44868e` 复核;入口速览见 [index](_index.md);语义验收方法见
 [model-validation](../../review/guides/model-validation.md),stage 配置语义见

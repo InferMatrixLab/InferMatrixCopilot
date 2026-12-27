@@ -1,7 +1,7 @@
 ---
-title: 任务规划与 Todo 的职责、接口与配置
+title: "任务规划与 Todo 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,10 +10,12 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/任务规划.md
 feature: "planning"
 entry_points: ["jiuwenswarm/agents/harness/code/rails/code_task_planning_rail.py"]
-source_globs: ["jiuwenswarm/agents/harness/code/rails/code_task_planning_rail.py", "jiuwenswarm/agents/harness/common/*", "jiuwenswarm/agents/harness/code/prompt/code_todo_tool_prompts.py", "jiuwenswarm/agents/harness/code/tools/__init__.py", "jiuwenswarm/agents/harness/code/tools/code_todo_tools.py", "jiuwenswarm/channels/web/frontend/src/components/MemberTaskDrawer/index.tsx", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/channels/web/frontend/src/components/TodoList/TodoItem.tsx", "jiuwenswarm/channels/web/frontend/src/components/TodoList/index.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/CompactTaskList.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/MemberTaskList.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/TaskPlanningPanel.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/TeamMembersPanel.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/UnassignedTeamAvatar.tsx", "jiuwenswarm/channels/web/frontend/src/components/TeamTaskEvents.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/taskProgress.ts", "jiuwenswarm/channels/web/frontend/src/components/AgentPanel/FileViewer.tsx", "jiuwenswarm/channels/web/frontend/src/types/todo.ts", "jiuwenswarm/agents/harness/common/tools/todo_toolkits.py", "jiuwenswarm/agents/harness/common/tools/todo_compat.py", "jiuwenswarm/channels/tui/frontend/src/ui/components/todo-list.ts", "jiuwenswarm/channels/tui/frontend/src/app-state.ts", "jiuwenswarm/channels/web/frontend/src/components/teamArea/index.tsx", "jiuwenswarm/channels/web/frontend/src/stores/todoStore.ts"]
+source_globs: ["jiuwenswarm/agents/harness/code/rails/code_task_planning_rail.py", "jiuwenswarm/agents/harness/common/*", "jiuwenswarm/channels/web/frontend/src/components/MemberTaskDrawer/index.tsx", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/channels/web/frontend/src/components/TodoList/TodoItem.tsx", "jiuwenswarm/channels/web/frontend/src/components/TodoList/index.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/CompactTaskList.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/MemberTaskList.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/TaskPlanningPanel.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/TeamMembersPanel.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/UnassignedTeamAvatar.tsx", "jiuwenswarm/channels/web/frontend/src/components/TeamTaskEvents.tsx", "jiuwenswarm/channels/web/frontend/src/components/teamArea/taskProgress.ts", "jiuwenswarm/channels/web/frontend/src/components/AgentPanel/FileViewer.tsx", "jiuwenswarm/channels/web/frontend/src/types/todo.ts", "jiuwenswarm/agents/harness/common/tools/todo_toolkits.py", "jiuwenswarm/channels/tui/frontend/src/ui/components/todo-list.ts", "jiuwenswarm/channels/tui/frontend/src/app-state.ts", "jiuwenswarm/channels/web/frontend/src/components/teamArea/index.tsx", "jiuwenswarm/channels/web/frontend/src/stores/todoStore.ts"]
 ---
 
 # 任务规划与 Todo 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [code_task_planning_rail.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/agents/harness/code/rails/code_task_planning_rail.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

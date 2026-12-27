@@ -1,10 +1,8 @@
 """Repo-neutral Direct routing over a per-request KnowledgeView.
 
-The golden file was recorded from the router BEFORE the vllm-omni owner table
-moved out of `direct_routing.py` into `knowledge/repos/vllm-omni/_routes.yaml`:
-150 merged vllm-omni PRs (title, first 1,200 body chars, changed files) plus
-adapter-only and unsupported repos. Any drift in status, owners, order, reasons
-or scope validation is a regression of the extraction, not a style change.
+The fixture preserves the 150 merged PR inputs and adapter/unsupported
+repository probes from the original extraction. Expected routes include
+reviewed model aliases, component fallback and the current quick maps.
 """
 
 from __future__ import annotations
@@ -44,7 +42,7 @@ def _cases():
     return [json.loads(line) for line in GOLDEN.read_text(encoding="utf-8").splitlines()]
 
 
-def test_golden_routes_unchanged_by_extraction():
+def test_golden_routes_match_packaged_knowledge():
     view = KnowledgeView.current()
     cases = _cases()
     assert len(cases) >= 150

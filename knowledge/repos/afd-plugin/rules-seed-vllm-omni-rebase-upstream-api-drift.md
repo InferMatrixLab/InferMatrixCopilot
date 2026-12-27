@@ -1,7 +1,7 @@
 ---
 title: "上游 API 漂移与兼容边界（afd-plugin）"
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin]
 sources: []
@@ -9,7 +9,9 @@ sources: []
 
 # 上游 API 漂移与兼容边界（afd-plugin）
 
-## AFD-I13 — vLLM 目标版本写在多处，注册期只告警：改 pin 时所有守卫要一起改
+以下 patch 库存、版本号与 Ascend 源码仅对应 v0.26 历史基线。新版本先查 [当前配对](rules.md) 和 [升级门禁](components/compatibility/rules.md)。
+
+## AFD-I13 — v0.26 历史基线下，vLLM 目标版本写在多处，注册期只告警：改 pin 时所有守卫要一起改
 
 - 目标版本 `0.26.0` 同时写在三类位置：`pyproject.toml` 的 `vllm` extra（`vllm==0.26.0`）、`afd_plugin/compat/vllm.py` 的版本检查、README 与设计文档里的支持声明。PR 改了其中一处，其余位置必须跟着改。版本守卫有变化时，还要补 package 兼容测试 `tests/unit/package/test_package.py`。
 - 插件注册调用版本检查时用的是 `strict=False`，版本不匹配只打 warning，然后继续运行。因此“新版本上插件能注册”或“单测能通过”都不算支持证据。在签名不同的上游上跑通的单测，也不算兼容证据。
@@ -66,7 +68,7 @@ sources: []
 
 <!-- kb:rule status=active since=init-9cae2d2ddaae -->
 
-## AFD-I19 — vLLM-Ascend 基线只是一个源码 commit（`80d8c194f`），不是包依赖；v0.19.1rc1 的资产不能当 v0.26 的证据
+## AFD-I19 — v0.26 历史基线下，vLLM-Ascend 基线只是一个源码 commit（`80d8c194f`），不是包依赖；v0.19.1rc1 的资产不能当 v0.26 的证据
 
 - `pyproject.toml` 没有声明 vLLM-Ascend 依赖。兼容证据只有两样：源码 commit `80d8c194f`，以及对应的 NPU 验证记录。这个 commit 同时记在 README、`compatibility_and_patches.md`、`execution_platforms.md` 三处。
 - 如果 NPU patch 或 runtime 针对的 vLLM-Ascend 源码快照变了，这三处要一起更新，并附上精确的 commit 和受影响路径的 NPU 单元/E2E 证据。

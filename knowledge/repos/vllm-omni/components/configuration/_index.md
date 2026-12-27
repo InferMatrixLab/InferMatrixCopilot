@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni Configuration"
 created: 2026-07-16
-updated: 2026-10-06
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, components, config]
 sources: ["claude-workflow-starter-private@296ea45", vllm_omni/config/]
@@ -15,7 +15,7 @@ sources: ["claude-workflow-starter-private@296ea45", vllm_omni/config/]
   `tests/diffusion/test_diffusion_config_propagation.py`，以及各公开入口附近的配置测试
 - 部署配置：`vllm_omni/deploy/*.yaml`，以及 `pipeline_registry.py`、
   `endpoint_policy.py`、`server_settings.py`、`yaml_util.py`、`composable_parallel/`
-- 源码校验：以上路径在 `main @ 44d3ae10`（upstream `main` 快照）验证存在；机器基线见
+- 源码校验：以上路径在 `main @ a42ea47c`（upstream `main` 快照）验证存在；机器基线见
   `adapters/vllm_omni/release_baseline.yaml`
 
 ## 什么时候查这里
@@ -37,7 +37,6 @@ sources: ["claude-workflow-starter-private@296ea45", vllm_omni/config/]
 | API speech_cache budgets、继承与 process-local singleton | [speech cache](rules-speech-cache.md) |
 | 理解配置从 deploy、CLI、默认 factory 到 structured/legacy config 的稳定边界 | [配置构造架构](architecture.md) |
 | 根据 PR 描述直达 strict schema、pipeline sampling constraints、deploy/topology、composable strategy、global engine args 的 owner 校验、CLI-only 负向 alias 或显存配置的规则组与第一批源码、环境变量 inventory | [配置开发门禁与代码地图](rules.md)   新增核对：CONF-3e。 |
-
 | 对象存储 URI、HF cache snapshot 或空 `config.json` 的模型名称回退与 pipeline 路由 | [模型引用路由规则](rules-model-reference-routing.md) |
 | stage full-payload transport capability、topology-owned projection、async-chunk 自动模式或 deploy/CLI override rejection | [stage transport capability](rules-stage-transport.md) |
 | diffusion Ulysses SymmMem transport flag 的 deploy/CLI/default-stage projection | [diffusion parallel transport rules](rules-diffusion-parallel-transport.md) |
@@ -52,7 +51,6 @@ sources: ["claude-workflow-starter-private@296ea45", vllm_omni/config/]
 | 计算多 stage 显存预算 | [deployment memory budget](deployment-memory-budget.md) |
 | 添加新模型和注册点 | [adding a model](adding-a-model.md) |
 | composable strategy、并行拓扑、VAE batch mode 的 WORLD→DP 门禁与 load balancing owner | [并行拓扑合同](rules-parallel-topology.md) |
-
 | 冻结 topology、辅助 stage、mixed V1/MRv2 runner、deploy profile（含 MiniCPM-o Ascend 的继承和 outer/inner graph 边界）与 `additional_config` 投影 | [topology 与部署 profile](rules-topology-profiles.md) |
 
 - [部署 platform overlay 的最终配置合同](rules-platform-overlays.md)。

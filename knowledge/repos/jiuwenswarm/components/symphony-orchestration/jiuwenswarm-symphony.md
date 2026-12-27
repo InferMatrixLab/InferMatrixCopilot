@@ -1,7 +1,7 @@
 ---
-title: "Symphony 编排集成（jiuwenswarm/symphony）"
+title: "Symphony 编排集成（jiuwenswarm/symphony）（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -18,6 +18,8 @@ sources:
 ---
 
 # Symphony 编排集成（jiuwenswarm/symphony）
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 把公开的 openjiuwen.symphony 编排 API 接入 JiuwenSwarm。模块负责进程内的 Symphony 服务、能力图谱的构建与版本化存储、能力指纹、执行经验的演进和候选安装，以及基于 Skill 分类体系（taxonomy）的索引构建。
 

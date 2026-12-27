@@ -1,7 +1,7 @@
 ---
-title: 打包与部署 的职责、接口与配置
+title: "打包与部署 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -13,11 +13,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docker/Dockerfile.claw.base
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docker/Dockerfile.yr.rt.mgr
 feature: "deployment"
-entry_points: ["scripts/build-electron-exe.sh", "Dockerfile.claw", "docker/Dockerfile.claw", "docker/Dockerfile.claw.base", "docker/Dockerfile.yr.rt.mgr"]
-source_globs: ["scripts/build-electron-exe.sh", "scripts/*", "Dockerfile.claw", "docker/Dockerfile.claw", "docker/Dockerfile.claw.base", "docker/Dockerfile.yr.rt.mgr", "jiuwenswarm/channels/browser/frontend/eslint.config.js", "jiuwenswarm/channels/browser/frontend/scripts/pack.js", "jiuwenswarm/channels/browser/frontend/vite.config.ts", "jiuwenswarm/channels/browser/frontend/vite.content.config.ts", "jiuwenswarm/common/_build_config.py", "scripts/build_config.py", "scripts/verify_a2ui_bundle.py", "scripts/verify_gitcode_cli_bundle.py", "scripts/verify_playwright_mcp_bundle.py", "scripts/build-electron-exe.ps1", "scripts/build-exe.ps1", "scripts/jiuwenswarm_exe_entry.py", "deploy/yuanrong/gateway_handler.sh", "scripts/build-harmony.sh", "scripts/build-harmony-hap.sh", "scripts/nfs/setup_nfs_client.sh", "scripts/nfs/setup_nfs_server.sh", "scripts/nfs/teardown_nfs_client.sh", "scripts/nfs/teardown_nfs_server.sh", "scripts/verify_rsi_bundle.py", "scripts/build-runtimes.psm1", "scripts/build-runtimes.sh", "scripts/openjiuwen_team_mcp_exe_entry.py", "scripts/build_python_packages.py", "scripts/build_tui.py", "packages/jiuwenswarm-tui/setup.py", "packages/jiuwenswarm-tui/jiuwenswarm_tui/app.py", "deploy/yuanrong/web_handler.sh", "scripts/installer.iss", "scripts/jiuwenswarm.iss", "deploy/yuanrong/args_handler.sh", "deploy/yuanrong/check_handler.sh", "deploy/yuanrong/deploy.sh", "deploy/yuanrong/global_vars.sh", "deploy/yuanrong/jiuwenswarm_handler.sh", "deploy/yuanrong/envfile_handler.sh", "deploy/yuanrong/template_handler.sh", "deploy/yuanrong/cmd_handler.sh", "deploy/yuanrong/common.sh"]
+entry_points: ["scripts/build-electron-exe.sh", "Dockerfile.claw"]
+source_globs: ["scripts/build-electron-exe.sh", "scripts/*", "Dockerfile.claw", "jiuwenswarm/channels/browser/frontend/eslint.config.js", "jiuwenswarm/channels/browser/frontend/scripts/pack.js", "jiuwenswarm/channels/browser/frontend/vite.config.ts", "jiuwenswarm/channels/browser/frontend/vite.content.config.ts", "jiuwenswarm/common/_build_config.py", "scripts/build_config.py", "scripts/verify_a2ui_bundle.py", "scripts/verify_gitcode_cli_bundle.py", "scripts/verify_playwright_mcp_bundle.py", "scripts/build-electron-exe.ps1", "scripts/build-exe.ps1", "scripts/jiuwenswarm_exe_entry.py", "deploy/adx/gateway_handler.sh", "scripts/build-harmony.sh", "scripts/build-harmony-hap.sh", "scripts/nfs/setup_nfs_client.sh", "scripts/nfs/setup_nfs_server.sh", "scripts/nfs/teardown_nfs_client.sh", "scripts/nfs/teardown_nfs_server.sh", "scripts/verify_rsi_bundle.py", "scripts/build-runtimes.psm1", "scripts/build-runtimes.sh", "scripts/openjiuwen_team_mcp_exe_entry.py", "scripts/build_python_packages.py", "scripts/build_tui.py", "packages/jiuwenswarm-tui/setup.py", "packages/jiuwenswarm-tui/jiuwenswarm_tui/app.py", "deploy/adx/web_handler.sh", "scripts/installer.iss", "scripts/jiuwenswarm.iss", "deploy/adx/args_handler.sh", "deploy/adx/check_handler.sh", "deploy/adx/deploy.sh", "deploy/adx/global_vars.sh", "deploy/adx/jiuwenswarm_handler.sh", "deploy/adx/envfile_handler.sh", "deploy/adx/template_handler.sh", "deploy/adx/cmd_handler.sh", "deploy/adx/common.sh"]
 ---
 
 # 打包与部署 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [build-electron-exe.sh](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/scripts/build-electron-exe.sh)、[Dockerfile.claw](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/Dockerfile.claw)。核对根目录镜像及打包入口，旧 Dockerfile 组合已移除。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

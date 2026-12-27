@@ -1,10 +1,11 @@
 ---
 title: "Diffusion 共享架构"
 created: 2026-07-10
-updated: 2026-09-05
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, components, diffusion]
-sources: [vllm_omni/diffusion/, "PR #6749"]
+entry_points: [vllm_omni/diffusion/diffusion_engine.py, vllm_omni/diffusion/request.py, vllm_omni/diffusion/model_metadata.py, vllm_omni/diffusion/stage_diffusion_proc.py]
+sources: [vllm_omni/diffusion/, "PR #6749", "vllm_omni/diffusion/diffusion_engine.py", "vllm_omni/diffusion/request.py", "vllm_omni/diffusion/model_metadata.py", "vllm_omni/diffusion/stage_diffusion_proc.py"]
 ---
 
 # Diffusion 共享架构
@@ -19,12 +20,15 @@ sources: [vllm_omni/diffusion/, "PR #6749"]
 - 请求字段怎样从 HTTP/CLI 进入系统由 serving 模块负责。
 - AR/LLM stage 怎样产生跨阶段输入由 model-executor 负责。
 
-## 当前子模块布局（main @ 238fc0a6 复核；此前亦在 dev/vllm-align @ 4f2b32c 验证，结果一致）
+## 当前子模块布局（main @ a42ea47c）
 
 执行链相关：`executor/`（执行循环）、`worker/`（diffusion worker）、`sched/`（stage 内调度）、
 `models/`（共享模型实现）、`model_loader/`；显存与性能相关：`cache/`、`offloader/`、
 `quantization/`、`profiler/`；能力扩展：`attention/`、`layers/`、`lora/`、`hooks/`、
 `distributed/`、`postprocess/`、`utils/`。
+
+从 `diffusion_engine.py` 与 `worker/diffusion_model_runner.py` 定位请求级和分步执行。状态推进与多请求能力分别见
+[step 协议](step-and-batching.md)，模型禁用集合与 Cache-DiT 豁免见 [后端选择](cache-acceleration.md)。
 
 ## 调查顺序
 

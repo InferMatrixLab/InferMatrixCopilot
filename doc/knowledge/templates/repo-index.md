@@ -29,7 +29,7 @@ sources: []
 <!-- 全树价值最高的一张表：意图 → **唯一**该打开的 owner 页。明确写出"Direct 已
      给出 quick_map 时本页作废"，这样已经拿到路由的宿主就不会再读一遍。 -->
 
-PR title/body 先选择 owner；changed files 只校验实际范围。Direct 已返回精确
+按描述、模型别名与变更路径选择 owner，并标明未覆盖范围。Direct 已返回精确
 `quick_map` 时，不再读取本页、组件总表或模型总表。
 
 | PR 声明目标 | 直接 owner |

@@ -1,9 +1,10 @@
 ---
 title: "新模型适配的钦定参照（GLM-Image / BAGEL / Qwen-Omni 指针）"
 created: 2026-07-16
-updated: 2026-07-21
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, models]
+entry_points: [vllm_omni/model_executor/models/glm_image/pipeline.py, vllm_omni/model_executor/models/bagel/pipeline.py, vllm_omni/model_executor/models/qwen2_5_omni/pipeline.py]
 sources: [vllm_omni/model_executor/models/registry.py, vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/]
 ---
 
@@ -17,7 +18,7 @@ sources: [vllm_omni/model_executor/models/registry.py, vllm_omni/config/pipeline
 **基线覆盖**,任何家族都可有;`rules.md`、guides、incidents 仍然只在**第一条
 模型专属稳定结论**出现时创建——不预建、不从源码猜规则。
 
-## GLM-Image — AR+DiT 多 stage 的 IT2I 精度参照
+## GLM-Image：AR+DiT 多 stage 的 IT2I 精度参照
 
 - 何时参考：做 AR→DiT 桥接、IT2I 行为对齐时（hunyuan 的
   [it2i-gap](hunyuan-image3/it2i-gap.md) 与
@@ -25,7 +26,7 @@ sources: [vllm_omni/model_executor/models/registry.py, vllm_omni/config/pipeline
 - 落脚页：[glm-image](glm-image/_index.md)（token 桥、编辑 KV cache、
   魔数矩阵、MRoPE 隐性依赖）。
 
-## BAGEL — 统一模型多形态部署参照
+## BAGEL：统一模型多形态部署参照
 
 - 何时参考：一个模型要支持多种 stage 拓扑/思考形态时——pipeline registry 里
   同时有 `bagel`、`bagel_think`、`bagel_single_stage` 三个 key,deploy 三份。

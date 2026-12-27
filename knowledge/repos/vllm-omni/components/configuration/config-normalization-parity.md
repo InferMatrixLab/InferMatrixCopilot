@@ -1,9 +1,10 @@
 ---
 title: "配置归一化与 parity 证据"
 created: 2026-07-16
-updated: 2026-07-29
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config, review]
+entry_points: [vllm_omni/config/omni_config.py, vllm_omni/config/config_factory.py, vllm_omni/engine/stage_init_utils.py]
 sources: ["claude-workflow-starter-private@296ea45"]
 ---
 

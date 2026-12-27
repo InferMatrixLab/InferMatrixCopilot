@@ -1,9 +1,10 @@
 ---
 title: "Diffusion 并行策略总览"
 created: 2026-07-16
-updated: 2026-11-27
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, diffusion]
+entry_points: [vllm_omni/diffusion/distributed/a2a_permute.py, vllm_omni/diffusion/distributed/cfg_parallel.py, vllm_omni/diffusion/attention/parallel/ulysses.py]
 sources: [docs/design/feature/tensor_parallel.md, docs/design/feature/cfg_parallel.md, docs/design/feature/vae_parallel.md, "PR #6340", "PR #6786", "PR #11109", vllm_omni/diffusion/distributed/a2a_permute.py, vllm_omni/diffusion/distributed/cfg_parallel.py, vllm_omni/diffusion/attention/parallel/ulysses.py]
 ---
 

@@ -1,10 +1,15 @@
 ---
 title: "JiuwenSwarm 仓库审查规则"
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-27
 type: rule
 tags: [jiuwenswarm]
-sources: []
+sources:
+- openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:pyproject.toml
+- openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/common/paths.py
+- openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:docs/zh/AgentTeam.md
+- openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/common/e2a/request_wire.py
+- openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/common/e2a/agent_compat.py
 ---
 
 # JiuwenSwarm 仓库审查规则
@@ -12,23 +17,18 @@ sources: []
 ## 代码快速入口（Direct）
 <!-- kb-init:quick-map -->
 
-触发词：test、tests、测试、pytest、UT、单元测试、CI、coverage、覆盖率。PR 描述或改动命中下表一行时，先读该行的规则，再读页面其余部分。
-
-| PR 描述在做什么 | 精确规则 | 第一批 live 源码 |
+| 变更 | 先核对 | 规则 |
 |---|---|---|
-| 代码必须能在 Python 3.11 上运行（支持范围 `>=3.11, <3.14`） | JIUWENSW-I2 | `tests/`、`pytest.ini`、`run_tests.sh` |
-| 改依赖必须在同一 PR 里同步 `uv.lock`，可选通道的依赖放进 extras | JIUWENSW-I3 | `tests/`、`pytest.ini`、`run_tests.sh` |
-| 改名为 JiuwenSwarm 后不要再引入 `JIUWENCLAW_*`，也不要乱改其他通道的变量名 | JIUWENSW-I6 | `tests/`、`pytest.ini`、`run_tests.sh` |
-| 分清几种 `metadata`，不要写错层 | JIUWENSW-I8 | `tests/`、`pytest.ini`、`run_tests.sh` |
-| 技能实体只有一份：放在全局技能库，可见性只靠 JSON 声明 | JIUWENSW-I10 | `skills/` |
-| Team 会话切换和 SwarmFlow 启停要区分本地/分布式模式和触发来源 | JIUWENSW-I11 | `tests/`、`pytest.ini`、`run_tests.sh` |
-| 改协议或接口的实现时同步更新文档，中英文一起改 | JIUWENSW-I12 | `docs/zh/A2A.md`、`docs/zh/E2A-protocol.md`、`jiuwenswarm/common/e2a/models.py` |
+| 包、依赖、测试环境 | `pyproject.toml`、`uv.lock`、`pytest.ini`、`run_tests.sh` | JIUWENSW-I2、I3 |
+| 配置与协议转换 | `jiuwenswarm/common/paths.py`、`jiuwenswarm/common/e2a/` | JIUWENSW-I6、I8 |
+| 技能与会话 | `get_project_skills_dirs`、`docs/zh/AgentTeam.md` | JIUWENSW-I10、I11 |
+| 跨包契约与中英文文档 | `docs/zh/E2A-protocol.md`、`docs/en/E2A-protocol.md` | JIUWENSW-I12 |
 
-## JIUWENSW-I2 — 代码必须能在 Python 3.11 上运行（支持范围 `>=3.11, <3.14`）
+## JIUWENSW-I2 — 代码必须能在 Python 3.11 上运行（支持范围 `>=3.11,<3.15`）
 
-- 最低版本 3.11 分散写在 README 徽章、ACP 文档和 FAQ 里；CI 矩阵只覆盖 3.11/3.12/3.13。
+- `pyproject.toml` 在 `5d112867` 声明 Python 3.11–3.14。CI 实际覆盖范围需核对目标分支的作业、解释器与跳过条件。
 - 拒绝只有 3.12 及以上才有的语法或 API，例如 PEP 695 的 `type X = ...` 和 `def f[T]()` 泛型语法、PEP 701 的 f-string 内复用同种引号、`itertools.batched`。
-- 如果调整了 `pyproject.toml` 里的 Python 版本约束，CI 矩阵和 FAQ（中英文）要一起更新。
+- 如果调整了 `pyproject.toml` 里的 Python 版本约束，同步核对测试环境与中英文 FAQ 所写的支持范围。
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->
 
@@ -37,7 +37,7 @@ sources: []
 - 仓库用 `uv` 管理依赖（`uv sync`、`uv run pytest`、`uv sync --extra a2a`）。`TESTING.md` 里的 `pip install -e ".[test]"` 只是另一种安装入口，不能成为漏更新锁文件的理由。
 - 在 `pyproject.toml` 里增、删、改任何依赖，都要在同一 PR 里重新生成 `uv.lock`。
 - `a2ui-agent-sdk` 保持 `==0.2.1` 这种精确锁定。升级时必须在同一 PR 里更新锁文件、跑协议校验测试，并完成 Web 前端的 `npm run build`。
-- 只有某个可选通道才用到的依赖（例如 A2A 的 `a2a-sdk`）应放进对应的 extra（`jiuwenswarm[a2a]`），不要加进主依赖。
+- 只有某个可选通道才用到的依赖（例如 A2A 的 `a2a-sdk`）应放进对应的 extra（`workswarm[a2a]`），不要加进主依赖。
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->
 
@@ -49,36 +49,33 @@ sources: []
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->
 
-## JIUWENSW-I8 — 分清几种 `metadata`，不要写错层
+## JIUWENSW-I8 — 区分请求、兼容层和响应的元数据
 
-- 请求信封顶层的 `metadata`：旧 `AgentRequest` 留下的字段，只在 `from_dict` 时迁入 `channel_context`，新代码不能写。
-- `envelope_from_a2a_send_message` 的 `metadata` 参数：写入 `a2a_metadata`，只用于和 A2A 互通；`acp_meta` 同理只用于 ACP。
-- `E2AResponse.metadata`：这是合法字段，存放通道或业务的自定义键值（对应旧的 `AgentResponse.metadata`），协议转换失败时也可临时写入兜底内容。旧格式整包 JSON 使用 `E2A_WIRE_LEGACY_AGENT_RESPONSE_KEY` / `E2A_WIRE_LEGACY_AGENT_CHUNK_KEY`，业务自定义键建议加通道前缀，避免冲突。
-- A2A 通道里的元数据写到内部 `Message.metadata`，这不是 E2A 字段。
-- 评审时核对三点：字段写在了哪一层的 `metadata`；有没有把业务键写进 `a2a_metadata`/`acp_meta`；有没有在请求侧重新写顶层 `metadata`。
+- 改动出站请求时，从 `request_wire.py` 跟踪 `ReqMethod` 的字符串转换和协议包调用，确认调用方消息不变。
+- 入站 `agent_compat.py` 使用非空顶层 `traceparent` 覆盖通道同名值，缺省时沿用通道值。验证扩展方法名在转换后仍可交给 Front 校验。
+- 响应自定义字段、通道上下文和 A2A/ACP 投影应沿锁定的 `e2a` 包逐层核实。用 `tests/unit_tests/e2a/test_gateway_normalize.py` 核对身份字段往返，不按原仓库的旧模型猜测字段归属。
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->
 
-## JIUWENSW-I10 — 技能实体只有一份：放在全局技能库，可见性只靠 JSON 声明
+## JIUWENSW-I10 — 按工作区、项目和内置资源核对技能可见性
 
-- 技能安装只写入全局库 `~/.jiuwenswarm/agent/workspace/skills/`。`.agent_teams/<team_name>/team-workspace/` 和 `workspaces/<agent_name>_workspace/` 下都不能出现 `skills/` 目录、软链或副本。
-- 可见性只能通过团队和成员各自的 `skills-visibility.json`，以及 `skills.visibility.get`/`set`/`update` 修改。合并规则：deny 优先于 allow；团队的 deny 成员无法撤销；`allow` 为空表示继承整个技能库。
-- 配置里各角色的 `skills` 只在第一次生成声明文件时作为初始 `allow`。`skills-visibility.json` 已存在时，不能被配置覆盖。
-- FAQ 的升级备份表把自定义技能路径写成 `~/.jiuwenswarm/agent/skills`，和 AgentTeam 文档的 `~/.jiuwenswarm/agent/workspace/skills/` 不一致。涉及技能路径的改动以代码实际路径为准，并顺手修正写错的那份文档。
-
-<!-- kb:rule status=active since=init-f0a69728c96b -->
-
-## JIUWENSW-I11 — Team 会话切换和 SwarmFlow 启停要区分本地/分布式模式和触发来源
-
-  - TUI `/exit` 或双击 Ctrl+C：兜底暂停，保留进度。
-- 暂停后不能自动恢复，是否恢复由 Leader 决定。重启后没跑完的 run 显示为“暂停待恢复”，按钮置灰。
+- `jiuwenswarm/common/paths.py` 的 `get_agent_skills_dir` 取工作区下的 `skills/`。默认个人版为 `~/.jiuwenswarm/profile/agent/workspace/skills/`，企业版按 `profile/profile_{tenant_key}/agent/workspace/skills/` 隔离。核对显式租户、上下文租户和默认路径。
+- `get_project_skills_dirs` 在项目根解析 `.agents/skills` 和 `.claude/skills`。空项目没有项目根，目录暂不存在时扫描跳过，下次刷新可重新发现。包内资源另查 `get_builtin_skills_dir`。
+- 路径存在仅代表发现候选。按团队、角色和成员核对 `skills-visibility.json` 及权限判定，验证已有声明不被错误重置、不同租户不会互相泄漏。
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->
 
-## JIUWENSW-I12 — 改协议或接口的实现时同步更新文档，中英文一起改
+## JIUWENSW-I11 — 区分 Team 会话切换与 SwarmFlow 启停
 
-- `docs/zh/A2A.md` 和 `docs/zh/E2A-protocol.md` 都声明：文档与代码冲突时以源码为准，并要回头修正文档。所以修改 `jiuwenswarm/common/e2a/models.py`（`E2AEnvelope`/`E2AResponse` 的字段）、`constants.py` 里的元组、A2A 环境变量默认值或字段映射时，PR 要同步更新对应文档。
-- 中英文文档成对维护：`docs/zh/<页面>.md` 对应 `docs/en/<页面>.md`（FAQ 和 E2A 明确要求同步，A2UI 的改动也是中英文一起改），`README_CN.md` 对应 `README.md`。只改了一边的，要求补齐另一边。
-- `docs/zh/` 下的新页面沿用末尾的“返回导航”段落，链接 `../README.md` 和 `../../README_CN.md`，并在 `docs/README.md` 的导航里登记。
+- `docs/zh/AgentTeam.md` Q6 规定，本地模式允许同频道多个会话并行，切换展示不应中止其他后台任务。分布式模式同频道单活动会话，新建或切换前停止原活动及待启动会话，避免跨会话复用成员连接。
+- 按第 2.6 节区分暂停、切换、浏览器关页和 TUI 退出。暂停保留进度，切换清理可续工作流并保留账本，关页不干预后台执行，TUI `/exit` 或双 Ctrl+C 兜底暂停。
+- 验证重启后未完成的运行显示“暂停待恢复”，等待 Leader 恢复。分别检查其他并行会话、工作流进度和远端资源。
+
+<!-- kb:rule status=active since=init-f0a69728c96b -->
+
+## JIUWENSW-I12 — 按实际实现所在仓库同步协议说明
+
+- 改本地 E2A 适配时复核 `jiuwenswarm/common/e2a/` 及 `docs/zh/E2A-protocol.md`、`docs/en/E2A-protocol.md`。改外部协议或传输依赖时同时核对锁定版本及调用约定。
+- 检查对应中英文文档、示例与导航是否一致。区分历史字段说明和当前实现，禁止把已外迁的实现当作本仓的修改目标。
 
 <!-- kb:rule status=active since=init-f0a69728c96b -->

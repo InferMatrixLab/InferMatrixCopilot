@@ -164,10 +164,9 @@ Strict 会用它配置的模型运行打包好的 `pr-review` playbook，带进�
   idempotency_key="", include_score=null)`：Strict 默认在结论之后给出百分制参考分数，
   `include_score=false` 可省略。
   在宿主发出进度更新之后，
-  Direct 用 title/body 返回**至多三条**精确的 owner/model 路由，各自带内嵌的精简
-  `quick_map` 摘录。changed files 通常只做范围校验；但当返回的路由**没有一条**命中
-  它们推导出的 owner 时，改由 changed files 选路，并在响应里明说
-  （`status: scope_fallback`）。宿主不打开完整规则页 —— 除非有具体歧义卡住了源码
+  Direct 根据描述、模型别名和实际路径返回至多三条 owner/model 路由，各自带
+  `quick_map` 摘录。文件路径可补齐空位。当三席全满且都未覆盖实际组件时，文件证据最强的
+  组件替换末位。路径参与选择时返回 `status: scope_fallback`。宿主不打开完整规则页 —— 除非有具体歧义卡住了源码
   评审：`quick_map_status` 不是 `ok` 的路由（`unavailable`，或章节超过摘录上限时的
   `truncated`）正是这种情况，预算会为每一条放行一次读取。返回的 docs/code
   `execution_budget` 是**硬顶**；唯一一次有界扩展，只留给一个明确陈述的、尚未解决的

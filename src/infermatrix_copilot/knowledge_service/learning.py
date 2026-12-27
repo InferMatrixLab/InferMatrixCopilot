@@ -225,26 +225,48 @@ class TaskLearningService:
                                       repository=RepositoryRef(packet["repository"]), events=events)
 
     @staticmethod
-    def _existing_rules(curator, repository):
-        """Summaries aid host semantic comparison; they are not duplicate proofs."""
-        remaining, documents = 24000, []
-        for document in curator.catalog(repository):
+    def _existing_rules(curator, repository, events=()):
+        """Prioritize owner, filename and symbol matches within the existing bounds."""
+        from .relevance import RuleQuery
+
+        documents = curator.catalog(repository)
+        sources, _ = curator._source_routes(repository, documents, events)
+        owners = {p for pages in sources.values() for p in pages}
+        paths = [p for event in events for p in event.changed_paths]
+        description = "\n".join(event.title + "\n" + event.summary for event in events)
+        directories = {str(PurePosixPath(p).parent) for p in owners}
+        query = RuleQuery(paths, description)
+        ranked = []
+        for document in documents:
+            path = document.removeprefix("knowledge/")
             text = curator._document_path(document).read_text(encoding="utf-8")
-            rules = Page.parse(text).rules()
-            summaries, spent = [], 0
+            page = Page.parse(text)
+            rules = [r for r in page.rules() if r.footer.status == "active"]
+            rules.sort(key=lambda r: -query.score(r.body_without_footer))
+            score = (query.score(path) + query.score(page.frontmatter)
+                     + (query.score(rules[0].body_without_footer) if rules else 0))
+            priority = 0 if path in owners else 1 if str(PurePosixPath(path).parent) in directories else 2
+            ranked.append((priority, -score, document, text, rules))
+
+        remaining, summaries = 24000, []
+        for priority, negative_score, document, text, rules in sorted(ranked):
+            entries, room = [], min(remaining, 2400)
             for rule in rules:
-                summary = rule.body_without_footer[:400]
-                cost = len(summary)
-                if spent + cost > 2400 or cost > remaining:
+                if room < 80:
                     break
-                summaries.append({"rule_id": rule.rule_id, "summary": summary,
-                                  "truncated": len(summary) < len(rule.body_without_footer)})
-                spent += cost
-                remaining -= cost
-            documents.append({"document_id": document, "sha256": hashlib.sha256(text.encode()).hexdigest(),
-                              "rules": summaries, "total_rules": len(rules),
-                              "truncated": len(summaries) < len(rules)})
-        return documents
+                body = rule.body_without_footer
+                # Keep a relevant rule's acceptance and counterexamples with
+                # its trigger whenever the complete block fits.
+                limit = room if priority < 2 or negative_score < 0 else min(room, 400)
+                summary = body[:limit]
+                entries.append({"rule_id": rule.rule_id, "summary": summary,
+                                "truncated": len(summary) < len(body)})
+                room -= len(summary)
+                remaining -= len(summary)
+            summaries.append({"document_id": document, "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                              "rules": entries, "total_rules": len(rules),
+                              "truncated": len(entries) < len(rules)})
+        return summaries
 
     def prepare(self, task_id, repository, source_pin, lessons):
         self._require_agreement("learning_prepare")
@@ -312,12 +334,15 @@ class TaskLearningService:
             raise TaskLearningError("repository has no verified knowledge slice")
         curator = KnowledgeCurator(checkout)
         batch = self._batch(packet)
-        existing = self._existing_rules(curator, batch.repository)
+        existing = self._existing_rules(curator, batch.repository, batch.events)
+        supplied = [p for p in existing if p["rules"]]
+        omitted = [p["document_id"] for p in existing if p["total_rules"] and not p["rules"]]
         packet.update(page_hashes={page: hashlib.sha256((checkout / page).read_bytes()).hexdigest()
                                   for page in curator.catalog(batch.repository)},
             existing_rules=existing,
             prompt=curator.build_prompt(batch) + "\nFrozen existing owner rules (bounded summaries):\n"
-                + _json(existing) + "\nCompare meanings and reuse existing rules; propose no duplicate. "
+                + _json(supplied) + "\nOmitted owner pages: " + _json(omitted)
+                + "\nCompare meanings and reuse existing rules; propose no duplicate. "
                 "Truncation is explicit: if omitted context leaves a possible duplicate unresolved, return no rule. "
                 "These summaries do not mechanically prove semantic uniqueness.\n"
                 "Preserve positive practices as well as lessons from failures. "
