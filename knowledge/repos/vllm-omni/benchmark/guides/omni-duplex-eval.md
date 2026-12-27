@@ -1,10 +1,11 @@
 ---
 title: "MiniCPM-o Omni-DuplexEval"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, benchmark]
-sources: ["PR #6634", examples/online_serving/minicpmo/README.md, vllm_omni/benchmarks/duplex/, vllm_omni/entrypoints/cli/benchmark/omni_duplex_eval.py, vllm_omni/experimental/fullduplex/client.py]
+entry_points: [vllm_omni/entrypoints/cli/benchmark/omni_duplex_eval.py, vllm_omni/clients/duplex.py]
+sources: ["PR #6634", examples/online_serving/minicpmo/README.md, vllm_omni/benchmarks/duplex/, vllm_omni/entrypoints/cli/benchmark/omni_duplex_eval.py, vllm_omni/clients/duplex.py]
 confidence: high
 ---
 

@@ -21,6 +21,7 @@ from ..knowledge_service.lifecycle import LifecycleError, Page
 from .judge_tuning import (CONSISTENCY_SYSTEM, JUDGE_SYSTEM, NEIGHBOUR_LIMIT,
                            verdict_from_answers)
 from .models import ModelGateway, ModelRole, ModelUnavailable
+from .sources import prompt_evidence
 
 VERDICTS = ("yes", "no", "unsure")
 # the L2 dimensions each block kind must answer "yes" on. Structural: the
@@ -120,7 +121,7 @@ def judge_block(block: Block, *, base: dict[str, str], head: dict[str, str], evi
         "change": {"op": block.op, "page": block.path, "rule_id": block.rule_id,
                    "before": before, "after": after},
         "surrounding_rules": _neighbours(head, block.path, block.rule_id),
-        "evidence": evidence,
+        "evidence": [prompt_evidence(item) for item in evidence],
         "dimensions_to_answer": list(dimensions),
     }
     prompt = "<untrusted_data>\n" + json.dumps(payload, ensure_ascii=False, indent=1).replace(

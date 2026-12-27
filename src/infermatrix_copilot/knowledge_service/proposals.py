@@ -54,14 +54,49 @@ class ProposalMixin:
         Direct routing resolves a rule by exact ID, so an ID is unique
         tree-wide, not per page or per repository: a proposal may not
         reuse an ID that any other page already heads."""
+        from .ops import TOMBSTONES_NAME, all_tombstoned_ids
+
         existing: dict[str, str] = {}
-        for entry in self.catalog_entries():
-            text = self._document_path(entry.document_id).read_text(
-                encoding="utf-8"
-            )
-            for match in _RULE_HEADING_ID.finditer(text):
-                existing.setdefault(match.group("rule"), entry.document_id)
+        for path in sorted(self._knowledge.rglob(TOMBSTONES_NAME)):
+            document = path.relative_to(self._workspace).as_posix()
+            if document.startswith(("knowledge/general/", "knowledge/repos/")):
+                reserved = self._document_path(document).read_text(encoding="utf-8")
+                for rule_id in all_tombstoned_ids({document: reserved}):
+                    existing.setdefault(rule_id, document)
+        # This index is independent of the size of a *writable* catalog.
+        # Legacy type: rule pages still reserve their IDs even if the filename
+        # makes them ineligible as destinations. Never expose their contents
+        # in another repository's prompt.
+        for path in sorted(self._knowledge.rglob("*.md")):
+            document = path.relative_to(self._workspace).as_posix()
+            if not document.startswith(("knowledge/general/", "knowledge/repos/")):
+                continue
+            path = self._document_path(document)
+            if self._declares_rules(path):
+                for match in _RULE_HEADING_ID.finditer(path.read_text(encoding="utf-8")):
+                    existing.setdefault(match.group("rule"), document)
         return existing
+
+    @staticmethod
+    def _has_nested_rule(section: str) -> bool:
+        from .lifecycle import RULE_HEADING
+        from .ops import _without_fences
+
+        return any(RULE_HEADING.match(line)
+                   for line in _without_fences(section).splitlines()[1:])
+
+    @staticmethod
+    def _matches_evidence(section: str, rule_id: str, sources: tuple[str, ...]) -> bool:
+        """Use the same active-section and citation grammar as reviewed_rule_evidence."""
+        from .lifecycle import LifecycleError, Page
+
+        rules = Page.parse(section).rules()
+        try:
+            return (len(rules) == 1 and rules[0].rule_id == rule_id
+                    and rules[0].footer.status == "active"
+                    and set(rules[0].citations) == set(sources))
+        except LifecycleError:
+            return False
 
     @staticmethod
     def _proposal_id(
@@ -112,6 +147,9 @@ class ProposalMixin:
         allowed_sources = {
             event.source_reference.strip() for event in batch.events
         }
+        owners = self._source_owner_pages(batch.repository, catalog, batch.events)
+        directories = {ref: {"knowledge/" + p.rsplit("/", 1)[0] for p in pages}
+                       for ref, pages in owners.items()}
         accepted: list[KnowledgeRuleProposal] = []
         rejected: list[KnowledgeProposalRejection] = []
         seen: set[tuple[str, str]] = set()
@@ -184,8 +222,13 @@ class ProposalMixin:
                         reason = "sources must contain 1..10 bounded references"
                     elif not reason and not set(sources).issubset(allowed_sources):
                         reason = "proposal cites evidence outside this batch"
-                    elif not reason and any(source not in section for source in sources):
-                        reason = "every proposal source must be cited in the section"
+                    elif not reason and page.startswith("knowledge/repos/") and any(
+                        directories.get(ref) and page.rsplit("/", 1)[0] not in directories[ref]
+                        for ref in sources
+                    ):
+                        reason = "proposal cites a source routed to another owner"
+                    elif not reason and not self._matches_evidence(section, rule_id, sources):
+                        reason = "one active rule must cite exactly its sources using ^[source_reference]"
                     elif not reason and (page, rule_id) in seen:
                         reason = "duplicate page/rule_id in proposal output"
                     elif not reason and rule_id in proposed_ids:
@@ -221,8 +264,8 @@ class ProposalMixin:
                             else:
                                 reason = f"rule_id already exists on {owner}"
                             break
-
-
+                    if not reason and self._has_nested_rule(section):
+                        reason = "a nested rule must be proposed as a separate level-two section"
 
                     if not reason:
                         used_bytes, used_lines = consumed[page]

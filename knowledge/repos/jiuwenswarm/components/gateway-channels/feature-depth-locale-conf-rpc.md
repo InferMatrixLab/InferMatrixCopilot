@@ -1,16 +1,18 @@
 ---
-title: "界面语言配置 RPC（preferred_language）：实现深读"
+title: "界面语言配置 RPC（preferred_language）：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3824-L3836, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3803-L3807, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3795-L3807, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3832-L3836, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3818-L3822, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3851-L3865]
 feature: "locale-conf-rpc"
-entry_points: ["jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py"]
+entry_points: ["jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py"]
+source_globs: ["jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py"]
 ---
 
 # 界面语言配置 RPC（preferred_language）：实现深读
+
+> `5d112867` 的核对入口为 [config_adapter.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/runtime/gateway_adapter/config_adapter.py)。注意企业版 locale.set_conf 在 Gateway 处理。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-locale-conf-rpc.md) · [owner 入口](_index.md)
 

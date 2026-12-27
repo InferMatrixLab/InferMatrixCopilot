@@ -129,7 +129,16 @@ def _validate_routes(data: object, relative: str, view: KnowledgeView) -> dict:
     if models is not None:
         if not isinstance(models, dict) or not models.get("dir") or not models.get("page"):
             raise ValueError(f"{relative}: models needs dir and page")
-        models = {"dir": str(models["dir"]).strip("/"), "page": str(models["page"])}
+        if not isinstance(models.get("aliases", {}), dict):
+            raise ValueError(f"{relative}: model aliases must map names to lists")
+        for key in models.get("aliases", {}):
+            model_aliases(models, key)
+        model_excluded(models, "")
+        roots = models.get("path_prefixes", [])
+        if not isinstance(roots, list) or any(not isinstance(r, str) or not r.endswith("/") or
+                                              r.startswith("/") or ".." in r.split("/") for r in roots):
+            raise ValueError(f"{relative}: model path_prefixes must be relative directory prefixes")
+        models = {**models, "dir": str(models["dir"]).strip("/"), "page": str(models["page"])}
     return {"owners": tuple(normalized), "models": models}
 
 
@@ -232,6 +241,7 @@ def _adapter_changed_file_routes(
         return [], [str(path).replace("\\", "/") for path in changed_files]
     routed: list[dict[str, object]] = []
     unmatched: list[str] = []
+    by_target = {}
     for changed_file in changed_files:
         path = str(changed_file).replace("\\", "/")
         folded = path.casefold()
@@ -249,6 +259,10 @@ def _adapter_changed_file_routes(
             continue
         for hit in hits:
             doc = str(hit["doc"])
+            target = (str(hit["owner"]), doc)
+            if target in by_target:
+                by_target[target]["matched_files"].append(path)
+                continue
             doc_path = _knowledge_path(doc, view)
             quick_map, quick_map_status = _direct_quick_map(doc_path)
             routed.append({
@@ -257,11 +271,13 @@ def _adapter_changed_file_routes(
                 "relative_path": doc,
                 "reason": f"changed file: {path}",
                 "changed_file": path,
+                "matched_files": [path],
                 "repo": selected_repo,
                 "quick_map": quick_map,
                 "quick_map_status": quick_map_status,
                 "read_required": quick_map_status != "ok",
             })
+            by_target[target] = routed[-1]
     return routed, unmatched
 
 
@@ -291,6 +307,34 @@ def _signal_matches(text: str, signal: str) -> bool:
             text,
         )
     )
+
+
+def model_aliases(spec: dict, name: str) -> tuple[str, ...]:
+    aliases = spec.get("aliases", {})
+    if not isinstance(aliases, dict) or not isinstance(name, str) or not name.strip():
+        raise ValueError("model aliases must map model names to lists")
+    values = aliases.get(name, [])
+    if not isinstance(values, list) or any(not isinstance(v, str) or not _route_text(v) for v in values):
+        raise ValueError("model aliases must be non-empty strings")
+    return tuple(values)
+
+
+def model_excluded(spec: dict, name: str) -> bool:
+    values = spec.get("excluded", [])
+    if not isinstance(values, list) or any(not isinstance(v, str) or not v.strip() for v in values):
+        raise ValueError("excluded model names must be a list of non-empty strings")
+    return name in values
+
+
+def model_matches(text: str, name: str, aliases: tuple[str, ...] = ()) -> bool:
+    """Use the same bounded signals for Direct, historical and incremental intake."""
+    intent = _route_text(text)
+    if any(_signal_matches(intent, key) for key in (name, *aliases)):
+        return True
+    compact = re.sub(r"[^a-z0-9]", "", name.casefold())
+    # Allow fused names and alternate separators, but not substrings of unrelated words.
+    return len(compact) >= 8 and bool(re.search(
+        r"(?<![a-z0-9])" + r" *".join(compact) + r"(?![a-z0-9])", intent))
 
 
 def _direct_quick_map(path: str, max_chars: int = 3500) -> tuple[str, str]:
@@ -417,18 +461,10 @@ def _direct_knowledge_routes(
 ) -> dict:
     """Select bounded Direct knowledge routes from PR intent.
 
-    Title/body select owners, and changed files report whether the frozen diff
-    supports or contradicts that selection — they never silently *replace* a
-    selection that reached the host.
-
-    They do select as a LAST RESORT: when no route surviving the three-route cap
-    matches an owner the changed files imply, scope-derived routes are added (the
-    weakest description route is displaced if the cap is full). That case is never
-    silent — ``status`` becomes ``scope_fallback``, ``selected_by`` becomes
-    ``title_body+changed_files``, ``changed_files_role`` becomes
-    ``selected_fallback_routes``, and each such route says ``changed files: ...`` in
-    its reason. Handing the host nothing while holding the answer was the worse
-    option: the owners were already computed and then discarded.
+    Explicit model names and exact model folders select model pages. Fill
+    unused slots from the changed-file scope. At the cap an entirely unrelated
+    description loses its weakest slot to the best-supported component. The
+    returned status and reasons distinguish file-based selection.
     """
     view = _view(view)
     selected_repo = _normalize_repo(repo, view)
@@ -475,7 +511,7 @@ def _direct_knowledge_routes(
                 "routes": routes[:3],
                 "scope_validation": [{
                     "owner": route["owner"],
-                    "changed_files": [route["changed_file"]],
+                    "changed_files": route["matched_files"],
                     "selected_from_description": False,
                 } for route in routes],
                 "unmatched_changed_files": unmatched,
@@ -508,26 +544,39 @@ def _direct_knowledge_routes(
 
     model_routes: list[dict[str, object]] = []
     models = routes_table["models"]
-    if intent and models is not None:
+    path_models = []
+    if models is not None:
         model_root = view.root / models["dir"]
-        # longest name first; ties by name. Length alone left equal-length
-        # models in filesystem order, so two machines routed the same PR
-        # differently once the three-route cap cut between them.
+        folders = {}
+        for path in changed_files:
+            normalized = path.replace("\\", "/")
+            for prefix in models.get("path_prefixes", []):
+                if normalized.startswith(prefix):
+                    folder, sep, _ = normalized[len(prefix):].partition("/")
+                    if sep and folder:
+                        folders.setdefault(_route_text(folder), path)
         for model_dir in sorted(model_root.iterdir(), key=lambda path: (-len(path.name), path.name)):
+            name = model_dir.name
             rules = model_dir / models["page"]
-            if not rules.is_file():
+            if model_excluded(models, name) or not rules.is_file():
                 continue
-            model_name = _route_text(model_dir.name)
-            compact_name = re.sub(r"[^a-z0-9]", "", model_name)
-            compact_intent = re.sub(r"[^a-z0-9]", "", intent)
-            exact_match = _signal_matches(intent, model_name)
-            compact_match = len(compact_name) >= 8 and compact_name in compact_intent
-            if exact_match or compact_match:
+            aliases = model_aliases(models, name)
+            if intent and model_matches(intent, name, aliases):
                 model_routes.append(_direct_route(
-                    f"model:{model_dir.name}",
-                    _knowledge_path(view.relative(rules), view),
-                    f"title/body model: {model_dir.name}"))
+                    f"model:{name}", _knowledge_path(view.relative(rules), view),
+                    f"title/body model: {name}"))
+            elif folders:
+                for signal in (name, *aliases):
+                    if match := folders.get(_route_text(signal)):
+                        path_models.append((name, rules, match))
+                        break
 
+    # Prefer component rules over arbitrary lexical order for broad sweeps.
+    if len(path_models) == 1:
+        name, rules, match = path_models[0]
+        model_routes.append(_direct_route(
+            f"model:{name}", _knowledge_path(view.relative(rules), view),
+            f"changed files: {match}"))
     routes = (model_routes + owner_routes)[:3]
 
     scope_hits: dict[str, list[str]] = {}
@@ -551,37 +600,19 @@ def _direct_knowledge_routes(
                 ),
             })
 
-    # Fallback: the frozen diff already tells us which owners this PR touches, and
-    # today that answer is computed and thrown away whenever the description picked
-    # something else — or nothing. Measured over 60 merged PRs: 10 gain an owner they
-    # previously dropped, 50 are unchanged.
-    #
-    # It does NOT rescue the separately-measured 6/60 that route to nothing at all:
-    # those touch CODEOWNERS, docs/, recipes/, apps/ and tests/, which match no owner
-    # prefix, so there is no owner to derive. Inventing one to move that number would
-    # be worse than the gap. Those need a language-level default floor instead.
-    #
-    # Agreement is judged against the routes that SURVIVE the cap, not the pre-cap
-    # owner list: an owner that matched the description but was displaced by
-    # `[:3]` never reaches the host, so it must not suppress the fallback.
     surviving = {str(item["owner"]) for item in routes}
-    fallback_used = False
-    if scope_hits and not (surviving & set(scope_hits)):
-        by_owner = {str(r["owner"]): r for r in owner_table}
-        # most changed files first, then owner name — the choice reflects evidence
-        # rather than the declaration order of the owner table
-        candidates = sorted(scope_hits, key=lambda o: (-len(scope_hits[o]), o))
-        for owner in candidates:
-            if len(routes) >= 3:
-                if fallback_used:
-                    break
-                routes.pop()  # displace the weakest description route, cap stays 3
-            spec = by_owner[owner]
-            routes.append(_direct_route(
-                owner, _knowledge_path(str(spec["path"]), view),
-                f"changed files: {', '.join(scope_hits[owner][:3])}"))
-            fallback_used = True
+    by_owner = {str(r["owner"]): r for r in owner_table}
+    for owner in sorted(scope_hits.keys() - surviving, key=lambda o: (-len(scope_hits[o]), o)):
+        if len(routes) >= 3:
+            if surviving.intersection(scope_hits):
+                break
+            routes.pop()
+        routes.append(_direct_route(
+            owner, _knowledge_path(str(by_owner[owner]["path"]), view),
+            f"changed files: {', '.join(scope_hits[owner][:3])}"))
+        surviving.add(owner)
 
+    fallback_used = any(str(route["reason"]).startswith("changed files:") for route in routes)
     if fallback_used:
         status = "scope_fallback"
     elif routes:
@@ -646,8 +677,10 @@ def direct_review_plan(
     related_started = time.perf_counter()
     normalized = _normalize_repo(repo, view)
     subdir = f"repos/{normalized}" if _REPO_NAME.fullmatch(normalized) and routing.get("status") != "unsupported_exact_router" else None
+    models = (load_routes(repo, view) or {}).get("models") or {}
+    retired = tuple(f"{models['dir']}/{name}/" for name in models.get("excluded", []))
     related = KnowledgeDocs(view.root, subdir, verify=view.path).related(
-        changed_files, query="\n".join((title, body, diff)))
+        changed_files, query="\n".join((title, body, diff)), excluded_prefixes=retired)
     related_ms = int((time.perf_counter() - related_started) * 1000)
     followups = [d["path"] for d in related["documents"] if d["more_available"]]
     budget_started = time.perf_counter()

@@ -46,7 +46,7 @@ diff 的 producer、consumer、失败路径与链接规则一致。
 | composable strategy、stage YAML、headless override | [Config rules](../../components/configuration/rules.md) | wired axis、拓扑单源、显存预算 |
 | runtime bridge、`runtime_info`、`OmniOutput` | [Model Executor rules](../../components/model-executor/rules.md) | producer→consumer、逐请求 batch |
 | prefix-cache side stream、pinned host tensor | [Scheduler rules](../../components/scheduler/rules.md) | buffer 生命周期、CPU fallback |
-| connector backend、KV transfer、load balancer、跨 stage 端口 | [Distributed map](../../components/distributed/_index.md#direct-代码快速入口) | put/get、connector lifecycle、replica selection、route port |
+| connector backend、KV transfer、load balancer、跨 stage 端口 | [Distributed map](../../components/distributed/rules.md#direct-代码快速入口) | put/get、connector lifecycle、replica selection、route port |
 | SSE/audio format、artifact readiness、Prometheus replica stats | [Serving rules](../../components/serving/rules.md) | 首 chunk 前校验、cache capability、owner 生命周期 |
 | Cosmos3 Edge/Distilled | [Cosmos3 rules](../../models/cosmos3/rules.md) | scheduler、RNG、zero、offload |
 | FLUX.2、Mistral text encoder FP8 | [FLUX.2 rules](../../models/flux2/rules.md) | component prefix、量化排除项、meta/offload |

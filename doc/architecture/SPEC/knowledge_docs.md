@@ -1,6 +1,9 @@
 # knowledge_docs.py —— 规范
 
-<!-- verified-against: 2026-10-08 -->
+<!-- verified-against: 2026-12-27 -->
+
+搜索保留行级子串匹配。完整标识符优先于词中片段，历史证据层降权但仍可检索。
+Direct 可通过 `excluded_prefixes` 剔除下线模型的背景页，显式文档读取仍可追溯原文。
 
 `LOC ~280 · 供 Direct 与 Agent 共用的只读知识检索 · refactor-status: ok`
 

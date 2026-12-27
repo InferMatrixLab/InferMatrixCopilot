@@ -1,21 +1,21 @@
 ---
 title: "Scheduler（AR/生成请求调度）"
 created: 2026-07-16
-updated: 2026-10-09
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, components, scheduler]
-sources: [vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/output.py, vllm_omni/core/prefix_cache.py, docs/design/module/ar_runtime.md, docs/design/module/archive/ar_module.md]
+sources: [vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/output.py, vllm_omni/core/prefix_cache/, docs/design/module/ar_runtime.md, docs/design/module/archive/ar_module.md]
 ---
 
 # Scheduler（AR/生成请求调度）
 
 - 源码入口：`vllm_omni/core/sched/`（`omni_ar_scheduler.py`、`omni_generation_scheduler.py`、
-  `omni_scheduler_mixin.py`、`omni_scheduling_coordinator.py`）和 `vllm_omni/core/prefix_cache.py`
-- 源码校验：以上路径与下列类均已在 `main @ 44d3ae10`（upstream `main` 快照）验证存在：
-  `OmniARScheduler`（omni_ar_scheduler.py:77）、`OmniARAsyncScheduler`（:1033）、
-  `KVCacheTransferData`（distributed/omni_connectors/kv_transfer_manager.py:146）、
-  `OmniGenerationScheduler`（omni_generation_scheduler.py:35）、
-  `OmniSchedulerMixin`（omni_scheduler_mixin.py:101）、`OmniTensorPrefixCache`（prefix_cache.py:33）
+  `omni_scheduler_mixin.py`、`omni_scheduling_coordinator.py`）和 `vllm_omni/core/prefix_cache/`
+- 源码校验：以上路径与下列类均已在 `main @ a42ea47c`（upstream `main` 快照）验证存在：
+  `OmniARScheduler`、`OmniARAsyncScheduler`、`OmniGenerationScheduler` 与 `OmniSchedulerMixin`。
+  跨 stage 的 `KVCacheTransferData` 见 `distributed/omni_connectors/kv_transfer_manager.py`。
+  前缀缓存从 `ModelCachePolicy` 追到 `OmniPrefixCacheManager` 和 `OmniPrefixCacheController`。
+
 - 官方 draft source map：`docs/design/module/ar_runtime.md`；旧继承关系、请求流转图只在
   `docs/design/module/archive/ar_module.md` 保留，须对当前代码复核。
 - 测试入口：`tests/core/`
@@ -27,7 +27,7 @@ sources: [vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_g
 - 调查请求调度、waiting/running 状态转换、`WAITING_FOR_CHUNK`/`WAITING_FOR_INPUT`。
 - 排查跨 stage KV transfer 的调度侧（transfer criteria、request lifecycle、kv_ready）；
   serialized `KVCacheTransferData` 本体属于 [Distributed](../distributed/_index.md)。
-- 排查 `OmniTensorPrefixCache` 引起的跨 stage payload 截断或缓存 miss。
+- 排查 prefix cache 命中后出现的跨 stage payload 截断或缓存 miss。
 
 ## 不放什么
 
@@ -39,7 +39,7 @@ sources: [vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_g
 | 遇到什么 | 查看哪里 |
 |---|---|
 | 理解调度器继承链、KV transfer 与 prefix cache 语义 | [architecture](architecture.md) |
-| 按 PR 描述直达 prefix cache、token budget、upstream 接口或 side-stream 首批源码 | [rules / Direct 代码快速入口](rules.md#direct-代码快速入口) |
+| 按 PR 描述直达 prefix cache、token budget、原子输入与超大 chunk（SCHED-2b）、upstream 接口或 side-stream 首批源码 | [rules / Direct 代码快速入口](rules.md#direct-代码快速入口) |
 
 - [rules-shared-lifecycle](rules-shared-lifecycle.md) — SCHED-6a2 共享生命周期；SCHED-1c 核对 `OmniPrefixCacheManager` 的 same-step prefetch version 重规划。
 

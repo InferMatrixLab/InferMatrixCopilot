@@ -7,14 +7,7 @@ from pathlib import PurePosixPath
 
 import yaml
 
-from ..direct_routing import _route_text, _signal_matches
-
-
-def model_matches(text: str, name: str) -> bool:
-    intent, signal = _route_text(text), _route_text(name)
-    compact = re.sub(r"[^a-z0-9]", "", signal)
-    return _signal_matches(intent, signal) or bool(
-        len(compact) >= 8 and compact in re.sub(r"[^a-z0-9]", "", intent))
+from ..direct_routing import _route_text, model_aliases, model_excluded, model_matches
 
 
 def model_pages(head: dict[str, str], routes: str | None, repo_dir: str) -> list[dict]:
@@ -38,8 +31,10 @@ def model_pages(head: dict[str, str], routes: str | None, repo_dir: str) -> list
             continue
         relative = path[len(root) + 1:]
         name, _, rest = relative.partition("/")
-        if rest == page:
-            out.append({"owner": f"model:{name}", "model_name": name, "path": path})
+        if rest == page and not model_excluded(spec, name):
+            aliases = model_aliases(spec, name)
+            out.append({"owner": f"model:{name}", "model_name": name, "path": path,
+                        **({"aliases": list(aliases)} if aliases else {})})
     return sorted(out, key=lambda m: (-len(m["model_name"]), m["model_name"]))
 
 
@@ -47,9 +42,10 @@ def offered_models(head: dict[str, str], routes: str | None, repo_dir: str,
                    paths: list[str], description: str) -> list[dict]:
     out = []
     for model in model_pages(head, routes, repo_dir):
-        specific = [p for p in paths if model_matches(p, model["model_name"])]
-        if specific or model_matches(description, model["model_name"]):
-            out.append({**model, "prefixes": paths, "specific_paths": specific})
+        aliases = tuple(model.get("aliases", ()))
+        specific = [p for p in paths if model_matches(p, model["model_name"], aliases)]
+        if specific or model_matches(description, model["model_name"], aliases):
+            out.append({**model, "prefixes": specific, "specific_paths": specific})
     return out
 
 
@@ -61,12 +57,13 @@ def _text_models(text: str, models: list[dict]) -> set[str]:
     # Consume concrete variants before shorter family names, while preserving
     # a separate explicit mention of the family in a shared contract. Equal
     # compact aliases remain ambiguous instead of choosing one arbitrarily.
-    for length in sorted({len(compact(m["model_name"])) for m in models}, reverse=True):
-        matched = [m for m in models if len(compact(m["model_name"])) == length
-                   and model_matches(remaining, m["model_name"])]
-        found.update(m["owner"] for m in matched)
-        for m in matched:
-            pattern = r"[^a-z0-9]*".join(compact(m["model_name"]))
+    names = [(m["owner"], name) for m in models for name in (m["model_name"], *m.get("aliases", []))]
+    for length in sorted({len(compact(name)) for _, name in names}, reverse=True):
+        matched = [(owner, name) for owner, name in names if len(compact(name)) == length
+                   and model_matches(remaining, name)]
+        found.update(owner for owner, _ in matched)
+        for _, name in matched:
+            pattern = r"[^a-z0-9]*".join(compact(name))
             if pattern:
                 remaining = re.sub(pattern, " ", remaining)
     return found
@@ -86,6 +83,43 @@ def model_scope_valid(owner: str, text: str, paths: list[str], models: list[dict
 
 def owner_rule_pages(head: dict[str, str], page: str) -> list[str]:
     """One owner's canonical page and split topics, never another owner."""
-    target = PurePosixPath(page)
-    return [p for p in head if PurePosixPath(p).parent == target.parent and
-            (p == page or PurePosixPath(p).stem.startswith(target.stem + "-")) and p.endswith(".md")]
+    prefix = page.removesuffix(".md") + "-"
+    return [p for p in head if p == page or (p.startswith(prefix) and p.endswith(".md")
+                                             and "/" not in p[len(prefix):])]
+
+
+def rule_destination(files: dict[str, str], target: str) -> str:
+    """Use the rule entry beside a Direct index or architecture page."""
+    path = PurePosixPath(target)
+    sibling = str(path.with_name("rules.md"))
+    return sibling if sibling in files and not path.name.startswith("rules") else target
+
+
+def matched_pages(files: dict[str, str], repo_dir: str, paths: list[str],
+                  description: str) -> list[str]:
+    """Order model and component owners before any context limit is applied."""
+    from ..direct_routing import _signal_matches
+
+    routes = files.get(f"{repo_dir}/_routes.yaml")
+    models = offered_models(files, routes, repo_dir, paths, description)
+    components = []
+    for owner in (yaml.safe_load(routes or "") or {}).get("owners") or []:
+        target = str(owner["path"])
+        if not target.startswith(repo_dir + "/"):
+            raise ValueError("owner page must belong to this repository")
+        prefixes = tuple(owner.get("scope_prefixes") or ())
+        hits = sum(path.startswith(prefixes) for path in paths)
+        named = any(_signal_matches(_route_text(description), signal)
+                    for signal in owner.get("signals") or [])
+        if hits or named:
+            components.append((rule_destination(files, target), hits, named))
+    components.sort(key=lambda item: (not item[1], not item[2], -item[1]))
+    models.sort(key=lambda item: -len(item["specific_paths"]))
+    # Alternate to keep a broad model sweep from starving the shared owner.
+    pages = []
+    for i in range(max(len(models), len(components))):
+        if i < len(models):
+            pages.append(models[i]["path"])
+        if i < len(components):
+            pages.append(components[i][0])
+    return list(dict.fromkeys(pages))

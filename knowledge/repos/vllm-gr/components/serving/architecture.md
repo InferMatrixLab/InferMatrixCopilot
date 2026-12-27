@@ -1,43 +1,26 @@
 ---
 title: OpenAI beam serving architecture
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-27'
 type: architecture
 tags:
 - vllm-gr
 - serving
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/serving_engine.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/serving_models.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/beam_search_patch.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/entrypoints/openai/beam_proc_manager.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/entrypoints/openai/serving_engine.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/entrypoints/beam_search/protocol.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/entrypoints/beam_search/__init__.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/entrypoints/beam_search/client.py
 ---
 
 # OpenAI beam serving architecture
 
-## Responsibilities and boundary
+## Direct review map
 
-OpenAI-facing beam request and response handling, BeamProc startup, API-server final delivery, metrics and cancellation.
-
-## Source and entrypoints
-
-- `vllm_gr/entrypoints/openai/serving_engine.py`
-- `vllm_gr/entrypoints/openai/serving_models.py`
-- `vllm_gr/entrypoints/openai/beam_search_patch.py`
-- `vllm_gr/entrypoints/openai/beam_proc_manager.py`
+- At `vllm_gr/entrypoints/openai/serving_engine.py`, validate the beam configuration, reject empty and encoder-decoder input, and check the session's data-parallel rank. Copy parameters before setting `ignore_eos=True`.
+- Follow `OnlineBeamSearchRequest` to `run_beam_search_async` in `vllm_gr/entrypoints/beam_search/__init__.py`. Expect one terminal output per input, in order. Trace the streaming response wrapper separately.
+- In `beam_search/client.py` check transport acceptance before cancellation, the owning session ID, and release of terminal sessions versus abort of unfinished sessions. Verify [focused tests](_index.md) and [serving rules](rules.md).
 
 ## Data flow
 
-Serving creates beam requests and communicates with EngineCore. The BeamProc manager owns executable startup and readiness; serving consumes engine/BP results and turns them into API responses. Request cancellation, iterator failure and terminal result cleanup must retain their user-visible behavior.
-
-## Direct review map
-
-Read `serving_engine.py` for request ownership, beam result consumption, final cleanup and metrics; `beam_search_patch.py` for upstream API signatures and streaming delegation; `serving_models.py` and `beam_proc_manager.py` for native process startup. Check stream options, error and cancellation paths against the supported vLLM version rather than an unrelated installed release.
-
-Focused tests: `tests/test_serving_beam_lifecycle.py`, `tests/test_serving_models_beamproc_startup.py`, `tests/test_prometheus_beam_search_metrics.py`.
-
-## Validation
-
-Use the target head's declared dependency versions and test selectors. Bind evidence to that head; a missing native build or incompatible environment is a validation gap.
-
-See the [owner entry](_index.md) and [component map](../_index.md) for neighboring boundaries.
+The online client prepares and submits the batch through the engine interface. [EngineCore](../engine-core/architecture.md) owns admission. Preserve the frontend request ID and the selected rank through final delivery. Recheck runtime signatures at the reviewed revision.

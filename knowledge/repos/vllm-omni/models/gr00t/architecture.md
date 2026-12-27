@@ -1,9 +1,10 @@
 ---
 title: "GR00T N1.7 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, diffusion]
+entry_points: [vllm_omni/diffusion/models/gr00t/pipeline_gr00t.py, vllm_omni/diffusion/models/gr00t/policy.py, vllm_omni/diffusion/models/gr00t/modeling/gr00t_n1d7.py, vllm_omni/deploy/Gr00tN1d7.yaml]
 sources: [vllm_omni/diffusion/models/gr00t/pipeline_gr00t.py, vllm_omni/diffusion/models/gr00t/policy.py, vllm_omni/diffusion/models/gr00t/modeling/gr00t_n1d7.py, vllm_omni/deploy/Gr00tN1d7.yaml]
 ---
 

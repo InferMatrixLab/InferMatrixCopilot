@@ -853,3 +853,104 @@ def test_apply_refuses_a_section_that_repeats_a_rule_id(workspace):
 
     with pytest.raises(KnowledgeCurationError, match="apply-time integrity"):
         curator.apply(tampered, updated_on="2026-08-29")
+
+
+def test_catalog_limit_is_not_a_global_duplicate_window(workspace):
+    # The other repository's legacy page is neither a valid proposal target
+    # nor part of this host's prompt, but it still owns its rule ID.
+    legacy = "knowledge/repos/y/constraints.md"
+    (workspace / legacy).write_text(PAGE_TEXT.replace("X-1", "X-2"))
+    curator = KnowledgeCurator(workspace, max_catalog_pages=2)
+    assert legacy not in curator.build_prompt(_batch())
+    result = curator.validate_proposals(_document(_rule()), _batch())
+    assert result.rejected[0].reason == f"rule_id already exists on {legacy}"
+    assert legacy not in KnowledgeCurator(workspace).catalog(RepositoryRef("y"))
+
+
+def test_catalog_scales_and_late_model_gets_ranked_full_rule(workspace):
+    from infermatrix_copilot.knowledge_service.learning import TaskLearningService
+
+    root = workspace / "knowledge/repos/x"
+    for i in range(210):
+        (root / f"rules-early-{i}.md").write_text(PAGE_TEXT.replace("X-1", f"X-A{i}"))
+    model = root / "models/zulu/rules.md"
+    model.parent.mkdir(parents=True)
+    model.write_text(
+        PAGE_TEXT.replace("X-1", "Z-1")
+        + "\n## Z-2 — Calibrate queue depths\n\n- " + "word " * 180
+        + "\n- Verify queue.py corner cases. ^[PR #9]\n"
+        + "\n## Z-3 — old rule\n\n- test.\n"
+        + "<!-- kb:rule status=retired since=v1 retired_at=v2 reason=duplicate evidence=proof -->\n"
+    )
+    (root / "_routes.yaml").write_text(
+        "models: {dir: repos/x/models, page: rules.md, aliases: {zulu: [Z-One]}}\n")
+    curator = KnowledgeCurator(workspace)
+    batch = _batch()
+    assert len(curator.catalog(batch.repository)) > 200
+    assert "models/zulu/rules.md" in curator.build_prompt(batch)
+    assert curator.validate_proposals(_document(_rule()), batch).accepted
+    event = replace(batch.events[0], title="Z-One queue", changed_paths=("src/queue.py",))
+    summaries = TaskLearningService._existing_rules(curator, batch.repository, [event])
+    assert summaries[0]["document_id"].endswith("models/zulu/rules.md")
+    assert [r["rule_id"] for r in summaries[0]["rules"]] == ["Z-2", "Z-1"]
+    assert "Verify queue.py" in summaries[0]["rules"][0]["summary"]
+    assert not summaries[0]["rules"][0]["truncated"]
+    assert sum(len(r["summary"]) for p in summaries for r in p["rules"]) <= 24000
+    assert any(p["truncated"] and not p["rules"] for p in summaries)
+
+
+@pytest.mark.parametrize("citation", ["PR #7", "^[PR #70]", "^[PR #7] ^[other]"])
+def test_proposals_require_exact_readable_evidence(workspace, citation):
+    result = KnowledgeCurator(workspace).validate_proposals(
+        _document(_rule(section=SECTION.replace("^[PR #7]", citation))), _batch()
+    )
+    assert not result.accepted and "^[source_reference]" in result.rejected[0].reason
+
+
+def test_hidden_subrule_or_reserved_id_cannot_be_proposed(workspace):
+    curator = KnowledgeCurator(workspace)
+    nested = SECTION + "\n\n### X-4 — new nested rule\n\n- test. ^[PR #7]"
+    result = curator.validate_proposals(_document(_rule(section=nested)), _batch())
+    assert not result.accepted and "separate level-two" in result.rejected[0].reason
+    (workspace / "knowledge/repos/y/_tombstones.yaml").write_text(
+        "schema_version: 1\nids:\n  - id: X-2\n")
+    result = curator.validate_proposals(_document(_rule()), _batch())
+    assert not result.accepted and "_tombstones.yaml" in result.rejected[0].reason
+
+
+def test_apply_rechecks_source_visibility_in_rendered_page(workspace):
+    curator = KnowledgeCurator(workspace)
+    page = workspace / PAGE
+    before = page.read_text() + "\n~~~\n"
+    page.write_text(before)
+    result = curator.validate_proposals(_document(_rule()), _batch())
+    assert result.accepted
+    with pytest.raises(KnowledgeCurationError, match="reviewed rule"):
+        curator.apply(result)
+    assert page.read_text() == before
+
+
+def test_each_cited_event_must_match_the_repository_owner(workspace):
+    root = workspace / "knowledge/repos/x"
+    for component in ("scheduler", "worker"):
+        target = root / component / "rules.md"
+        target.parent.mkdir()
+        target.write_text(PAGE_TEXT.replace("X-1", f"{component}-1"))
+    (root / "_routes.yaml").write_text(
+        "owners:\n"
+        "  - {path: repos/x/scheduler/_index.md, scope_prefixes: [src/queue/]}\n"
+        "  - {path: repos/x/worker/rules.md, scope_prefixes: [src/run/]}\n")
+    topic = "knowledge/repos/x/worker/rules-topic.md"
+    (workspace / topic).write_text(PAGE_TEXT.replace("X-1", "TOPIC-1"))
+    curator = KnowledgeCurator(workspace)
+    batch = _batch()
+    paths = tuple(f"docs/{i}.md" for i in range(50)) + ("src/run/step.py",)
+    run = replace(batch.events[0], changed_paths=paths)
+    queue = replace(run, event_id="8", source_reference="PR #8", changed_paths=("src/queue/task.py",))
+    batch = replace(batch, events=(run, queue))
+    assert "owner_pages" in curator.build_prompt(batch)
+    assert curator.validate_proposals(_document(_rule(page=topic)), batch).accepted
+    wrong = _rule(page=topic, section=SECTION + " ^[PR #8]", sources=["PR #7", "PR #8"])
+    result = curator.validate_proposals(_document(wrong), batch)
+    assert not result.accepted and "another owner" in result.rejected[0].reason
+    assert curator.validate_proposals(_document({**wrong, "page": GENERAL_PAGE}), batch).accepted

@@ -11,10 +11,11 @@ repo:
   - vllm-gr
   - vllm_gr
   - JiusiServe/vllm-gr
+  - vllm-project/vllm-gr
   default_branch: main
   language: python
 knowledge:
-  source: JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee
+  source: vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347
   repo_subdir: repos/vllm-gr
   briefing_docs:
   - repos/vllm-gr/_index.md
@@ -23,6 +24,9 @@ modules:
     local_paths:
     - vllm_gr/v1/engine/
     - vllm_gr/v1/core/
+    - vllm_gr/v1/beam/
+    - tests/v1/engine/
+    - tests/v1/beam/
     wave: 1
     risk: high
   beam_proc:
@@ -35,11 +39,25 @@ modules:
   serving:
     local_paths:
     - vllm_gr/entrypoints/
+    - tests/entrypoints/
     wave: 1
     risk: high
   attention:
     local_paths:
     - vllm_gr/v1/attention/
+    - tests/v1/attention/
+    wave: 1
+    risk: high
+  platforms:
+    local_paths:
+    - vllm_gr/platforms/
+    - tests/platforms/
+    wave: 1
+    risk: high
+  model_runner:
+    local_paths:
+    - vllm_gr/v1/worker/
+    - tests/v1/worker/
     wave: 1
     risk: high
   packaging:
@@ -48,7 +66,6 @@ modules:
     - pyproject.toml
     - MANIFEST.in
     - requirements/
-    - rust/Cargo.
     - .github/workflows/
     - .pre-commit-config.yaml
     - tools/pre_commit/
@@ -60,6 +77,15 @@ review_routes:
   owner: engine-core
   doc: repos/vllm-gr/components/engine-core/architecture.md
 - prefix: vllm_gr/v1/core/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: vllm_gr/v1/beam/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: tests/v1/engine/
+  owner: engine-core
+  doc: repos/vllm-gr/components/engine-core/architecture.md
+- prefix: tests/v1/beam/
   owner: engine-core
   doc: repos/vllm-gr/components/engine-core/architecture.md
 - prefix: rust/beam-proc/
@@ -74,9 +100,27 @@ review_routes:
 - prefix: vllm_gr/entrypoints/
   owner: serving
   doc: repos/vllm-gr/components/serving/architecture.md
+- prefix: tests/entrypoints/
+  owner: serving
+  doc: repos/vllm-gr/components/serving/architecture.md
 - prefix: vllm_gr/v1/attention/
   owner: attention
   doc: repos/vllm-gr/components/attention/architecture.md
+- prefix: tests/v1/attention/
+  owner: attention
+  doc: repos/vllm-gr/components/attention/architecture.md
+- prefix: vllm_gr/platforms/
+  owner: platforms
+  doc: repos/vllm-gr/components/platforms/architecture.md
+- prefix: tests/platforms/
+  owner: platforms
+  doc: repos/vllm-gr/components/platforms/architecture.md
+- prefix: vllm_gr/v1/worker/
+  owner: model-runner
+  doc: repos/vllm-gr/components/model-runner/rules.md
+- prefix: tests/v1/worker/
+  owner: model-runner
+  doc: repos/vllm-gr/components/model-runner/rules.md
 - prefix: setup.py
   owner: packaging
   doc: repos/vllm-gr/components/packaging/architecture.md
@@ -87,9 +131,6 @@ review_routes:
   owner: packaging
   doc: repos/vllm-gr/components/packaging/architecture.md
 - prefix: requirements/
-  owner: packaging
-  doc: repos/vllm-gr/components/packaging/architecture.md
-- prefix: rust/Cargo.
   owner: packaging
   doc: repos/vllm-gr/components/packaging/architecture.md
 - prefix: .github/workflows/

@@ -1,10 +1,10 @@
 ---
 title: "Model Executor release API 与输出所有权合同"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, model-executor]
-sources: ["PR #8459", vllm_omni/inputs/mm_processor.py, vllm_omni/inputs/preprocess.py, vllm_omni/worker_v2/omni_model_runner.py, vllm_omni/platforms/npu/worker/aux_output.py]
+sources: ["PR #8459", vllm_omni/inputs/mm_processor.py, vllm_omni/inputs/preprocess.py, vllm_omni/worker/omni_model_runner.py, vllm_omni/platforms/npu/worker/npu_omni_model_runner.py]
 confidence: high
 ---
 

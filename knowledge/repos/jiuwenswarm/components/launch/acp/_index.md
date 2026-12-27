@@ -1,13 +1,14 @@
 ---
-title: "acp"
+title: "ACP 启动入口"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
 sources: []
 ---
 
-# acp
+# ACP 启动入口
 
-理解本 owner 的源码职责、接口和集成边界时查这里。源码接口记录是静态契约；功能语义、配置和取舍沿功能页查证。通用审查方法不放在这里。
+命令行启动和 ACP 提供方接入。下列接口记录适用于 `f0a69728`，核对新版本时先看[组件入口](../_index.md)。
+
 - [acp 源码接口与集成边界 01](source-contracts-01.md)

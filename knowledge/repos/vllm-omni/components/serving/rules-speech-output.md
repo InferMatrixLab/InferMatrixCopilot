@@ -1,14 +1,14 @@
 ---
-title: "Speech 输出采样率规则"
+title: "Speech 输出、采样率与音频水印规则"
 created: 2026-09-05
-updated: 2026-10-09
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #6553", docs/serving/speech_api.md, vllm_omni/entrypoints/openai/audio_utils_mixin.py, vllm_omni/entrypoints/openai/protocol/audio.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/entrypoints/openai/tts_adapters/base.py, vllm_omni/entrypoints/openai/tts_adapters/qwen3_tts.py, tests/entrypoints/openai_api/test_audio_format.py, tests/entrypoints/openai_api/test_serving_speech.py, tests/e2e/online_serving/test_qwen3_tts_customvoice_expansion.py, "PR #7499", "PR #6487"]
+sources: ["PR #6553", docs/serving/speech_api.md, vllm_omni/entrypoints/openai/audio_utils_mixin.py, vllm_omni/entrypoints/openai/protocol/audio.py, vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/entrypoints/openai/tts_adapters/base.py, vllm_omni/entrypoints/openai/tts_adapters/qwen3_tts.py, tests/entrypoints/openai_api/test_audio_format.py, tests/entrypoints/openai_api/test_serving_speech.py, tests/e2e/online_serving/test_qwen3_tts_customvoice_expansion.py, "PR #7499", "PR #6487", "vllm_omni/engine/stage_pool.py", "vllm_omni/watermarking/base.py", "vllm_omni/watermarking/utils.py", "tests/engine/test_orchestrator.py", "tests/watermarking/test_base.py"]
 confidence: high
 ---
 
-# Speech 输出采样率规则
+# Speech 输出、采样率与音频水印规则
 
 ## SERV-9b — speech `sample_rate` 必须由 adapter capability 限定
 
@@ -34,3 +34,14 @@ confidence: high
 - 强制：CUDA OOM、codec/`RuntimeError` 等非请求合同失败必须显式 `err_type="InternalServerError"` 与 `HTTPStatus.INTERNAL_SERVER_ERROR`。`ValueError` 保持既有 HTTP 400 / `BadRequestError`；`EngineGenerateError` / `EngineDeadError` 仍向全局 Omni 异常处理器传播，`TTSGenerationError` 保持独立的 500 路径。API 包装层按 `ErrorInfo.code` / `type` 透传，不得把所有 `ErrorResponse` 压成 400。
 - 禁止：通用 `except` 省略 type/status，从而默认成 400；把 OOM 或内部 codec 失败写成客户端坏请求。
 - 验收：CPU mock 分别断言 OOM 与 unexpected `RuntimeError` 得到 500/`InternalServerError`，并参数化覆盖 API 包装对 400 与 500 的透传。^[PR #6487]
+
+## SERV-9e — 音频水印按请求隔离，失败、取消与结束都要清理
+
+- 触发：修改 `Watermarker`、AudioSeal、`watermarking` 输出路径或 `StagePool` 的输出、终止与取消逻辑。
+- 强制：`Watermarker.watermark` 按 `request_id` 复用同一请求的分块状态。`_watermark` 或
+  `_validate_output` 未成功时弹出并关闭该请求的状态。正常终态显式 `discard_request_state`。
+  `watermark_outputs` 捕获 `WatermarkFailureError` 后清除该请求的各模态状态并报告失败 ID。
+  `StagePool` 在 strict 下把这些请求的输出替换为终态错误，非 strict 下保留输出，不得声称水印已成功。
+- 禁止：让不同请求共享可变状态，取消时在后台线程完成前回收资源，或把未预期的任意异常吞成普通水印失败。
+- 验收：`tests/watermarking/test_base.py` 覆盖交错请求、正常结束、失败清理。`tests/engine/test_orchestrator.py`
+  覆盖按请求选择、严格模式的局部失败和取消等待。^[vllm_omni/watermarking/base.py] ^[vllm_omni/watermarking/utils.py] ^[vllm_omni/engine/stage_pool.py]

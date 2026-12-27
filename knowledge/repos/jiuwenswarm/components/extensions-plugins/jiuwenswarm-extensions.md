@@ -1,7 +1,7 @@
 ---
-title: "扩展机制与 openYuanRong 集成（jiuwenswarm/extensions/）"
+title: "扩展机制与 openYuanRong 集成（jiuwenswarm/extensions/）（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -20,6 +20,8 @@ sources:
 ---
 
 # 扩展机制与 openYuanRong 集成（jiuwenswarm/extensions/）
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 负责 JiuwenSwarm 的扩展体系：查找、加载和管理扩展，用 ExtensionRegistry 统一登记 AgentServerClient、加密工具、第三方 Agent、应用插件等扩展点，并提供 Gateway/AgentServer 的 hook 事件与上下文；应用插件的 HTTP、WebSocket 路由和前端资源也在这里挂载。同一目录下还有 openYuanRong 集成：Frontend HTTP 客户端、对应的 AgentServerClient 扩展，以及 clawee FaaS 函数入口。
 

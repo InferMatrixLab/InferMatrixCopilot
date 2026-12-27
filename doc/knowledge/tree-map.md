@@ -6,7 +6,7 @@
 
 | 任务 | 入口 | 什么时候停止 |
 |---|---|---|
-| PR review | Direct 根据 PR title/body 返回精确 owner/model `quick_map` | 路由返回后停止知识导航 |
+| PR review | Direct 根据 PR 描述与路径返回精确 owner/model `quick_map` | 路由返回后停止知识导航 |
 | 通用方法 | [general](../../knowledge/general/_index.md) | 命中一个当前任务 guide 后停止 |
 | 仓库规则和代码地图 | [repos](../../knowledge/repos/_index.md) | 命中主要 owner 后停止横向展开 |
 | 写入或整理知识 | [CONTRIBUTING](CONTRIBUTING.md) | 选择最近 owner 后再写 |

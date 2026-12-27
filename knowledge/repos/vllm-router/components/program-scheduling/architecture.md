@@ -1,17 +1,17 @@
 ---
 title: Program 请求与放置生命周期
 created: '2026-12-16'
-updated: '2026-12-16'
+updated: '2026-12-27'
 type: architecture
 tags: [vllm-router, components, scheduler]
 sources:
 - vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/identity.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/scheduler.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/request_pool.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/runtime.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/scheduler_admission.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/scheduler_lifecycle.rs
-- vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:src/program_scheduling/scheduler_global.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/scheduler.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/request_pool.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/runtime.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/scheduler_admission.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/scheduler_lifecycle.rs
+- vllm-project/router@12403053983df204b7dfff425ac7e6b0f83035d7:src/admission/scheduler_global.rs
 - vllm-project/router@c8703ba0c5835e23eae4ff36fd28a845e83e6b6f:tests/rust/test_pd_program_scheduling.rs
 ---
 
@@ -23,11 +23,11 @@ Program 调度器按模型池与 Program 身份保留跨轮状态，决定请求
 
 ## 主要源码和调用入口
 
-以下文件位于 `src/program_scheduling/`。
+身份入口位于 `src/program_scheduling/`，准入与运行状态位于 `src/admission/`。
 
 - `identity.rs` 的 `ProgramIdentity::from_request_with_enable_key` 校验启用条件和身份。限定 `AgenticContext` 时，缺少规范上下文会返回 `Ok(None)`。
 - `scheduler.rs` 的 `sync_targets` 同步可用目标，`begin_observation` 和 `apply_observations` 关联同一轮后端指标采集。
-- `scheduler_admission.rs` 的 `acquire`、`acquire_synced` 和 `claim_dispatch` 从保留请求走到实际派发。调度策略在这里决定准入，`runtime.rs` 执行状态变更。
+- `scheduler_admission.rs` 的 `claim_dispatch` 负责认领派发，取消时由 `AdmissionGuard` 处理未完成的等待。调度策略在这里决定准入，`runtime.rs` 执行状态变更。
 
 ## 数据怎样流动
 
@@ -35,7 +35,7 @@ Program 调度器按模型池与 Program 身份保留跨轮状态，决定请求
 
 ## Direct review map
 
-- 在 `src/program_scheduling/scheduler_admission.rs` 跟踪 `AdmissionGuard::drop` 和 `cancel_retained_request`。取消队首应唤醒同代下一请求并更新其上下文和预算。核对排队取消对已派发轮次的影响。
+- 在 `src/admission/scheduler_admission.rs` 跟踪 `AdmissionGuard::drop` 和 `cancel_retained_request`。取消队首应唤醒同代下一请求并更新其上下文和预算。核对排队取消对已派发轮次的影响。
 - 检查 `runtime.rs` 的 `is_live_attempt` 与 `complete_request`。P/D 重试由 `restart_pd_attempt` 复查目标、观测新鲜度、排队数和容量。重试成功后只有新尝试可以结算，迟到完成和重复回调都应被拒绝。
 - 检查 `scheduler.rs` 的观测代次。目标删除后即使以同名重新注册，旧采样也应失效。`scheduler_lifecycle.rs` 只对无在途的 Active/Acting 状态执行到期暂停，释放已暂停 Program 还要求等待队列为空。
 - 在 `scheduler_global.rs` 的 `schedule_global_waiting` 检查同模型池内可行的本地恢复是否先完成。跨 rank 迁移只考虑有暂停记录的候选，在相同优先层级内按先来先服务排序。

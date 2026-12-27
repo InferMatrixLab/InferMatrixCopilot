@@ -1,16 +1,18 @@
 ---
-title: "@path 文件引用内联与 @agent 提及解析：实现深读"
+title: "@path 文件引用内联与 @agent 提及解析：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/message_handler/message_handler.py:L2909-L2915, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_at_file_references.py:L20-L22, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_at_file_references.py:L9-L13, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_at_file_references.py:L177-L180, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/message_handler/message_handler.py:L2846-L2866, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/message_handler/message_handler.py:L2882-L2908, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/message_handler/message_handler.py:L2846-L2871, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/message_handler/message_handler.py:L2873-L2915]
 feature: "at-file-reference-inlining-b1a822e1"
-entry_points: ["jiuwenswarm/gateway/message_handler/message_handler.py"]
-source_globs: ["jiuwenswarm/gateway/message_handler/message_handler.py"]
+entry_points: ["jiuwenswarm/common/schema/chat_send.py"]
+source_globs: ["jiuwenswarm/common/schema/chat_send.py"]
 ---
 
 # @path 文件引用内联与 @agent 提及解析：实现深读
+
+> `5d112867` 的核对入口为 [chat_send.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/common/schema/chat_send.py)。本地只保留附件参数契约，文件展开行为须另查 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-at-file-reference-inlining-b1a822e1.md) · [owner 入口](_index.md)
 

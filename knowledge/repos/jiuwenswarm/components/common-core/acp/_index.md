@@ -1,13 +1,14 @@
 ---
-title: "acp"
+title: "通用 ACP 客户端"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
 sources: []
 ---
 
-# acp
+# 通用 ACP 客户端
 
-理解本 owner 的源码职责、接口和集成边界时查这里。源码接口记录是静态契约；功能语义、配置和取舍沿功能页查证。通用审查方法不放在这里。
+通用 ACP 的 stdio 客户端与子进程环境。下列接口记录适用于 `f0a69728`，核对新版本时先看[组件入口](../_index.md)。
+
 - [acp 源码接口与集成边界 01](source-contracts-01.md)

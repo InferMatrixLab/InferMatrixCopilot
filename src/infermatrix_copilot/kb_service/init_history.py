@@ -21,6 +21,7 @@ import yaml
 from ..knowledge_service.lifecycle import Page
 from ..knowledge_service.facts import FactsError
 from ..knowledge_service.pinned_claims import Evidence
+from ..knowledge_service.relevance import RuleQuery
 from .init_budget import Budget, BudgetExhausted
 from .init_coverage import Owner, owner_table
 from .init_history_routes import model_pages, model_scope_valid, offered_models, owner_rule_pages
@@ -58,7 +59,9 @@ Model owners are named explicitly; model-specific contracts must use their
 offered model owner. If that model has no offered rule page, record why the
 conclusion was not adopted instead of filing it under a component.
 Use the language sample. Cite exact line ranges in the current source shown.
-One extraction call, no tools, no per-rule model review.
+One call per topic batch, no tools, no per-rule model review. A large
+change can span multiple batches. Only propose rules for the owners offered
+in this batch. Do not repeat prior_titles or infer absence from a partial view.
 
 Reply with one JSON object:
 {"rules": [{"owner": "<offered owner>", "title": "<one line>",
@@ -132,6 +135,30 @@ def _validate_review(data: dict) -> None:
 def _body_key(body: str) -> str:
     # Paths, symbols and literal strings preserve case and internal whitespace.
     return body.strip()
+
+
+def _current_source(tree: Path, paths: list[str]) -> list[dict]:
+    code, used = [], 0
+    for path in paths:
+        source = tree / path
+        if not source.resolve().is_relative_to(tree.resolve()) or not source.is_file():
+            continue
+        room = max(0, MAX_CODE_BYTES - used)
+        if not room:
+            break
+        with source.open(encoding="utf-8", errors="replace") as handle:
+            text = handle.read(room + 1)
+        if "\0" in text:
+            continue
+        numbered = _numbered(text, room)
+        # Do not offer a partially displayed last line as evidence.
+        if len(numbered.encode()) >= room - 4:
+            numbered = numbered.rsplit("\n", 1)[0] if "\n" in numbered else ""
+        if numbered:
+            code.append({"path": path, "text": numbered,
+                         "last_line": int(numbered.splitlines()[-1].split(":", 1)[0])})
+            used += len(numbered.encode("utf-8"))
+    return code
 
 
 @dataclass
@@ -262,6 +289,93 @@ class _PrHistory(_Stage):
                                       if p["number"] not in done]
             return self._blocked([f"{type(exc).__name__}: {exc}; re-run with the same inputs to resume"])
 
+    def _owner_batches(self, offered: list[Owner], query: RuleQuery) -> list[tuple[list[Owner], dict[str, str]]]:
+        """Keep complete pages. Split oversized owners at topic boundaries."""
+        batches = []
+        owners: list[Owner] = []
+        existing: dict[str, str] = {}
+        used = 2  # opening and closing braces
+        for owner in offered:
+            target = self._rule_page_for(owner)
+            pages = [p for p in owner_rule_pages(self.head, target) if self._is_rule_page(p)]
+            pages.sort(key=lambda p: (-query.score(p + "\n" + self.head[p]), p))
+            if not pages:  # an owner may have no rules yet
+                owners.append(owner)
+            for path in pages:
+                if path not in existing:
+                    # Match the JSON escaping and indentation of _fence. Reserve
+                    # the separators too, so every batch fits its byte budget.
+                    cost = len(_fence({path: self.head[path]}).encode())
+                    if cost + 2 > MAX_KNOWLEDGE_BYTES:
+                        raise InitError(f"rule page exceeds extraction context bound: {path}")
+                    if used + cost > MAX_KNOWLEDGE_BYTES:
+                        batches.append((owners, existing))
+                        owners, existing, used = [], {}, 2
+                    existing[path] = self.head[path]
+                    used += cost
+                if owner not in owners:
+                    owners.append(owner)
+        if owners:
+            batches.append((owners, existing))
+        return batches
+
+    def _extract_batches(self, tree: Path, evidence: dict, offered: list[Owner], models: list[dict]) -> dict:
+        """Checkpoint draft outputs only. Never store PR text, patches or prompts."""
+        history, number = self.record.history, evidence["number"]
+        paths = [item["filename"] for item in evidence["files"]]
+        query = RuleQuery(paths, evidence["title"] + "\n" + evidence["body"])
+        batches = self._owner_batches(offered, query)
+        # A retry may be served edited comments or a new release's batching
+        # policy. Never merge the new input with earlier partial extractions.
+        digest = hashlib.sha256(json.dumps(
+            [evidence, models, [[(o.owner, o.path, o.prefixes) for o in owners] for owners, _ in batches],
+             [pages for _, pages in batches]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        state = history.setdefault("extracting", {
+            "number": number, "digest": digest, "next_batch": 0,
+            "remaining_pages": [p for _, pages in batches for p in pages],
+            "source_ranges": {}, "data": {"rules": [], "not_adopted": []}})
+        if state["number"] != number or state["digest"] != digest:
+            raise InitError(f"upstream PR #{number} extraction inputs changed during a partial replay")
+        data = state["data"]
+        if not batches:
+            data["not_adopted"].append("no component or model owner matched the change")
+        for index in range(state["next_batch"], len(batches)):
+            owners, existing = batches[index]
+            names = {o.owner for o in owners}
+            scoped_models = [m for m in models if m["owner"] in names]
+            specific = {p for m in scoped_models for p in m["specific_paths"]}
+            prefixes = tuple(p for o in owners if not o.owner.startswith("model:") for p in o.prefixes)
+            ordered = sorted(paths, key=lambda p: (p not in specific, not p.startswith(prefixes)))
+            code = _current_source(tree, ordered)
+            visible = {c["path"]: c["last_line"] for c in code}
+            payload = {"repository": self.lifecycle.full_name, "upstream_pin": self.record.pin,
+                       "pr": evidence, "current_source": code,
+                       "source_context_byte_limit": MAX_CODE_BYTES,
+                       "owners": [{"owner": o.owner, "page": self._rule_page_for(o),
+                                   "scope_prefixes": list(o.prefixes),
+                                   "kind": "model" if o.owner.startswith("model:") else "component"}
+                                  for o in owners], "model_scopes": scoped_models,
+                       "batch": index + 1, "batch_count": len(batches),
+                       "prior_titles": [r["title"][:200] for r in data["rules"] if r["owner"] in names][:12],
+                       "existing_rules": existing, "language_sample": self._language_sample()}
+            reply = generate(self.rt, self.budget, self.lifecycle.init, system=SYSTEM_HISTORY,
+                             prompt=_fence(payload), validate=_validate_extraction, record_payload=False)
+            for rule in reply.data["rules"]:
+                if rule["owner"] not in names or any(entry["end"] > visible.get(entry["path"], 0)
+                                                    for entry in rule["evidence"]):
+                    data["not_adopted"].append("owner or cited lines not offered in this batch")
+                    continue
+                data["rules"].append(rule)
+            data["not_adopted"].extend(reply.data["not_adopted"])
+            for path, end in visible.items():
+                state["source_ranges"][path] = max(state["source_ranges"].get(path, 0), end)
+            state["next_batch"] = index + 1
+            state["remaining_pages"] = [p for _, pages in batches[index + 1:] for p in pages]
+            if index + 1 < len(batches):
+                self.record.save(self.rt.state_dir)
+        history.pop("extracting")
+        return {"number": number, "data": data, "source_ranges": state["source_ranges"], "models": models}
+
     def _extract_one(self, pr: dict, tree: Path) -> None:
         history, number = self.record.history, pr["number"]
         merge = pr["merge_commit_sha"]
@@ -282,26 +396,6 @@ class _PrHistory(_Stage):
             if evidence["merge_commit_sha"] != merge or evidence["merged_at"] != pr["merged_at"]:
                 raise InitError(f"upstream PR #{number} changed after the history snapshot")
             paths = [item["filename"] for item in evidence["files"]]
-            code, used = [], 0
-            for path in paths:
-                source = tree / path
-                if not source.resolve().is_relative_to(tree.resolve()) or not source.is_file():
-                    continue
-                room = max(0, MAX_CODE_BYTES - used)
-                if not room:
-                    break
-                with source.open(encoding="utf-8", errors="replace") as handle:
-                    text = handle.read(room + 1)
-                if "\0" in text:
-                    continue
-                numbered = _numbered(text, room)
-                # Do not offer a partially displayed last line as evidence.
-                if len(numbered.encode()) >= room - 4:
-                    numbered = numbered.rsplit("\n", 1)[0] if "\n" in numbered else ""
-                if numbered:
-                    code.append({"path": path, "text": numbered,
-                                 "last_line": int(numbered.splitlines()[-1].split(":", 1)[0])})
-                    used += len(numbered.encode("utf-8"))
             offered = [owner for owner in self.owners if any(owner in self._owners_at(path) for path in paths)]
             try:
                 models = offered_models(self.head, self.head.get(f"{self.repo_dir}/{ROUTES_NAME}"), self.repo_dir,
@@ -309,23 +403,7 @@ class _PrHistory(_Stage):
             except (ValueError, yaml.YAMLError) as exc:
                 raise InitError(f"invalid model-owner routes: {exc}") from exc
             offered += [Owner(m["owner"], m["path"], tuple(m["prefixes"])) for m in models]
-            pages = {p for o in offered for p in owner_rule_pages(self.head, self._rule_page_for(o))}
-            existing = {p: text for p, text in sorted(self.head.items())
-                        if p in pages and self._is_rule_page(p)}
-            if len(json.dumps(existing, ensure_ascii=False).encode()) > MAX_KNOWLEDGE_BYTES:
-                raise InitError(f"upstream PR #{number} owner rules exceed the extraction context bound")
-            payload = {"repository": self.lifecycle.full_name, "upstream_pin": self.record.pin,
-                       "pr": evidence, "current_source": code,
-                       "source_context_byte_limit": MAX_CODE_BYTES,
-                       "owners": [{"owner": o.owner, "page": self._rule_page_for(o),
-                                   "scope_prefixes": list(o.prefixes),
-                                   "kind": "model" if o.owner.startswith("model:") else "component"}
-                                  for o in offered], "model_scopes": models,
-                       "existing_rules": existing, "language_sample": self._language_sample()}
-            reply = generate(self.rt, self.budget, self.lifecycle.init, system=SYSTEM_HISTORY,
-                             prompt=_fence(payload), validate=_validate_extraction, record_payload=False)
-            pending = {"number": number, "data": reply.data,
-                       "source_ranges": {c["path"]: c["last_line"] for c in code}, "models": models}
+            pending = self._extract_batches(tree, evidence, offered, models)
             history["pending"] = pending
             self.record.save(self.rt.state_dir)
         if pending["number"] != number:
@@ -361,6 +439,10 @@ class _PrHistory(_Stage):
             key = (owner.owner, _body_key(body))
             if key in existing_bodies:
                 self.record.dropped.append({"rule_id": f"upstream PR #{number}", "why": "duplicate rule body"})
+                continue
+            if len(candidates) >= 12:
+                self.record.dropped.append({"rule_id": f"upstream PR #{number}",
+                                            "why": "per-PR rule limit reached"})
                 continue
             existing_bodies.add(key)
             candidates.append(_Candidate(next(self._ids), self._rule_page_for(owner), _one_line(rule["title"]),

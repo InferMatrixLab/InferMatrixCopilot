@@ -1,7 +1,7 @@
 ---
 title: Worker 就绪、跨进程回执与图回放
 created: '2026-12-25'
-updated: '2026-12-25'
+updated: '2026-12-27'
 type: rule
 tags: [vllm-gr, execution-platforms]
 sources:
@@ -13,6 +13,12 @@ sources:
 ---
 
 # Worker 就绪、跨进程回执与图回放
+
+## Direct review map
+
+- `vllm_gr/v1/worker/outputs.py` defines `GRModelRunnerOutput`. Follow stage, batch and retirement receipts through executor IPC to the scheduler (GR-RunnerIPC).
+- Check `vllm_gr/v1/worker/readiness.py` together with `vllm_gr/v1/engine/worker_readiness.py` for mismatched backend reports and failed startup (GR-WorkerReady).
+- For captured buffers, use GR-ReplayBounds and [the owner test selectors](_index.md) to compare the same geometry in eager execution and graph replay.
 
 ## GR-RunnerIPC — 跨进程保留执行回执
 

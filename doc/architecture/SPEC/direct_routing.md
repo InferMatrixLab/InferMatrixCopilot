@@ -1,6 +1,6 @@
 # direct_routing.py —— 规范
 
-<!-- verified-against: 2026-12-14 -->
+<!-- verified-against: 2026-12-27 -->
 
 `LOC ~880 · Direct 模式完整策略包与仓库中立的知识路由 · refactor-status: stable`
 
@@ -15,7 +15,7 @@ owner/model 路由表是知识数据 `knowledge/repos/<repo>/_routes.yaml`，仓
 `direct_review_plan` 另返回 `related_knowledge`：从本次 `KnowledgeView` 按 diff 路径和描述
 检索的有限解释性正文。`navigation_policy.related_document_read_paths` 只列截断背景页，
 每页增加一次 `execution_budget.knowledge_file_reads`；完整内嵌内容不需要再读文件。
-owner/model 路由仍先按描述选择，路径仍用于路由范围校验；背景检索不增补硬规则路由。
+owner/model 路由综合描述、显式别名与变更文件；背景检索不增补硬规则路由。
 经 `contract.py` 再导出的五个名字：`direct_review_plan`（完整、一次性的
 Direct policy bundle）、`direct_knowledge_routes`、
 `direct_execution_budget`、`direct_completion_result`、
@@ -49,9 +49,11 @@ completion and publish-readiness decisions independent of the score.
   `_routes.yaml` 引用的页面不存在时 fail-closed。
 - `repo` 必填：空值抛 `ValueError`，不再默认某个仓库；形似路径的仓库名直接
   视为不支持。
-- **changed files 校验选择、绝不静默替换选择**：title/body 选 owner，
-  diff 只报告支持或矛盾；scope-fallback 是最后手段且永远显式
-  （`status="scope_fallback"`）。
+- **文件归属可补齐路由**。`models.aliases` 指定目录别名，`path_prefixes` 后的第一层目录可精确选择模型，
+  `excluded` 排除已下线模型及其解释页。别名匹配须有词边界。模型和组件合计最多三条。
+  文件范围可填补空位。窗口已满且没有命中范围内任何组件时，用文件证据最强的组件替换末位。
+  路径参与选择时标记 `scope_fallback`，`scope_validation` 保留所有组件的路径证据。
+  仅有 adapter 时按 owner 与文档组合去重，保留命中的文件列表。
 - `_direct_execution_budget` 是**硬顶**预算字典（`hard_ceiling=True`、
   一次有界扩展）；docs-only PR 走更便宜的 profile。
 - `direct_review_score` 从 `review_scoring` 导出，按宿主给出的分项和理由计算总分。

@@ -2,25 +2,25 @@ schema_version: 1
 
 upstream:
   repository: vllm-project/vllm-omni
-  previous_audited_sha: 66bbebd9d3ef669b93fd7e39587672b20efc5933
+  previous_audited_sha: 44d3ae100afa8411770b8b4d9442318bc5e897b3
   audited_ref: main
-  audited_sha: 44d3ae100afa8411770b8b4d9442318bc5e897b3
+  audited_sha: a42ea47c8054a0789be5f2a35bbcac15d5cb6ba8
 
 # These fingerprints are generated from sorted registry/deploy inventories.
 # They make the baseline exact without duplicating hundreds of entries here.
 inventories:
   autoregressive:
-    count: 89
-    sha256: cd6b56fe44e88ca35e4d2c961a00cf7a257695ca193e8279d6562eb72ca58fc4
+    count: 124
+    sha256: c0651a62bad0a5f9bb5bcb85fcbdc498e65133b66dc76b287796bb2bf1be5762
   diffusion:
-    count: 66
-    sha256: caa4b884df4985b9d828cd54a3da3cf4728dabf655f345df1c361b4143ef94a3
+    count: 109
+    sha256: 4e3cd13a743ccb137f8f47c1382397440d34191ddca1affa3d413498e76a374d
   pipelines:
-    count: 59
-    sha256: 4f012fb016221c2115520b16577bb69be03e84987122729bea696c14e5bca42f
+    count: 122
+    sha256: 9b6c333ea2149d277a9a90e7b689147e1ddf36157d7e5e4d20d59df0a81fab94
   deploy_yamls:
-    count: 89
-    sha256: 7895ed1c963b0d2a4afedda6a45c422288973a50c73a1255d271a8beefe0a39f
+    count: 218
+    sha256: 5046ca7a11450298a874f372ab6044fd79e7871554b4470b32c3ac7fd92a01d3
 
 # Structural review owners for changed upstream paths. This is deliberately
 # separate from manifest.modules: changing that runtime map alters rebase fan-out.
@@ -29,6 +29,7 @@ path_owners:
   - benchmarks/
   - vllm_omni/benchmarks/
   ci:
+  - .gitattributes
   - .buildkite/
   - .github/
   - docker/
@@ -41,12 +42,16 @@ path_owners:
   distributed:
   - vllm_omni/distributed/
   documentation:
+  - .agents/skills/
+  - AGENTS.md
+  - CLAUDE.md
   - .claude/skills/
   - docs/
   - examples/
   - mkdocs.yml
   - recipes/
   model-executor:
+  - vllm_omni/cudagraph/
   - vllm_omni/attention/
   - vllm_omni/experimental/
   - vllm_omni/inputs/
@@ -64,20 +69,27 @@ path_owners:
   - vllm_omni/utils/
   - vllm_omni/worker/
   observability:
+  - vllm_omni/tracing.py
   - vllm_omni/metrics/
   - vllm_omni/profiler/
   scheduler:
   - vllm_omni/core/
   serving:
+  - vllm_omni/protocol/
+  - vllm_omni/watermarking/
   - vllm_omni/clients/
   - vllm_omni/engine/
   - vllm_omni/entrypoints/
   testing:
   - tests/
   tooling:
+  - apps/ComfyUI-ABC-Preview/
+  - apps/tts_streaming_player/
   - tools/
   - apps/ComfyUI-vLLM-Omni/
   runtime-core:
+  - vllm_omni/env_override.py
+  - vllm_omni/errors.py
   - vllm_omni/__init__.py
   - vllm_omni/data_entry_keys.py
   - vllm_omni/patch.py

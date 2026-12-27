@@ -787,3 +787,71 @@ def test_the_consistency_judge_is_told_which_rules_changed():
     _gate(ADD, _conflicting([], seen))
     data = json.loads(seen[0].split("<untrusted_data>\n", 1)[1].rsplit("\n</untrusted_data>", 1)[0])
     assert data["changed_rule_ids"] == ["DEMO-2a"]
+
+
+def test_changed_files_paginate_before_routing_and_clip_only_the_prompt():
+    from urllib.parse import parse_qs, urlparse
+
+    from infermatrix_copilot.kb_service.init_history_routes import (
+        model_scope_valid,
+        offered_models,
+    )
+
+    model = "repos/demo/models/zulu/rules.md"
+    routes = "repos/demo/_routes.yaml"
+    files = _tree()
+    files[routes] = files[routes].replace("core/rules.md", "core/_index.md") + (
+        "models: {dir: repos/demo/models, page: rules.md, aliases: {zulu: [Z-One]}, excluded: [gone]}\n")
+    files.update({model: _rule("Z-1"), "repos/demo/models/gone/rules.md": _rule("OLD-1")})
+    changed = [f"docs/file{i}.md" for i in range(100)] + ["demo/core/Z_One/change.py"]
+    pages = []
+
+    def fetch(url):
+        if "/files?" not in url:
+            return {"number": 3, "title": "gone", "changed_files": len(changed)}
+        index = int(parse_qs(urlparse(url).query)["page"][0])
+        pages.append(index)
+        return [{"filename": p, "patch": "+" * 300} for p in changed[(index-1)*100:index*100]]
+
+    event = GitHubReader(fetch=fetch, token="").pull_request("org/demo", 3).evidence()
+    assert pages == [1, 2] and event["changed_files"] == changed
+    assert len(event["diff_excerpt"].encode()) <= 8192
+    prompt = draft_prompt("demo", event, files, "repos/demo")
+    context = _draft_context(event, files)
+    assert [p["page"] for p in context["related_pages"]] == [model, PAGE]
+    assert context["related_pages"][1]["rules"][0]["rule_id"] == "DEMO-1a"
+    clipped = json.loads(prompt.split("<untrusted_data>\n")[1].split("\n</untrusted_data>")[0])
+    assert len(clipped["changed_files"]) == 50 and clipped["changed_files_total"] == 101
+    models = offered_models(files, files[routes], "repos/demo", changed, "gone")
+    assert [m["path"] for m in models] == [model]
+    assert model_scope_valid("model:zulu", "Z-One", [changed[-1]], models)
+    assert not model_scope_valid("core", "Z-One", [changed[-1]], models)
+
+
+@pytest.mark.parametrize("count, names", [(2, ["one"]), (2, ["one", "one"]), (3001, [])])
+def test_incomplete_changed_files_are_never_silently_routed(count, names):
+    from infermatrix_copilot.kb_service.sources import SourceError
+
+    def fetch(url):
+        if "/files?" in url:
+            return [{"filename": name} for name in names]
+        return {"number": 2, "changed_files": count}
+
+    with pytest.raises(SourceError):
+        GitHubReader(fetch=fetch, token="").pull_request("org/demo", 2)
+
+
+def test_draft_names_all_owners_omitted_from_the_body_budget():
+    files = _tree()
+    paths = []
+    expected = set()
+    for i in range(8):
+        page = f"repos/demo/other{i}/rules.md"
+        files[page] = _rule(f"Q-{i}")
+        files["repos/demo/_routes.yaml"] += (
+            f"  - owner: other{i}\n    path: {page}\n    scope_prefixes: [other{i}/]\n")
+        paths.append(f"other{i}/file.py")
+        expected.add(page)
+    context = _draft_context({"changed_files": paths}, files)
+    assert len(context["related_pages"]) == 6
+    assert {p["page"] for p in context["related_pages"]} | set(context["omitted_related_pages"]) == expected

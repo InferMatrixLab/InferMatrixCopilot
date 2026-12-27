@@ -1,10 +1,10 @@
 ---
 title: "Mage-VL 规则"
 created: 2026-09-05
-updated: 2026-09-05
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, models, model-executor]
-sources: ["PR #6537", recipes/Microsoft/Mage-VL.md, examples/offline_inference/mage_vl/end2end.py, examples/online_serving/mage_vl/duplex_client.py, vllm_omni/experimental/fullduplex/mage_vl/adapter.py, vllm_omni/experimental/fullduplex/mage_vl/serving/backend.py, vllm_omni/experimental/fullduplex/mage_vl/serving/server.py, tests/e2e/features/fullduplex/test_mage_vl_adapter.py, tests/e2e/features/fullduplex/test_mage_vl_serving.py, tests/examples/offline_inference/test_mage_vl.py]
+sources: [recipes/Microsoft/Mage-VL.md, examples/offline_inference/mage_vl/end2end.py, tests/examples/offline_inference/test_mage_vl.py]
 confidence: high
 ---
 
@@ -14,25 +14,14 @@ confidence: high
 
 | PR 描述信号 | 规则 |
 |---|---|
-| experimental adapter、bounded duplex、codec backend 或 native-support claim | `MAGEVL-1a` |
+| Mage-VL、codec、streaming 或服务支持声明 | `MAGEVL-1a`，查离线 wrapper、recipe 与命令构造测试 |
 
-## MAGEVL-1a — experimental adapter 必须保持 remote-code、bounded duplex 与 non-native boundary
+## MAGEVL-1a — 区分离线流式片段与在线双工服务
 
-- 触发：Mage-VL loader/backend、adapter capability、visual window/gate flow、WebSocket protocol、codec backend、
-  documentation/example 或 attempted registry/deploy/unified-route change。
-- 强制：用 `AutoProcessor.from_pretrained(..., trust_remote_code=True)` 与
-  `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True)` 加载 checkpoint，并在 serving 前验证
-  StreamMind gate method。mutable window、pending query/gate decision、dedup ID 与 gate task 必须 per-session
-  isolation、bounded causal history，且拒绝 `window_size > max_windows`。production WebSocket 只接受 text 加
-  encoded video，并使用 dedicated `/v1/mage-vl/duplex`；base64 video materialization 必须在全部 prepare
-  failure/cancellation path cleanup。`codec` 必须在 `cv-preinfer` 缺失时 fail fast 并说明 `frames` fallback；
-  backend GPU inference 与 cancellation/close 遵循 [SERV-6h](../../components/serving/rules-session-lifecycle.md)。
-- 禁止：把 Mage-VL 注册为 Qwen3-VL 或任意 native vLLM architecture、写入 global `ModelRegistry`、增加
-  pipeline/deploy config，或宣称 unified route/ordinary `vllm serve` support；advertise 当前 Transformers
-  transport 不接受的 image/opaque `codec_window`；把 RTX 4090 functional run 说成 benchmark、general performance
-  或 general hardware-support evidence。
-- 验收：CPU tests 覆盖 text+encoded-video、exact capability、bounded window、gate dedup、cross-session isolation、
-  cancellation responsiveness、duplicate-session close code 4429、cleanup、codec missing-binary failure 与 frames
-  fallback。offline wrapper 必须验证 Mage checkout/media/dependencies，并构造 image、frame-video、codec-video 与
-  streaming reference command。未来 native registration 必须单独证明 real checkpoint processor/config compatibility、
-  real vLLM execution 以及 registry/pipeline/deploy/unified-route validation。^[PR #6537]
+- 触发：改动 Mage-VL 媒体输入、外部脚本调用、支持矩阵或服务注册。
+- 强制：按 `recipes/Microsoft/Mage-VL.md` 复核 Mage 仓库路径、外部依赖和输入文件，
+  区分 codec 与 frames。独立 WebSocket server 和 Python session adapter 已移除。
+- 禁止：凭旧 `/v1/mage-vl/duplex` 实验或离线 streaming 命令宣称支持 `vllm serve --omni`。
+  若重新引入服务，须另验会话隔离、历史上限、取消与临时媒体释放。
+- 验收：运行 `tests/examples/offline_inference/test_mage_vl.py` 验证 codec、streaming 命令；
+  硬件验证与性能结论须另附实际运行证据。^[recipes/Microsoft/Mage-VL.md]

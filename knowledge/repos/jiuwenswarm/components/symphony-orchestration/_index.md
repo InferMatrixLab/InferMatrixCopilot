@@ -1,10 +1,10 @@
 ---
 title: "Symphony 编排与能力图谱"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
-sources: []
+sources: [openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/runtime/symphony/service.py]
 ---
 
 # Symphony 编排与能力图谱
@@ -31,15 +31,13 @@ sources: []
 ## 代码快速入口（Direct）
 <!-- kb-init:quick-map -->
 
-触发词：symphony、graph build、图谱构建、fingerprint、能力指纹、evolution、经验演进、experience candidate、recipe、skill taxonomy、skill retrieval、orchestration。PR 描述或改动命中下表一行时，先读该行的规则，再读页面其余部分。
-
-| PR 描述在做什么 | 精确规则 | 第一批 live 源码 |
-|---|---|---|
-| symphony、graph build、图谱构建、fingerprint、能力指纹、evolution、经验演进、experience candidate、… | 入口 | `components/agent-runtime/`、`components/gateway-channels/`、`jiuwenswarm/symphony/adapter.py` |
+`5d112867` 的进程内编排从 `jiuwenswarm/runtime/symphony/service.py` 进入。能力指纹检查同目录的 `adapter.py`，图谱构建、持久化和经验流分别查 `build.py`、`graph_storage.py`、`experience.py`。
 
 ## 验证入口
 
-`tests/unit_tests/symphony/test_graph_state.py`、`test_fingerprint_adapter.py`、`test_direct_service.py`、`test_evolution.py` 与 `test_experience_flow.py` 分别覆盖构建身份、适配、服务取消、legacy overlay 和 Flow 候选安装。
+在 `tests/unit_tests/symphony/` 中分别查 `test_direct_service.py`、`test_fingerprint_adapter.py`、`test_runtime_contract_integration.py` 与 `test_experience_flow.py`。
+
+以下旧版资料按各自标注的版本查阅。
 
 ## 专题入口
 
@@ -52,4 +50,4 @@ sources: []
 - [shared](shared/_index.md)
 - [skill-retrieval](skill-retrieval/_index.md)
 - [Symphony 检索与图谱编排：实现深读](feature-depth-symphony.md)
-- [Symphony orchestration service (jiuwenswarm/symphony/service.py) 基础知识页](knowledge.md)
+- [旧版 Symphony 服务基础知识页](knowledge.md)

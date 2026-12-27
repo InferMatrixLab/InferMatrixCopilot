@@ -1,7 +1,7 @@
 ---
 title: EngineCore beam scheduling entry
 created: '2026-09-30'
-updated: '2026-12-25'
+updated: '2026-12-27'
 type: index
 tags:
 - vllm-gr
@@ -16,9 +16,9 @@ sources:
 
 ## When to use this entry
 
-Python EngineCore admission, beam state and cache ownership, scheduler replies, and the CE side of the BeamProc wire boundary.
+Trace GR configuration, backend readiness, session admission, scheduler ownership and retirement.
 
-Source scopes: `vllm_gr/v1/engine/`, `vllm_gr/v1/core/`.
+Source scopes: `vllm_gr/v1/engine/`, `vllm_gr/v1/core/`, `vllm_gr/v1/beam/`.
 
 ## Outside this owner
 

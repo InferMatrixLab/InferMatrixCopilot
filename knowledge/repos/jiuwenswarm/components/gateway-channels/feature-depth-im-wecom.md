@@ -1,16 +1,18 @@
 ---
-title: "企业微信 频道：实现深读"
+title: "企业微信 频道：实现深读（历史基线 f0a69728）"
 created: 2026-10-02
-updated: 2026-10-02
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L46-L66, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1374-L1418, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1426-L1446, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_im_stream_whitespace.py:L84-L103, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1448-L1468, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1134-L1164, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py:L13-L24, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py:L135-L157, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/server/runtime/attachments/upload_storage.py:L84-L93, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1450-L1452, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py:L139-L153, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py:L255-L262, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py:L1134-L1155]
 feature: "im-wecom"
-entry_points: ["jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py", "jiuwenswarm/gateway/channel_manager/im_platforms/wecom/*"]
+entry_points: ["jiuwenswarm/server/heartbeat_push.py"]
+source_globs: ["jiuwenswarm/server/heartbeat_push.py"]
 ---
 
 # 企业微信 频道：实现深读
+
+> `5d112867` 的核对入口为 [heartbeat_push.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/heartbeat_push.py)。本地仅据此核对企业微信的推送频道标识。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-im-wecom.md) · [owner 入口](_index.md)
 

@@ -1,16 +1,18 @@
 ---
-title: "Web 通道本机目录/可执行文件选择器（跨平台后端链）：实现深读"
+title: "Web 通道本机目录/可执行文件选择器（跨平台后端链）：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L296-L309, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L427-L443, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L290-L295, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L339-L346, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L501-L520, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py:L3603-L3620, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L415-L425, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/directory_picker.py:L355-L370, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/gateway/test_app_web_handlers.py:L484-L541]
 feature: "web-native-directory-picker"
-entry_points: ["jiuwenswarm/channels/web/directory_picker.py"]
-source_globs: ["jiuwenswarm/channels/web/directory_picker.py"]
+entry_points: ["jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts"]
 ---
 
 # Web 通道本机目录/可执行文件选择器（跨平台后端链）：实现深读
+
+> `5d112867` 的核对入口为 [projectDirectoryPicker.ts](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/features/workspace/projectDirectoryPicker.ts)。从 Web 工作区的目录选择实现核对环境分支。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-web-native-directory-picker.md) · [owner 入口](_index.md)
 

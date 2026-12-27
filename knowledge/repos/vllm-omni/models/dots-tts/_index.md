@@ -1,14 +1,17 @@
 ---
-title: "dots.tts（单 stage 连续 AR 48 kHz TTS）"
+title: "旧版存档（移除前）· dots.tts（单 stage 连续 AR 48 kHz TTS）"
 created: 2026-08-13
-updated: 2026-09-05
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, serving]
-sources: ["PR #6174", "PR #6235", vllm_omni/model_executor/models/dots_tts/, vllm_omni/deploy/dots_tts.yaml, vllm_omni/transformers_utils/configs/dots_tts.py, vllm_omni/entrypoints/openai/tts_adapters/dots_tts.py, tests/e2e/offline_inference/test_dots_tts_expansion.py, tests/e2e/online_serving/test_dots_tts_expansion.py]
+sources: ["PR #6174", "PR #6235", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/model_executor/models/dots_tts", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/deploy/dots_tts.yaml", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/transformers_utils/configs/dots_tts.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:vllm_omni/entrypoints/openai/tts_adapters/dots_tts.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:tests/e2e/offline_inference/test_dots_tts_expansion.py", "vllm-project/vllm-omni@3f94c417be88b9dfb4397b86fa3c99db6c4789dd:tests/e2e/online_serving/test_dots_tts_expansion.py", "PR #7655"]
 confidence: high
 ---
 
-# dots.tts
+# 旧版存档（仅适用于 `6a03e45c3` 之前）· dots.tts
+
+> 上游 `6a03e45c3`（2026-09-20）已删除此模型。当前查询转至 [CONF-3e 清理条件](../../components/configuration/rules.md#conf-3e-已删除的-dotstts-与-dynin-omni-不得残留注册面)。
+> 以下只供核对旧版本的拓扑、配置及测试，不可用于推荐现有模型或部署。^[PR #7655]
 
 ## 名称与范围
 
@@ -55,7 +58,7 @@ confidence: high
 
 | 遇到什么 | 查看哪里 |
 |---|---|
-| weekly offline E2E scaffold、prompt/queue/noise oracle | [rules](rules.md) |
+| weekly offline E2E scaffold、prompt/queue/noise oracle | [旧版规则](rules-retired.md) |
 
 ## 不放什么
 

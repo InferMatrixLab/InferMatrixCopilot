@@ -1,16 +1,18 @@
 ---
-title: "Web Page Scraping to Unified Stage01 Blocks：实现深读"
+title: "Web Page Scraping to Unified Stage01 Blocks：实现深读（历史基线 f0a69728）"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L820-L880, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L820-L876, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L885-L895, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L825-L835, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L718-L757, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L977-L986, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L969-L987, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py:L753-L757, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/SKILL.md:L89-L113]
 feature: "skill-page-scrape-blocks"
-entry_points: ["jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py"]
-source_globs: ["jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/scrape_page.py", "jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/print_blocks.py", "jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/common.py", "jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/download_images.py", "jiuwenswarm/resources/agent/workspace/skills/skill-omni-creation/scripts/environment_gate.py"]
+entry_points: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/scrape_page.py"]
+source_globs: ["jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/scrape_page.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/print_blocks.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/common.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/download_images.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/environment_gate.py"]
 ---
 
 # Web Page Scraping to Unified Stage01 Blocks：实现深读
+
+> `5d112867` 的核对入口为 [scrape_page.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/skill-omni-creation/scripts/scrape_page.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-skill-page-scrape-blocks.md) · [owner 入口](_index.md)
 

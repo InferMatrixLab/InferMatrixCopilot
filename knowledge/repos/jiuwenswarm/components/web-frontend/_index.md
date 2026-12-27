@@ -1,13 +1,22 @@
 ---
 title: "web-frontend"
 created: 2026-10-01
-updated: 2026-10-09
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
-sources: []
+sources: [openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/channels/web/frontend/src/App.tsx]
 ---
 
 # web-frontend
+
+## 代码快速入口（Direct）
+
+`5d112867` · 从 `jiuwenswarm/channels/web/frontend/src/App.tsx` 看界面入口，结合 `services/webHttpClient.ts`、`stores/` 和对应 `features/` 检查网络响应、会话隔离与组件更新。前端构建和实际交互分别验证。
+
+## 专题与历史证据
+
+带原始版本的功能深读和文件卡只适用于所标基线。优先按上述入口核对当前代码。
+
 
 理解该代码 owner 的职责、接口、配置与相关功能时查这里；通用审查方法不属于本目录。
 - [Web 对话与流式状态 功能知识](feature-web-chat.md)

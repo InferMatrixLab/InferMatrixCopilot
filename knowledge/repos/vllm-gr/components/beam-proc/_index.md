@@ -1,7 +1,7 @@
 ---
-title: Rust BeamProc runtime entry
+title: Historical Rust BeamProc runtime entry
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-27'
 type: index
 tags:
 - vllm-gr
@@ -12,11 +12,13 @@ sources:
 - JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:rust/beam-proc/src/main.rs
 ---
 
-# Rust BeamProc runtime
+# Historical Rust BeamProc runtime
 
-## When to use this entry
+## Scope at `a05103dc` only
 
-Rust BeamProc process, worker queues, beam decisions, and the BP side of CE and API-server communication.
+Historical code at `a05103dc` only. The Rust tree is absent at `044eafd4`. For current reviews use [serving](../serving/architecture.md), [EngineCore](../engine-core/architecture.md) and [worker IPC](../model-runner/rules.md).
+
+The old owner covered the Rust BeamProc process, worker queues, beam decisions, and the BP side of CE and API-server communication.
 
 Source scopes: `rust/beam-proc/`, `rust/ce-transport/`, `rust/examples/`.
 
@@ -29,5 +31,3 @@ Other source owners are listed in the [component map](../_index.md); repository 
 | Task | Entry | Purpose |
 |---|---|---|
 | Trace source, data flow and validation | [Architecture](architecture.md) | Pinned source map and compact Direct review map |
-
-Focused tests: `tests/test_beamproc_scheduler_unit.py`.

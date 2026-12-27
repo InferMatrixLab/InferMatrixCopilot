@@ -1,10 +1,11 @@
 ---
 title: "AFD connectors 架构"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: architecture
 tags: [afd-plugin, components, connectors, distributed]
 sources:
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/connectors/npu/camp2p/connector.py"
   - "afd-plugin@a432692:afd_plugin/connectors/**"
   - "afd-plugin@a432692:afd_plugin/distributed/**"
   - "afd-plugin@a432692:docs/design/module/connector_contracts.md"
@@ -12,6 +13,10 @@ confidence: medium
 ---
 
 # AFD connectors 架构
+
+## 代码快速入口（Direct）
+
+`fa25b81a` · 从 `afd_plugin/connectors/factory.py` 跟踪 connector 选择。核对 `gpu/p2p.py`、`gpu/deepep_m2n/`、`npu/camp2p/connector.py`、`npu/async_cam.py` 或 `npu/async_mega/` 中实际启用的路径，按角色检查 rank、分组、控制面、载荷及释放。
 
 ## 职责和边界
 
@@ -22,11 +27,14 @@ connector owner 负责 lazy factory、connector-owned extra schema、跨 role to
 - `base.py` / `factory.py`：延迟加载 connector class，解析 typed extra config，从 global DP 和 local PCP/TP 坐标解析 role rank。
 - `metadata.py`：`AFDControlPayload`、transfer metadata/state/context 和 A2F/F2A payload。
 - `gpu/p2p.py`：NCCL data/control group。
-- `npu/camp2p.py`：HCCL data groups + Gloo control plane。
+- `npu/camp2p/connector.py`：HCCL data groups + Gloo control plane。
 - `npu/async_cam.py`：CAM dispatch/combine、pending FIFO 和 connector-driven work items。
 - `distributed/**`：AFD process group 和 A/F topology。
+- `gpu/deepep_m2n/` 和 `npu/async_mega/` 分别对应 DeepEP M2N 和 Async Mega。模型、传输和图支持见[平台矩阵](../execution-platforms/architecture.md)。
 
-## 数据怎样流动
+## P2P、CAMP2P 与 Async CAM 的历史拓扑
+
+下表摘自 `a432692` 版本，仅用于追溯该版本的控制与数据流。新版本按 `docs/support.md` 和各 connector 源码确认拓扑。
 
 | Connector | World ordering | Control/step source | 关键拓扑 |
 |---|---|---|---|

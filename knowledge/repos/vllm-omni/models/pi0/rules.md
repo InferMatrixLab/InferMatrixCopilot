@@ -1,10 +1,10 @@
 ---
 title: "Pi0 模型硬门禁"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, models, diffusion, serving]
-sources: ["PR #4222", "vllm_omni/diffusion/models/pi0/config.py", "vllm_omni/diffusion/models/pi0/modeling_pi0.py", "vllm_omni/diffusion/models/pi0/pipeline_pi0.py", "vllm_omni/diffusion/models/pi0/processor_pi0.py", "vllm_omni/deploy/pi0.yaml", "tests/diffusion/models/pi0/test_pi0_units.py", "tests/diffusion/models/pi0/test_pi0_parity.py", "tests/e2e/online_serving/test_pi0_expansion.py"]
+sources: ["PR #4222", "vllm_omni/diffusion/models/pi/pi0/config.py", "vllm_omni/diffusion/models/pi/pi0/modeling_pi0.py", "vllm_omni/diffusion/models/pi/pi0/pipeline_pi0.py", "vllm_omni/diffusion/models/pi/pi0/processor_pi0.py", "vllm_omni/deploy/pi0.yaml", "tests/diffusion/models/pi0/test_pi0_units.py", "tests/diffusion/models/pi0/test_pi0_parity.py", "tests/e2e/online_serving/test_pi0_expansion.py"]
 confidence: high
 ---
 
@@ -14,6 +14,7 @@ confidence: high
 
 | PR 描述信号 | 规则 |
 |---|---|
+| `Pi0Pipeline` 解析、模型路径 | `diffusion/registry.py` → `diffusion/models/pi/pi0/pipeline_pi0.py` |
 | observation preprocessing、flow matching、attention 或 action output | `PI0-1a` |
 
 本页承载 Pi0 专有的 VLA 观测预处理、flow-matching kernel、attention 边界与动作输出验证合同；共享输出和配置 wiring 规则见相关页面。

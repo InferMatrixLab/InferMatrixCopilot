@@ -1,16 +1,18 @@
 ---
-title: "钉钉 频道：实现深读"
+title: "钉钉 频道：实现深读（历史基线 f0a69728）"
 created: 2026-10-02
-updated: 2026-10-02
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L28-L42, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L374-L412, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L1084-L1112, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L400-L401, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L419-L429, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py:L617-L642, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_file_service.py:L108-L145, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_file_service.py:L19-L24, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_im_stream_whitespace.py:L5-L15, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_im_stream_whitespace.py:L22-L40, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_im_stream_whitespace.py:L43-L63]
 feature: "im-dingtalk"
-entry_points: ["jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/dingtalk_connect.py", "jiuwenswarm/gateway/channel_manager/im_platforms/dingtalk/*"]
+entry_points: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/DingtalkChannelForm.tsx"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/DingtalkChannelForm.tsx"]
 ---
 
 # 钉钉 频道：实现深读
+
+> `5d112867` 的核对入口为 [DingtalkChannelForm.tsx](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/forms/DingtalkChannelForm.tsx)。本地仅据此核对钉钉表单。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-im-dingtalk.md) · [owner 入口](_index.md)
 

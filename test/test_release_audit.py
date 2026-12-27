@@ -54,7 +54,8 @@ def _write_upstream(repo: Path, *, second: bool) -> None:
             + "}\n"
         ),
         "vllm_omni/config/pipeline_registry.py": (
-            'OMNI_PIPELINES: dict[str, object] = {"old": OLD'
+            'OMNI_PIPELINES: dict[str, object] = {"old": '
+            + ("resolve_old" if second else "OLD")
             + (', "new": NEW' if second else "")
             + "}\n"
         ),
@@ -193,6 +194,7 @@ def test_audit_reports_registry_deploy_and_adapter_drift(tmp_path):
     assert deltas["autoregressive"]["added"] == ["NewArch"]
     assert deltas["diffusion"]["added"] == ["NewPipeline"]
     assert deltas["pipelines"]["added"] == ["new"]
+    assert deltas["pipelines"]["changed"] == ["old"]
     assert deltas["deploy_yamls"]["added"] == [
         "vllm_omni/deploy/new.yaml",
         "vllm_omni/deploy/renamed.yaml",

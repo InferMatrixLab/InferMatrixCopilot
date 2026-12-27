@@ -1,7 +1,7 @@
 ---
 title: Native packaging and validation architecture
 created: '2026-09-30'
-updated: '2026-12-25'
+updated: '2026-12-27'
 type: architecture
 tags:
 - vllm-gr
@@ -38,7 +38,7 @@ Setup selects platform requirements for source and editable installations. Packa
 
 Read `setup.py`, `pyproject.toml`, `MANIFEST.in`, and platform `requirements/` together. Trace each native artifact from its build command to wheel inclusion and the runtime loader. Read `.github/workflows/pre-commit.yaml` and `tools/pre_commit/` for actual selectors. Use an isolated installed-wheel smoke check when native loading or artifact layout changes.
 
-Focused tests: `tests/packaging/test_install_metadata.py`.
+Use the [owner test selectors](_index.md).
 
 ## Validation
 

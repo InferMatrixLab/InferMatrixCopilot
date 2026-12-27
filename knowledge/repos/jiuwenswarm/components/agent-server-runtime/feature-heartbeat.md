@@ -1,7 +1,7 @@
 ---
-title: 绑定会话的心跳续跑任务的职责、接口与配置
+title: "绑定会话的心跳续跑任务的职责、接口与配置（历史基线 f0a69728）"
 created: '2026-10-01'
-updated: '2026-10-01'
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -12,11 +12,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/项目与会话管理.md
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/channels/web/AGENTS.md
 feature: "heartbeat"
-entry_points: ["jiuwenswarm/agents/harness/code/rails/heartbeat/models.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py", "jiuwenswarm/gateway/heartbeat/proxy.py"]
-source_globs: ["jiuwenswarm/agents/harness/code/rails/heartbeat/models.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py", "jiuwenswarm/gateway/heartbeat/proxy.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/tools.py", "jiuwenswarm/channels/web/frontend/src/utils/heartbeatAutomation.ts", "jiuwenswarm/agents/harness/code/rails/heartbeat/cron_schedule.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/execution.py", "jiuwenswarm/channels/web/frontend/src/types/heartbeat.ts", "jiuwenswarm/agents/harness/code/rails/heartbeat/__init__.py", "jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/store.py", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatPagination.tsx", "jiuwenswarm/agents/harness/code/rails/heartbeat_rail.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/runtime.py", "jiuwenswarm/runtime/service.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/scheduler.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/session_resolver.py", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatStatusBadge.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatStatusText.ts", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/index.tsx", "jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatScheduleEditor.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatTaskDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatCronValidation.ts", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatScheduleConvert.ts", "jiuwenswarm/gateway/channel_manager/tui/tui_connect.py"]
+entry_points: ["jiuwenswarm/agents/harness/code/rails/heartbeat/models.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py"]
+source_globs: ["jiuwenswarm/agents/harness/code/rails/heartbeat/models.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/tools.py", "jiuwenswarm/channels/web/frontend/src/utils/heartbeatAutomation.ts", "jiuwenswarm/agents/harness/code/rails/heartbeat/cron_schedule.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/execution.py", "jiuwenswarm/channels/web/frontend/src/types/heartbeat.ts", "jiuwenswarm/agents/harness/code/rails/heartbeat/__init__.py", "jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/store.py", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatPagination.tsx", "jiuwenswarm/agents/harness/code/rails/heartbeat_rail.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/runtime.py", "jiuwenswarm/runtime/service.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/scheduler.py", "jiuwenswarm/agents/harness/code/rails/heartbeat/session_resolver.py", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatStatusBadge.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatStatusText.ts", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/index.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatScheduleEditor.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/HeartbeatTaskDrawer.tsx", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatCronValidation.ts", "jiuwenswarm/channels/web/frontend/src/components/HeartbeatPanel/heartbeatScheduleConvert.ts"]
 ---
 
 # 绑定会话的心跳续跑任务的职责、接口与配置
+
+> `5d112867` 的核对入口为 [models.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/agents/harness/code/rails/heartbeat/models.py)、[controller.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/agents/harness/code/rails/heartbeat/controller.py)。本仓库仅据此核对 Agent 侧的心跳控制。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页提供该能力的基本知识与验证入口，固定基线 `f0a69728c96b`。
 

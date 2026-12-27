@@ -58,9 +58,25 @@ class CatalogMixin:
         happens to share the prefix) is never a proposal target."""
         if not _RULE_PAGE_NAME.fullmatch(path.name):
             return False
+        return self._declares_rules(path)
+
+    @staticmethod
+    def _declares_rules(path: Path) -> bool:
+        """Type is enough to reserve IDs, but a write also requires a canonical name."""
         try:
-            head = path.read_text(encoding="utf-8")[:4096]
-        except OSError as exc:
+            with path.open(encoding="utf-8") as stream:
+                # A global identity scan should not load every guide body.
+                if stream.readline(5) != "---\n":
+                    return False
+                head = "---\n"
+                while len(head) < _PAGE_MAX_BYTES:
+                    line = stream.readline(_PAGE_MAX_BYTES - len(head))
+                    if not line:
+                        break
+                    head += line
+                    if line.rstrip("\n") == "---":
+                        break
+        except (OSError, UnicodeError) as exc:
             raise KnowledgeCurationError(
                 f"knowledge catalog page is unreadable: {path.name}"
             ) from exc
@@ -69,6 +85,29 @@ class CatalogMixin:
             return False
         page_type = _PAGE_TYPE.search(match.group("body"))
         return page_type is not None and page_type.group("type") == "rule"
+
+    def _source_owner_pages(self, repository, documents, events) -> dict[str, list[str]]:
+        """Route each source independently before any path or text clipping."""
+        repo_dir = "repos/" + self._repo_slug(repository)
+        routes = f"{repo_dir}/_routes.yaml"
+        if not (self._knowledge / routes).exists():
+            return {}
+
+        import yaml
+
+        from ..kb_service.init_history_routes import matched_pages
+
+        files = {p.removeprefix("knowledge/"): "" for p in documents}
+        files[routes] = self._document_path("knowledge/" + routes).read_text(encoding="utf-8")
+        owners = {}
+        try:
+            for event in events:
+                pages = matched_pages(files, repo_dir, [str(p) for p in event.changed_paths],
+                                      event.title + "\n" + event.summary)
+                owners[event.source_reference.strip()] = [p for p in pages if p in files]
+        except (KeyError, ValueError, TypeError, yaml.YAMLError) as exc:
+            raise KnowledgeCurationError("invalid knowledge owner routes") from exc
+        return owners
 
     def catalog(
         self, repository: RepositoryRef | None = None
@@ -93,8 +132,6 @@ class CatalogMixin:
                 raise KnowledgeCurationError(
                     "knowledge catalog contains a symlinked rules page"
                 )
-            if not self._is_rule_page(path):
-                continue
             resolved = path.resolve()
             try:
                 document_id = resolved.relative_to(self._workspace).as_posix()
@@ -103,6 +140,8 @@ class CatalogMixin:
                     "knowledge catalog contains an escaping rules page"
                 ) from exc
             if not any(document_id.startswith(prefix) for prefix in prefixes):
+                continue
+            if not self._is_rule_page(path):
                 continue
             data = resolved.read_bytes()
             entries.append(KnowledgeCatalogEntry(

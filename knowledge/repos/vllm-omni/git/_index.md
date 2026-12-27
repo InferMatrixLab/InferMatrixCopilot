@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni Git 与 PR"
 created: 2026-07-10
-updated: 2026-07-10
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, git]
 sources: []
@@ -23,3 +23,7 @@ sources: []
 |---|---|
 | 分支、PR、scope 和公开证据 | [Git/PR guides](guides/_index.md) |
 | 调查历史分支或 PR 错误 | [Git/PR incidents](incidents/_index.md) |
+
+## 专项规则
+
+- [贡献者意图、复现证据和提交前检查](rules.md)

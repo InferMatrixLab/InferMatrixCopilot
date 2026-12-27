@@ -1,7 +1,7 @@
 ---
 title: "Diffusion parallel transport 配置规则"
 created: 2026-09-05
-updated: 2026-11-27
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, config, diffusion]
 sources: ["PR #6340", "PR #11109", vllm_omni/config/stage_config.py, vllm_omni/config/omni_config.py, vllm_omni/engine/async_omni_engine.py, vllm_omni/engine/arg_utils.py, vllm_omni/entrypoints/cli/serve.py, tests/config/test_omni_config.py, tests/entrypoints/test_async_omni_diffusion_config.py, tests/entrypoints/test_serve.py]
@@ -10,7 +10,7 @@ confidence: high
 
 # Diffusion parallel transport 配置规则
 
-## VOMNI-CFG-1q SymmMem Ulysses transport 必须按版本完整投影
+## VOMNI-CFG-1q — SymmMem Ulysses transport 必须按版本完整投影
 
 - 触发：新增/修改 diffusion 并行 transport、`StageDeployConfig`、`OmniStageDiffusionParallelConfig`、default diffusion stage 或 `serve` CLI。
 - `v0.34.0` tag 仍使用 `--ulysses-a2a-permute` / `ulysses_a2a_permute` 布尔字段，省略为 false。旧 true 迁移为 `copy_engine`，要保留旧 false 的 transport 行为则显式选 `nccl`，不能直接省略。[tag CLI](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/entrypoints/cli/serve.py#L813) · [tag config](https://github.com/vllm-project/vllm-omni/blob/06a28821a7f72bdb436c3df656b10f67fded0846/vllm_omni/diffusion/data.py#L300)

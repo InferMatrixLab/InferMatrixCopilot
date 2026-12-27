@@ -1,41 +1,26 @@
 ---
 title: EngineCore beam scheduling architecture
 created: '2026-09-30'
-updated: '2026-09-30'
+updated: '2026-12-27'
 type: architecture
 tags:
 - vllm-gr
 - scheduler
 sources:
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/core.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/engine_core_patch.py
-- JiusiServe/vllm-gr@a05103dc16c7b8dfd2213b73c5ee2d4f28cb6fee:vllm_gr/v1/engine/wire.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/engine/core.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/engine/worker_readiness.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/beam/admission.py
+- vllm-project/vllm-gr@044eafd4b45520968e91e1a48be2eeee464c7347:vllm_gr/v1/worker/outputs.py
 ---
 
 # EngineCore beam scheduling architecture
 
-## Responsibilities and boundary
+## Direct review map
 
-Python EngineCore admission, beam state and cache ownership, scheduler replies, and the CE side of the BeamProc wire boundary.
-
-## Source and entrypoints
-
-- `vllm_gr/v1/engine/core.py`
-- `vllm_gr/v1/engine/engine_core_patch.py`
-- `vllm_gr/v1/engine/wire.py`
+- `vllm_gr/v1/engine/core.py` constructs `GREngineCore` with resolved GR config and selects the scheduler before starting the core. Follow `_bind_gr_runtime` through `worker_readiness.py` and verify cleanup on failed startup.
+- In `submit_gr_session` trace validation and prompt preprocessing for every member before `scheduler.gr_batch_admission`. Verify admission, rejection, immediate abort and the first member's error channel. See [focused tests](_index.md).
+- Trace stage, batch and retirement receipts in [the worker IPC rules](../model-runner/rules.md). Inspect the [scheduler checks](rules.md) before changing session retirement.
 
 ## Data flow
 
-EngineCore patches register GR request types, initialize beam state before upstream startup, and start CE I/O at most once. Engine outputs go to BeamProc; returned beam plans enter the scheduler before newer API input. Child creation, aborts and terminal cleanup belong to the EngineCore scheduler.
-
-## Direct review map
-
-Read `vllm_gr/v1/engine/core.py` for plan application, child admission, wire encoding and terminal cleanup. Read `engine_core_patch.py` for initialization and shutdown ownership, and `wire.py`/`types.py` for the registered request contract. Follow the live CE-to-BP sender and BP-to-CE reply path together; transport changes also touch the BeamProc owner.
-
-Focused tests: `tests/test_beam_request_unit.py`, `tests/test_beamproc_scheduler_unit.py`.
-
-## Validation
-
-Use the target head's declared dependency versions and test selectors. Bind evidence to that head; a missing native build or incompatible environment is a validation gap.
-
-See the [owner entry](_index.md) and [component map](../_index.md) for neighboring boundaries.
+The core validates runtime and device configuration, copies mutable request data and clears native stop-token handling for GR members. The scheduler owns batch admission and session retirement. Inspect `vllm_gr/v1/engine/wire.py` for serialized request types and [serving](../serving/architecture.md) for final delivery.

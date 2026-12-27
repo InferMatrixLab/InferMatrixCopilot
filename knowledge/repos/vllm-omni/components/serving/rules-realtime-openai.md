@@ -1,10 +1,10 @@
 ---
 title: "OpenAI Realtime 请求与会话规则"
 created: 2026-10-06
-updated: 2026-10-13
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, serving]
-sources: ["PR #7285", "PR #8279", "PR #8287", "PR #8294", "PR #8339", "PR #8566", "PR #8840"]
+sources: ["PR #7285", "PR #8279", "PR #8287", "PR #8294", "PR #8339", "PR #8566", "PR #8840", "vllm_omni/entrypoints/openai/api_server.py", "vllm_omni/entrypoints/openai/live/serving.py", "vllm_omni/entrypoints/duplex/openai.py", "vllm_omni/entrypoints/openai/realtime/connection.py", "tests/entrypoints/openai_api/test_duplex_api_server.py", "tests/entrypoints/openai_api/test_realtime_server_vad.py"]
 confidence: high
 ---
 
@@ -14,7 +14,7 @@ confidence: high
 
 | PR 描述信号 | 规则组 | 第一批源码 |
 |---|---|---|
-| `/v1/realtime`、duplex query、chat capability admission、旧 Qwen stages | SERV-RT-1a | `entrypoints/openai/api_server.py::realtime_websocket` → `entrypoints/duplex/openai.py::dispatch_realtime_websocket` |
+| `/v1/realtime`、duplex query、chat capability admission、旧 Qwen stages | SERV-RT-1a | `entrypoints/openai/api_server.py::realtime_websocket` → `entrypoints/duplex/openai.py::OpenAIRealtimeHandler.handle_websocket` |
 | PCM16、session.update、turn detection | SERV-RT-1b | `entrypoints/openai/realtime/connection.py` 的 audio-format validation、session update 与 input buffer |
 | response.cancel、max_output_tokens、terminal event | SERV-RT-1c | `OpenAIFullDuplexConnection._run_response`、`ActiveResponse` |
 | history memory、deferred truncate、tools | SERV-RT-1d | `realtime/session.py` 的 history insert/replace → `connection.py` 的 truncate/tool admission |
@@ -25,11 +25,12 @@ confidence: high
 ## SERV-RT-1a — Realtime route 必须保留已配置 native duplex 的优先级
 
 - 触发：修改 `/v1/realtime` 的 query routing、模型 stage 判定或 connection factory。
-- 强制：已配置 native duplex handler 时，无 duplex query 或显式 `1/true/on` 继续进入该
-  engine-owned handler；显式启用 duplex 却未配置 handler 时返回 unsupported error。
-  `0/false/off` 选择 turn-based OpenAI dispatch，duplex server 上同样可用；它共用 engine
-  stages，不能打开 native duplex session 或消耗其 `max_sessions` 槽位。通用 dispatch
-  以存在 engine client、chat handler 且非 diffusion 为 admission 条件，非空 model query
+- 强制：`realtime_websocket` 在已配置双工 handler 且省略参数或显式 `1/true/on` 时进入双工分支。
+  显式请求双工但无 handler 时返回 `unsupported` 并以 1008 关闭。多个 API 进程须同时满足
+  `replica_policy=least_sessions` 和 `supports_session_resume is False`，否则拒绝双工并返回
+  `multi_api_duplex_unsupported`、1008。`0/false/off` 或省略参数且无 handler 时继续非双工分派。
+  先检查 HY SimulMT 与 Ming3 专属分支，再查 `openai_realtime_handler`。该分支不能占用原生双工会话槽。
+  通用 OpenAI 分派以存在 engine client、chat handler 且非 diffusion 为 admission 条件，非空 model query
   必须匹配 served name。仅在保留 `supports_qwen3_omni_realtime` 的旧 Qwen 专属分支时，
   才校验恰好一个 thinker/talker/code2wav，architecture 从 typed
   `stage.model_config.model_arch`、角色从 `stage.model_stage` 读取；不能沿用早期
@@ -44,19 +45,21 @@ confidence: high
   缺失/重复 stage 与其他 architecture；
   通过 assembled WebSocket 检查正常 turn server 进入 OpenAI connection，分别检查 native
   与 OpenAI protocol 的生命周期。不要求 OpenAI 标准客户端发送自定义 `playback.ack`
-  才能完成会话。^[PR #7285] ^[PR #8279] ^[PR #8339]
+  才能完成会话。^[PR #7285] ^[PR #8279] ^[PR #8339] ^[tests/entrypoints/openai_api/test_duplex_api_server.py]
 
 ## SERV-RT-1b — 输入格式、部分 session 更新与 VAD 能力必须显式验证
 
 - 触发：修改 Realtime PCM decode、`session.update`、turn detection 或 buffer admission。
 - 强制：只接收当前实现支持的 24 kHz PCM16；base64、偶数字节及单次 append/总 buffer
   上限在 decode/写入前验证。部分更新使用 `exclude_unset` 后递归合并；显式 null 是更新，
-  不能当作缺省值忽略。OpenAI connection 当前将 server/semantic VAD 归一为 disabled，
-  native handler 的 VAD 行为由自己的配置决定。
+  不能当作缺省值忽略。普通 OpenAI connection 按 `turn_detection` 创建或更新 `server_vad`、
+  `semantic_vad` 检测器。显式关闭清理检测器状态，保留可手动提交的缓冲。`semantic_vad` 拒绝
+  `interrupt_response=false`。切换检测器类型时重置旧的轮次状态。
+
 - 禁止：把任何输入音频格式静默按 PCM16 解码；因字段未出现就清空旧配置；把保留的
   VAD 字段或 session.update acknowledgement 当作 server VAD 已实现。
 - 验收：覆盖不支持的格式/采样率、坏 base64、奇数字节、append/total overflow、嵌套部分
-  更新及显式 null；已有 configuration 不因无关字段更新而丢失。^[PR #7285]
+  更新及显式 null；并检查启用、禁用、切换类型、后端不可用、无效配置和失败后状态。^[PR #7285] ^[tests/entrypoints/openai_api/test_realtime_server_vad.py]
 
 ## SERV-RT-1c — 每个 response 必须有一次且只有一次真实终态
 

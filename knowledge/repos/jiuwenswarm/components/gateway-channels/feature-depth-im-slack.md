@@ -1,16 +1,18 @@
 ---
-title: "Slack 频道：实现深读"
+title: "Slack 频道：实现深读（历史基线 f0a69728）"
 created: 2026-10-02
-updated: 2026-10-02
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources: [openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L79-L112, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L40-L50, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L166-L251, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L19-L32, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L79-L82, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L35-L37, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_slack_channel.py:L181-L197, "openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/海外频道.md:L349-L372", openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_slack_channel.py:L43-L56, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_slack_channel.py:L68-L74, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:tests/unit_tests/channel/test_slack_channel.py:L266-L288, openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py:L166-L249]
 feature: "im-slack"
-entry_points: ["jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/im_platforms/slack/slack_connect.py", "jiuwenswarm/gateway/channel_manager/im_platforms/slack/*"]
+entry_points: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelAdapters.ts"]
+source_globs: ["jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelAdapters.ts"]
 ---
 
 # Slack 频道：实现深读
+
+> `5d112867` 的核对入口为 [channelAdapters.ts](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/channelAdapters.ts)。本地仅据此核对 Slack 表单适配。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 [功能概览](feature-im-slack.md) · [owner 入口](_index.md)
 

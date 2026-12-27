@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni Benchmark 证据门禁"
 created: 2026-07-10
-updated: 2026-07-16
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, benchmark]
 sources: ["#4464"]
@@ -69,28 +69,18 @@ PR Spec Gate:
 
 **LTX2.3 T2V 反例**：用户问 PR #4464 规格下的 `e2e_latency_ms` / `throughput_qps`。正确动作是先锚定 PR #4464 的 L4 benchmark 规格：`/v1/videos`、`512x384`、`25 frames`、`20 steps`、`max_concurrency=1`、`3 successful requests`、`vllm==0.23.0`、PR head `6372f0dee3bd2aa446480f8a7ad101ba4bc34be1`，再回答 `e2e_latency_ms=6014.19`、`throughput_qps=0.1663`。错误动作是先搜本地/远端残留 artifact，再把“没找到产物”当成规格答案。
 
-### L2/L4 模型看护 split gate
+### 模型测试的证据边界
 
-模型功能、精度、性能用例拆 L2/L4 前，先写这张表：
+按[测试分级](../../ci/guides/test-tiers.md)分别记录运行硬件、权重、实际调用链和断言。
+例如 LTX2.3 T2V mock 路径一旦进入 `OmniRunner`，仍可能初始化 CUDA。若承诺 CPU 隔离，
+直接测 prompt batch、negative prompt、shape、dtype 与 metadata，另用 GPU 测试验证端到端请求。
 
-```text
-Model Guard Split:
-- L2 purpose: CPU/mock functional contract only:
-- L2 forbidden path: real model load, runner/stage init, CUDA device init, real HF snapshot download:
-- L2 assertions: request schema, batch semantics, output count, shape, dtype, metadata, error handling:
-- L4 purpose: real-weight accuracy/performance/profiling:
-- L4 assertions: accuracy threshold, e2e_latency_ms, throughput_qps, memory, stage/profiler artifacts:
-- Shared fixtures: prompt/config names only; no L4 runtime dependency in L2:
-```
-
-规则：
-
-- mock 权重不等于 CPU-only；只有测试不进入 runner/stage/device 初始化，才算 CPU 功能 guard。
-- L2 不报性能、不报精度、不用真实模型 cache；L2 的成功结论只能是功能 contract / shape guard。
-- L4 必须使用固定 prompt 和真实权重，性能 guard 的 prompt、resolution、frames、steps、concurrency、request count 一旦变更，旧 baseline 作废。
-- L2 review 里要主动说明“这看护了什么”和“没有看护什么”；避免 reviewer 把 mock test 误解成真实精度/性能覆盖。
-
-**LTX2.3 T2V 反例**：旧 L2 mock 仍走 `OmniRunner` / stage 初始化，默认 runtime device 可以触发 CUDA path；它只能说明权重是 mock，不说明测试不依赖卡。正确 L2 是直接测试 mock pipeline / request / output contract，验证 prompt batch、negative prompt、shape、dtype、metadata；L4 才跑真实权重 accuracy 和 performance。
+- 精度与性能使用各自的测量程序和结果。更新 baseline 前枚举同组配置，核对 prompt、
+  分辨率、帧数、步数、并发、请求数、seed、guidance、warmup、compile 模式及指标公式。
+  可比性分为 `strict apples-to-apples`、`workload-aligned only` 与 `smoke only`，只有第一种可归因框架性能差异。
+- 异常数字沿 config → runner → dataset → request → payload → server log 排查。
+  不得用放宽阈值、忽略首样本或追加等待掩盖配置未传递。trace 须与本轮请求、日志和资源释放记录对应。
+  计数为零时对应指标记为 unavailable。
 
 ### 旧 artifact 分类
 

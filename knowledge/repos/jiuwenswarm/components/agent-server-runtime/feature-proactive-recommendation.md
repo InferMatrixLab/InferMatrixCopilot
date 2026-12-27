@@ -1,7 +1,7 @@
 ---
-title: 主动推荐、频率限制与主 Agent 交付的职责、接口与配置
+title: "主动推荐、频率限制与主 Agent 交付的职责、接口与配置（历史基线 f0a69728）"
 created: '2026-10-01'
-updated: '2026-10-01'
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,11 +10,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/server/runtime/proactive_adapter.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/设置与频道升级迁移指南.md
 feature: "proactive-recommendation"
-entry_points: ["jiuwenswarm/agents/harness/common/recommendation/proactive_engine.py", "jiuwenswarm/server/runtime/proactive_adapter.py"]
-source_globs: ["jiuwenswarm/agents/harness/common/recommendation/proactive_engine.py", "jiuwenswarm/server/runtime/proactive_adapter.py", "jiuwenswarm/agents/harness/common/recommendation/calendar_source.py", "jiuwenswarm/agents/harness/common/recommendation/proactive_actions.py", "jiuwenswarm/agents/harness/common/recommendation/feedback_collector.py", "jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/agents/harness/common/recommendation/gradient_updater.py", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts", "jiuwenswarm/channels/web/frontend/src/components/ChatPanel/ProactiveRecommendationCard.tsx", "jiuwenswarm/agents/harness/common/recommendation/__init__.py", "jiuwenswarm/server/runtime/agent_adapter/interface.py", "jiuwenswarm/agents/harness/common/recommendation/proactive_prompts.py", "jiuwenswarm/agents/harness/common/recommendation/profile_extractor.py", "jiuwenswarm/agents/harness/common/recommendation/situation_report.py", "jiuwenswarm/channels/web/frontend/src/App.tsx"]
+entry_points: ["jiuwenswarm/server/management/proactive.py"]
+source_globs: ["jiuwenswarm/server/agent_ws_server.py", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts", "jiuwenswarm/agents/harness/common/recommendation/__init__.py", "jiuwenswarm/server/runtime/agent_adapter/interface.py", "jiuwenswarm/channels/web/frontend/src/App.tsx", "jiuwenswarm/server/management/proactive.py"]
 ---
 
 # 主动推荐、频率限制与主 Agent 交付的职责、接口与配置
+
+> `5d112867` 的核对入口为 [proactive.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/management/proactive.py)。本地入口为推荐管理接口。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页提供该能力的基本知识与验证入口，固定基线 `f0a69728c96b`。
 

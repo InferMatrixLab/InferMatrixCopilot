@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni 代码审查"
 created: 2026-07-10
-updated: 2026-09-02
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, review]
 sources: ["PR #5871", .claude/skills/review-pr/SKILL.md, .claude/skills/review-pr/references/process/design-contracts.md, .claude/skills/review-pr/references/process/general-checks.md, .claude/skills/review-pr/references/process/review-execution.md, .claude/skills/review-pr/references/process/review-routing.md]
@@ -33,3 +33,7 @@ review；这些自报结果不能冒充 review skill 的行为正确性证明。
 | 模型验证是否证明语义正确 | [model validation](guides/model-validation.md) |
 | Strict 审查的仓库专属检查单（按触发条件执行） | [strict review checklist](guides/strict-review-checklist.md) |
 | 维护或浏览本目录 | [guides index](guides/_index.md) |
+
+## 专项规则
+
+- [评审回复、后续动作与经验记录](rules-review-lessons.md)

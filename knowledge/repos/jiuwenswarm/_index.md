@@ -1,7 +1,7 @@
 ---
 title: "JiuwenSwarm 仓库经验入口"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
 sources: []
@@ -10,6 +10,8 @@ sources: []
 # JiuwenSwarm 仓库经验入口
 
 本页是 `openJiuwen-ai/jiuwenswarm`（JiuwenSwarm，原名 JiuwenClaw，v0.2.0 起改为现名）的知识入口。它按功能与代码 owner 连接架构、API、配置、设计取舍、关联功能、验证方法和审查规则。解释性知识引用固定版本的源码与文档；完整接口定义和当前行为仍以仓库自己的文档与源码为事实来源。
+
+`5d112867` 的发行名为 `workswarm`。先查当前架构和各组件的 Direct 入口。标有 `f0a69728` 的功能说明、深读与文件卡保留原版本的源码证据，不能证明新版本仍有相同行为。
 
 **什么时候查这里**
 

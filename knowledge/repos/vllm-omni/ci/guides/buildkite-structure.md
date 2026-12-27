@@ -1,10 +1,11 @@
 ---
 title: "Buildkite 管线结构"
 created: 2026-07-16
-updated: 2026-09-05
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, ci]
-sources: ["PR #6890", ".buildkite/cuda/pipeline.yml", ".buildkite/cuda/rebase-pipeline.yml", .buildkite/common/ci_mirror_hardwares.yml, .buildkite/cuda/test-ready.yml, .buildkite/cuda/test-nightly.yml, .buildkite/cuda/test-weekly.yml, "vllm-omni-rebase-agent@122a9468:agent/config.py", "vllm-omni-rebase-agent@122a9468:config.sh"]
+entry_points: [.buildkite/cuda/pipeline.yml, .buildkite/common/ci_mirror_hardwares.yml, .buildkite/cuda/test-nightly.yml, .buildkite/cuda/test-weekly.yml]
+sources: ["PR #6890", .buildkite/cuda/pipeline.yml, .buildkite/common/ci_mirror_hardwares.yml, .buildkite/cuda/test-ready.yml, .buildkite/cuda/test-nightly.yml, .buildkite/cuda/test-weekly.yml, "vllm-omni-rebase-agent@122a9468:agent/config.py", "vllm-omni-rebase-agent@122a9468:config.sh"]
 ---
 
 # Buildkite 管线结构
@@ -25,9 +26,9 @@ rebase-agent 配置快照（@122a9468），**属运营观测、可能漂移**，
 - 平台管线：`intel/pipeline-intel.yml`、`npu/pipeline-npu.yml`、
   `npu/pipeline-npu-a3.yml`；AMD 变体 `amd/test-amd-ready.yml`/
   `test-amd-merge.yml` +
-  `test-template-amd-omni.j2` + bootstrap 脚本；发布/对齐：
-- `release/release-pipeline.yml` 是发布管线；对齐管线现在是
-  `cuda/rebase-pipeline.yml`，分别上传 ready、merge 和 nightly 子管线。
+  `test-template-amd-omni.j2` + bootstrap 脚本；发布管线是 `release/release-pipeline.yml`。
+- 在 `a42ea47c`，CUDA 从 `cuda/pipeline.yml` 调用 `common/scripts/upload_pipeline.py`
+  处理 `cuda/bootstrap-upload-steps.yml`。旧对齐专用 YAML 已不在此版本。
 - 测试树按 owner/feature 归档：原 `tests/ar_diffusion/` 归入
   `tests/diffusion/ar_diffusion/`，full-duplex、custom pipeline、RLHF 和 ComfyUI
   归入 `tests/e2e/features/<feature>/`；新增 component 测试放在对应

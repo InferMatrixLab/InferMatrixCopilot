@@ -1,8 +1,8 @@
-# Direct-mode owner routing for jiuwenswarm, written by kb init (pin f0a69728c96b).
+# Direct owner scopes checked against openJiuwen-ai/jiuwenswarm at 5d112867.
 schema_version: 1
 owners:
 - owner: gateway-channels
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/gateway-channels/_index.md
   signals:
   - gateway
   - 网关
@@ -18,10 +18,36 @@ owners:
   - 小艺
   - /join
   - HITT
+  - cli
+  - chat
+  - 命令行
+  - CLI 频道
+  - gateway client
+  - websocket
+  - tui
+  - renderer
+  - jsonl
+  - spinner
+  - SIGINT
+  - 受信目录
+  - process_cli
+  - process cli
+  - CLI
+  - REPL
+  - slash command
+  - 斜杠命令
+  - one-shot
+  - machine mode
   scope_prefixes:
   - jiuwenswarm/gateway/
+  - jiuwenswarm/channels/desktop/gateway_entry.py
+  - jiuwenswarm/server/runtime/gateway_adapter/
+  - jiuwenswarm/server/handlers/gateway_adapter_http.py
+  - jiuwenswarm/channels/web/frontend/src/features/settings/modules/channels/
+  - jiuwenswarm/channels/cli/
+  - jiuwenswarm/channels/process_cli/
 - owner: protocols
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/protocols/_index.md
   signals:
   - E2A
   - E2AEnvelope
@@ -35,11 +61,12 @@ owners:
   - 协议
   scope_prefixes:
   - jiuwenswarm/common/e2a/
-  - jiuwenswarm/gateway/channel_manager/protocol/
   - scripts/run_gateway_acp.sh
   - scripts/run_gateway_acp.cmd
+  - tests/unit_tests/e2a/
+  - jiuwenswarm/acp/provider.py
 - owner: a2ui
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/a2ui/_index.md
   signals:
   - A2UI
   - a2ui
@@ -54,7 +81,7 @@ owners:
   - tests/unit_tests/a2ui/
   - tests/system_tests/test_a2ui_system_flow.py
 - owner: agent-server-runtime
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/agent-server-runtime/_index.md
   signals:
   - AgentServer
   - agentserver
@@ -68,7 +95,7 @@ owners:
   scope_prefixes:
   - jiuwenswarm/server/
 - owner: agents-team
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/agents-team/_index.md
   signals:
   - team
   - swarm
@@ -86,7 +113,7 @@ owners:
   scope_prefixes:
   - jiuwenswarm/agents/
 - owner: auto-harness
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/auto-harness/_index.md
   signals:
   - auto-harness
   - auto harness
@@ -100,8 +127,9 @@ owners:
   - issue fix
   scope_prefixes:
   - docs/zh/AutoHarness.md
+  - jiuwenswarm/agents/harness/common/auto_harness/
 - owner: web-frontend
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/web-frontend/_index.md
   signals:
   - web
   - frontend
@@ -114,7 +142,7 @@ owners:
   scope_prefixes:
   - jiuwenswarm/channels/web/
 - owner: config-resources
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/config-resources/_index.md
   signals:
   - config
   - 配置
@@ -128,7 +156,7 @@ owners:
   scope_prefixes:
   - jiuwenswarm/resources/
 - owner: subpackages
-  path: repos/jiuwenswarm/architecture.md
+  path: repos/jiuwenswarm/components/subpackages/_index.md
   signals:
   - jiuwenbox
   - sdk
@@ -237,32 +265,6 @@ owners:
   - jiuwenswarm/start_services.py
   - jiuwenswarm/channels/desktop/
   - jiuwenswarm/instance_manager/
-- owner: gateway-channels-2
-  path: repos/jiuwenswarm/components/gateway-channels/_index.md
-  signals:
-  - cli
-  - chat
-  - 命令行
-  - CLI 频道
-  - gateway client
-  - websocket
-  - tui
-  - renderer
-  - jsonl
-  - spinner
-  - SIGINT
-  - 受信目录
-  - process_cli
-  - process cli
-  - CLI
-  - REPL
-  - slash command
-  - 斜杠命令
-  - one-shot
-  - machine mode
-  scope_prefixes:
-  - jiuwenswarm/channels/cli/
-  - jiuwenswarm/channels/process_cli/
 - owner: common-core
   path: repos/jiuwenswarm/components/common-core/_index.md
   signals:
@@ -289,14 +291,12 @@ owners:
   scope_prefixes:
   - jiuwenswarm/common/_build_config.py
   - jiuwenswarm/common/chat_final.py
-  - jiuwenswarm/common/cleanup.py
   - jiuwenswarm/common/client/
   - jiuwenswarm/common/coding_memory_paths.py
   - jiuwenswarm/common/config.py
   - jiuwenswarm/common/context_keys.py
   - jiuwenswarm/common/context_window.py
   - jiuwenswarm/common/cron_session.py
-  - jiuwenswarm/common/cron_team_completion.py
   - jiuwenswarm/common/debug_dump.py
   - jiuwenswarm/common/external_cli_catalog.py
   - jiuwenswarm/common/external_cli_runtime.py
@@ -306,25 +306,20 @@ owners:
   - jiuwenswarm/common/log_preview.py
   - jiuwenswarm/common/mcp_config.py
   - jiuwenswarm/common/media_capability_config.py
-  - jiuwenswarm/common/mode_matrix.py
   - jiuwenswarm/common/model_catalog.py
   - jiuwenswarm/common/model_config_validation.py
   - jiuwenswarm/common/model_errors.py
   - jiuwenswarm/common/model_migration.py
-  - jiuwenswarm/common/model_selection.py
-  - jiuwenswarm/common/model_vendor_registry.py
   - jiuwenswarm/common/openrouter_attribution.py
   - jiuwenswarm/common/permission_tools.py
   - jiuwenswarm/common/playwright_mcp_runtime.py
   - jiuwenswarm/common/process_supervision.py
   - jiuwenswarm/common/projectless_workspace.py
-  - jiuwenswarm/common/protocol_ids.py
   - jiuwenswarm/common/reasoning_config.py
   - jiuwenswarm/common/reasoning_injector.py
   - jiuwenswarm/common/runtime_log_filter.py
   - jiuwenswarm/common/runtime_workspace.py
   - jiuwenswarm/common/security/
-  - jiuwenswarm/common/session_message.py
   - jiuwenswarm/common/stage_timer.py
   - jiuwenswarm/common/startup_diagnostics.py
   - jiuwenswarm/common/task_loop_config.py
@@ -338,9 +333,6 @@ owners:
   - jiuwenswarm/common/utils.py
   - jiuwenswarm/common/version.py
   - jiuwenswarm/common/version_source.py
-  - jiuwenswarm/common/work_mode.py
-  - jiuwenswarm/common/ws_diagnostics.py
-  - jiuwenswarm/common/ws_limits.py
   - jiuwenswarm/common/acp/
   - jiuwenswarm/common/config_panel/
   - jiuwenswarm/common/schema/
@@ -385,21 +377,11 @@ owners:
   - agent manager
   - stale cleanup
   scope_prefixes:
-  - jiuwenswarm/extensions/agent_client/
-  - jiuwenswarm/extensions/application_host.py
-  - jiuwenswarm/extensions/callback_compat.py
-  - jiuwenswarm/extensions/clawee.py
-  - jiuwenswarm/extensions/hook_event.py
-  - jiuwenswarm/extensions/hooks_context.py
-  - jiuwenswarm/extensions/loader.py
-  - jiuwenswarm/extensions/manager.py
-  - jiuwenswarm/extensions/registry.py
   - jiuwenswarm/extensions/sdk/
-  - jiuwenswarm/extensions/types.py
-  - jiuwenswarm/extensions/yuanrong_frontend_client.py
   - jiuwenswarm/extensions/agentos/
   - jiuwenswarm/extensions/video_duplex/
   - jiuwenswarm/extensions/__init__.py
+  - jiuwenswarm/extensions_v2/
 - owner: observability
   path: repos/jiuwenswarm/components/observability/_index.md
   signals:
@@ -502,17 +484,7 @@ owners:
   - 失败归因
   - skill packs
   scope_prefixes:
-  - jiuwenswarm/symphony/adapter.py
-  - jiuwenswarm/symphony/build.py
-  - jiuwenswarm/symphony/config.py
-  - jiuwenswarm/symphony/experience.py
-  - jiuwenswarm/symphony/graph_state.py
-  - jiuwenswarm/symphony/graph_storage.py
-  - jiuwenswarm/symphony/llm.py
-  - jiuwenswarm/symphony/service.py
-  - jiuwenswarm/symphony/skill_retrieval/
-  - jiuwenswarm/symphony/evolution/
-  - jiuwenswarm/symphony/shared/
+  - jiuwenswarm/runtime/symphony/
 - owner: browser-client
   path: repos/jiuwenswarm/components/browser-client/_index.md
   signals:

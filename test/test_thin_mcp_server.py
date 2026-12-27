@@ -301,7 +301,7 @@ def test_direct_entrypoints_do_not_resolve_repo(monkeypatch):
     )
 
 
-def test_direct_routes_title_body_before_changed_files(monkeypatch):
+def test_direct_routes_exact_model_folder_alongside_description(monkeypatch):
     mcp, _core = _fake_mcp(monkeypatch)
     review = mcp.tools["review"](
         target="https://github.com/vllm-project/vllm-omni/pull/4762",
@@ -319,20 +319,16 @@ def test_direct_routes_title_body_before_changed_files(monkeypatch):
         ],
     )
 
-    assert review["routing"]["status"] == "ready"
-    assert review["routing"]["changed_files_role"] == "scope_validation_only"
+    assert review["routing"]["status"] == "scope_fallback"
+    assert review["routing"]["changed_files_role"] == "selected_fallback_routes"
     assert [route["owner"] for route in review["knowledge_routes"]] == [
-        "configuration",
-        "serving",
+        "model:qwen-omni", "configuration", "serving",
     ]
     assert review["knowledge_entry"] == review["knowledge_routes"][0]["path"]
     assert all(
         Path(route["path"]).is_file()
         for route in review["knowledge_routes"]
     )
-    # read_required tracks whether the embedded map is COMPLETE, not merely present:
-    # the serving section exceeds the 3500 cap, so its map is clipped and the host is
-    # told to open the page (with a budgeted read) instead of trusting a partial map.
     for route in review["knowledge_routes"]:
         assert "## Direct" in route["quick_map"]
         assert len(route["quick_map"]) <= 3500
@@ -347,9 +343,8 @@ def test_direct_routes_title_body_before_changed_files(monkeypatch):
     }
     assert scope["model-executor"]["selected_from_description"] is False
     assert review["execution_budget"]["profile"] == "code"
-    # was 0 unconditionally; the budget now grants exactly one read per route whose
-    # map is not fully deliverable, so it cannot contradict read_required
-    assert review["execution_budget"]["knowledge_file_reads"] == 2 + len(review["navigation_policy"]["related_document_read_paths"])
+    assert all(not r["read_required"] for r in review["knowledge_routes"])
+    assert review["execution_budget"]["knowledge_file_reads"] == 1 + len(review["navigation_policy"]["related_document_read_paths"])
 
 
 def test_direct_ranks_diffusion_owner_for_scheduler_managed_kv_pr(monkeypatch):
@@ -441,7 +436,7 @@ def test_direct_serving_quick_map_covers_request_and_lifecycle(monkeypatch):
         ],
     )
     owners = [route["owner"] for route in lifecycle_review["knowledge_routes"]]
-    assert owners == ["serving"]
+    assert owners == ["serving", "distributed", "model-executor"]
     assert "SERV-5a" in lifecycle_review["knowledge_routes"][0]["quick_map"]
 
 
@@ -846,13 +841,6 @@ def test_every_routed_page_yields_a_quick_map():
                 (root / table["models"]["dir"]).glob(f"*/{table['models']['page']}"))]
     assert pages, "no routed pages found — the enumeration itself is broken"
 
-    # Pages whose Direct section exceeds the 3500-char cap. They still behave
-    # correctly (status=truncated -> read_required, budget grants the read), but a
-    # shipped page that ALWAYS forces a file read defeats the point of an embedded
-    # map, so this is recorded debt that must not grow. Fix by trimming the section,
-    # not by widening the list or the cap.
-    known_truncated = {"components/serving/rules.md"}
-
     broken, newly_truncated = [], []
     for page in pages:
         if not Path(page).is_file():
@@ -861,8 +849,7 @@ def test_every_routed_page_yields_a_quick_map():
         text, status = _direct_quick_map(page)
         if status == "unavailable" or not text.strip():
             broken.append(f"{page}: {status}")
-        elif status == "truncated" and not any(
-                Path(page).as_posix().endswith(k) for k in known_truncated):
+        elif status == "truncated":
             newly_truncated.append(page)
     assert not broken, (
         "routed pages with no deliverable Direct quick map — the host receives an "
@@ -993,7 +980,7 @@ def test_precap_match_dropped_by_the_cap_still_triggers_fallback():
 def test_unavailable_quick_map_wires_through_review_end_to_end(monkeypatch, tmp_path):
     """The helper-level budget test does not prove the count reaches the response."""
     mcp, _core = _fake_mcp(monkeypatch)
-    from infermatrix_copilot import thin_mcp_server as tms
+    from infermatrix_copilot import direct_routing as tms
 
     real = tms._direct_route
 

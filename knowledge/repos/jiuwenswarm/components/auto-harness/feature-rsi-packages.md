@@ -1,7 +1,7 @@
 ---
-title: Harness Package 与热激活 的职责、接口与配置
+title: "Harness Package 与热激活 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,10 +10,12 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/AutoHarness.md
 feature: "rsi-packages"
 entry_points: ["jiuwenswarm/agents/harness/common/rsi/harness_activation.py"]
-source_globs: ["jiuwenswarm/agents/harness/common/rsi/harness_activation.py", "jiuwenswarm/agents/harness/common/rsi/*", "jiuwenswarm/agents/harness/common/auto_harness/service.py", "jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py", "jiuwenswarm/agents/harness/common/rsi/plugin_catalog.py", "jiuwenswarm/channels/web/frontend/src/features/rsi/rsiApi.ts"]
+source_globs: ["jiuwenswarm/agents/harness/common/rsi/harness_activation.py", "jiuwenswarm/agents/harness/common/rsi/*", "jiuwenswarm/agents/harness/common/auto_harness/service.py", "jiuwenswarm/agents/harness/common/rsi/plugin_catalog.py", "jiuwenswarm/channels/web/frontend/src/features/rsi/rsiApi.ts"]
 ---
 
 # Harness Package 与热激活 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [harness_activation.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/agents/harness/common/rsi/harness_activation.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

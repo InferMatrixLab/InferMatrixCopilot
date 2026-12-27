@@ -1,10 +1,10 @@
 ---
 title: "Diffusion 指标证据规则"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-12-27
 type: rule
 tags: [vllm-omni, components, diffusion]
-sources: ["Issue #5811", "PR #4755", "PR #6150", vllm_omni/diffusion/outputs.py, vllm_omni/diffusion/sched/diffusion_scheduler.py, vllm_omni/metrics/prometheus.py]
+sources: ["Issue #5811", "PR #4755", "PR #6150", vllm_omni/diffusion/data.py, vllm_omni/diffusion/sched/base_scheduler.py, vllm_omni/metrics/prometheus.py]
 confidence: high
 ---
 

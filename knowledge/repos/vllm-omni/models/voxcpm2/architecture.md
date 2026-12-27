@@ -1,10 +1,11 @@
 ---
 title: "VoxCPM2 架构"
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models]
-sources: [vllm_omni/model_executor/models/voxcpm2/voxcpm2_talker.py, vllm_omni/model_executor/models/voxcpm2/scheduler.py, vllm_omni/model_executor/models/voxcpm2/runtime_config.py, vllm_omni/transformers_utils/configs/voxcpm2.py]
+entry_points: [vllm_omni/model_executor/models/voxcpm2/voxcpm2_talker.py, vllm_omni/model_executor/models/voxcpm2/pipeline.py, vllm_omni/model_executor/models/voxcpm2/runtime_config.py, vllm_omni/transformers_utils/configs/voxcpm2.py]
+sources: [vllm_omni/model_executor/models/voxcpm2/voxcpm2_talker.py, vllm_omni/model_executor/models/voxcpm2/pipeline.py, vllm_omni/model_executor/models/voxcpm2/runtime_config.py, vllm_omni/transformers_utils/configs/voxcpm2.py]
 ---
 
 # VoxCPM2 架构

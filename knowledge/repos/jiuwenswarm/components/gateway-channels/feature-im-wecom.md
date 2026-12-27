@@ -1,7 +1,7 @@
 ---
-title: 企业微信 频道 的职责、接口与配置
+title: "企业微信 频道 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -9,11 +9,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/国内频道.md
 feature: "im-wecom"
-entry_points: ["jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py"]
-source_globs: ["jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_connect.py", "jiuwenswarm/gateway/channel_manager/im_platforms/wecom/*", "jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_file_service.py", "jiuwenswarm/gateway/channel_manager/im_platforms/wecom/wecom_im_adapter.py"]
+entry_points: ["jiuwenswarm/server/heartbeat_push.py"]
+source_globs: ["jiuwenswarm/server/heartbeat_push.py"]
 ---
 
 # 企业微信 频道 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [heartbeat_push.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/heartbeat_push.py)。本地仅据此核对企业微信的推送频道标识。传输行为另查外部 Gateway。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

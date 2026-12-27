@@ -3,35 +3,99 @@
 #
 # owners: the PR's title/body is matched against `signals` (word-bounded, case-
 #   and separator-insensitive) to pick owner pages; `scope_prefixes` report which
-#   owners the changed files touch, and select them only as a last resort.
-# models: every <dir>/<page> under `dir` is a model route matched by name.
+#   owners the changed files touch, and fill unused route slots from file evidence.
+# models: every <dir>/<page> under `dir` is a model route matched by name, reviewed alias or model folder.
 # Order of `owners` is the tie-break order and must stay stable.
 schema_version: 1
 owners:
   - owner: configuration
     path: repos/vllm-omni/components/configuration/rules.md
-    signals: [config, configuration, yaml, registry, deploy, pipeline, override, default, cli flag, topology]
-    scope_prefixes: [vllm_omni/config/, vllm_omni/deploy/]
+    signals: [config, configuration, yaml, registry, deploy, pipeline, override, default, cli flag, topology, dots.tts, dynin-omni]
+    scope_prefixes:
+      - vllm_omni/config/
+      - vllm_omni/deploy/
+      - vllm_omni/env_override.py
+      - vllm_omni/version.py
   - owner: serving
     path: repos/vllm-omni/components/serving/rules.md
-    signals: [serving, server, endpoint, openai, request, response, http, chat completion, completion endpoint, speech api, sse, websocket, sleep, wake, partial wake, engine lifecycle, idempotency, ack]
-    scope_prefixes: [vllm_omni/entrypoints/openai/, vllm_omni/entrypoints/api_server.py, vllm_omni/entrypoints/async_omni.py]
+    signals: [serving, server, endpoint, openai, request, response, http, chat completion, completion endpoint, speech api, sse, websocket, sleep, wake, partial wake, engine lifecycle, idempotency, ack, watermarking, watermarker, 水印, duplex, realtime, orchestrator]
+    scope_prefixes:
+      - vllm_omni/entrypoints/
+      - vllm_omni/engine/
+      - vllm_omni/watermarking/
+      - vllm_omni/clients/
+      - vllm_omni/protocol/
+      - vllm_omni/reasoning/
+      - vllm_omni/errors.py
+      - vllm_omni/logger.py
+      - vllm_omni/tracing.py
+      - vllm_omni/metrics/
+      - vllm_omni/profiler/
   - owner: model-executor
     path: repos/vllm-omni/components/model-executor/rules.md
     signals: [model executor, loader, checkpoint, tokenizer, processor, stage input, stage handoff, runtime info, runtime_info, batch, sampling]
-    scope_prefixes: [vllm_omni/model_executor/, vllm_omni/inputs/]
+    scope_prefixes:
+      - vllm_omni/model_executor/
+      - vllm_omni/inputs/
+      - vllm_omni/outputs/
+      - vllm_omni/worker/
+      - vllm_omni/model_extras/
+      - vllm_omni/platforms/
+      - vllm_omni/sample/
+      - vllm_omni/attention/
+      - vllm_omni/utils/
+      - vllm_omni/quantization/
+      - vllm_omni/tokenizers/
+      - vllm_omni/transformers_utils/
+      - vllm_omni/lora/
+      - vllm_omni/plugins/
+      - vllm_omni/cudagraph/
+      - vllm_omni/experimental/
+      - vllm_omni/__init__.py
+      - vllm_omni/patch.py
+      - vllm_omni/request.py
+      - vllm_omni/data_entry_keys.py
   - owner: diffusion
     path: repos/vllm-omni/components/diffusion/rules.md
     signals: [diffusion, image generation, text to image, image to image, lora, vae, dit, ulysses, cache dit]
-    scope_prefixes: [vllm_omni/diffusion/, vllm_omni/model_executor/models/diffusers/]
+    scope_prefixes:
+      - vllm_omni/diffusion/
+      - vllm_omni/model_executor/models/diffusers/
   - owner: distributed
-    path: repos/vllm-omni/components/distributed/_index.md
-    signals: [distributed, tensor parallel, data parallel, replica, collective, rpc]
-    scope_prefixes: [vllm_omni/distributed/, vllm_omni/worker/, vllm_omni/entrypoints/async_omni.py]
+    path: repos/vllm-omni/components/distributed/rules.md
+    signals: [distributed, tensor parallel, data parallel, replica, collective, rpc, NixlConnector, MooncakeTransferEngineConnector]
+    scope_prefixes:
+      - vllm_omni/distributed/
+      - vllm_omni/worker/omni_connector
+      - vllm_omni/worker/mooncake_capture.py
+      - vllm_omni/worker/omni_data_plane.py
+      - vllm_omni/entrypoints/async_omni.py
   - owner: scheduler
     path: repos/vllm-omni/components/scheduler/rules.md
     signals: [scheduler, scheduling, prefix cache, token budget, queue, side stream]
-    scope_prefixes: [vllm_omni/core/sched/]
+    scope_prefixes:
+      - vllm_omni/core/
+  - owner: host-weight-runtime
+    path: repos/vllm-omni/components/host-weight-runtime/rules.md
+    signals: [host weight runtime, host_weight_runtime]
+    scope_prefixes:
+      - vllm_omni/host_weight_runtime/
+  - owner: benchmark
+    path: repos/vllm-omni/benchmark/rules.md
+    signals: [Full-Duplex-Bench, Omni-DuplexEval]
+    scope_prefixes:
+      - vllm_omni/benchmarks/
+      - benchmarks/
+      - tests/dfx/perf/
 models:
   dir: repos/vllm-omni/models
   page: rules.md
+  path_prefixes: [vllm_omni/diffusion/models/, vllm_omni/model_executor/models/]
+  excluded: [dots-tts, dynin-omni]
+  aliases:
+    magi2: [MAGI-2]
+    ltx2: [LTX-2]
+    qwen-omni: [Qwen3-Omni, Qwen2.5-Omni]
+    minicpm-o-4-5: [MiniCPMo-4.5]
+    minimax-h3: [FastH3]
+    pi0: [π0]

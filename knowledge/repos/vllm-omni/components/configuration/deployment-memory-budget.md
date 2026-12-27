@@ -1,10 +1,11 @@
 ---
 title: "Deploy 配置与显存预算案例"
 created: 2026-07-16
-updated: 2026-07-29
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, components, config, ci]
-sources: ["claude-workflow-starter-private@296ea45", "SK-fix-missing-gpu-memory-utilization-diffusion-stage", "SK-fix-voxcpm2-l4-oom-after-rebase"]
+entry_points: [vllm_omni/deploy/voxcpm2.yaml]
+sources: ["claude-workflow-starter-private@296ea45", "SK-fix-missing-gpu-memory-utilization-diffusion-stage", "SK-fix-voxcpm2-l4-oom-after-rebase", "vllm_omni/deploy/voxcpm2.yaml", "tests/helpers/stage_config.py"]
 ---
 
 # Deploy 配置与显存预算案例
@@ -13,114 +14,30 @@ sources: ["claude-workflow-starter-private@296ea45", "SK-fix-missing-gpu-memory-
 [Configuration rules](rules.md) 的 `CONF-*` 规则。运营 runbook 仍以 rebase-agent
 仓库为准。
 
-## CONF-1a — 多 stage 共卡时 diffusion stage 必须显式设 gpu_memory_utilization
+## 多 stage 共卡的 Bagel 加载期 OOM
 
-skill 元数据：`fix-missing-gpu-memory-utilization-diffusion-stage`，
-modules=[input_output, model_config]，status=active，run_count=32，
-2026-06-16 创建 / 07-11 最后使用。
+历史案例中 `MergedColumnParallelLinear.create_weights` 分配失败。把同卡 stage 的最终预算逐项相加，
+可发现 stage 0 使用 45%，stage 1 继承当时缺省的 92%。当时通过给 stage 1 显式分配 50%
+使合计预算回到卡容量内。该比例只适用于当时的模型、设备和并发组合。
+现行门禁见 [CONF-1a](rules.md#conf-1a-多-stage-共卡时-diffusion-stage-必须显式设-gpu_memory_utilization)。
+核对 `tests/helpers/stage_config.py` 与最终展开结果，调整模板后重新生成验证。
+^[SK-fix-missing-gpu-memory-utilization-diffusion-stage]
 
-- 触发：多 stage 模型（如 Bagel）stage 共卡时分布式测试在模型加载期 CUDA OOM，
-  栈在 `MergedColumnParallelLinear.create_weights` 一类权重分配处
-  （`torch.OutOfMemoryError`）。
-- 诊断：检查 CI 配置是否给**所有** stage 都设了 `gpu_memory_utilization`——
-  stage 1（diffusion）缺省时按默认 0.92 计；stage 0 用 45% + stage 1 用 92% 同卡
-  合计 >100% 即 OOM。注意 diffusion stage 内部同时加载 diffusion 模型**和**一个
-  LLM（如 Qwen2MoT），仅权重就 ~27.5 GiB。核对点：`tests/.ci_generated/bagel.yaml`
-  与 `tests/helpers/stage_config.py` 的 `_CI_OVERLAYS["bagel"]`。
-- 修法：两处同时给 stage 1 加 `gpu_memory_utilization: 0.5`——
-  `_CI_OVERLAYS["bagel"]`（源模板）与 `tests/.ci_generated/bagel.yaml`
-  （重新生成或直接改），skill 原文示例：
+## VoxCPM2 在 L4 上的 decode 峰值
 
-  ```python
-  # In _CI_OVERLAYS["bagel"]:
-  {
-      "stage_id": 1,
-      "max_num_seqs": 1,
-      "gpu_memory_utilization": 0.5,  # ADD THIS
-  },
-  ```
+历史案例中 prefill 和图捕获成功，decode 静默 30–60 秒后进程被杀。
+先核实容器 OOM 记录，再对比权重加载、free VRAM、缓存上限和 decode 分配。
+CFM、VAE、LocDiT 可以使用 KV 记账之外的显存。当前 `vllm_omni/deploy/voxcpm2.yaml`
+显式设置 `kv_cache_memory_bytes: 6442450944`（6 GiB）。该值生效时，反复调低
+`gpu_memory_utilization` 不会缩小指定的 KV 上限。并发或上下文变动后按 [CONF-2a](rules.md)
+重新评估，逐项测量并发、批量 VAE 或缓存容量对吞吐的影响。
+^[SK-fix-voxcpm2-l4-oom-after-rebase]
 
-  ```yaml
-  # In generated YAML:
-  - stage_id: 1
-    max_num_seqs: 1
-    gpu_memory_utilization: 0.5  # ADD THIS
-  ```
-0.5 的依据：L20X 总显存 ~140 GiB；stage 0 的 45% ≈ 63 GiB；
-  stage 1 权重 ~27.5 GiB；50% ≈ 70 GiB 在权重基线之上留足余量，且对任何 GPU 都给
-  stage 0 留出空间。
-- 验证：`python -m pytest
-  tests/distributed/omni_connectors/test_bagel_shared_memory_connector.py -x -q
-  --no-header`。^[SK-fix-missing-gpu-memory-utilization-diffusion-stage]
+## 配置争议先找字段的实际消费者
 
-## CONF-2a — 小显存机型对 KV 外分配模型 pin kv_cache_memory_bytes，不搞比例棘轮
-
-skill 元数据：`fix-voxcpm2-l4-oom-after-rebase`（canonical），
-modules=[worker_runner]，status=active，run_count=30，2026-06-07 创建 / 07-11 最后使用。
-
-- 触发：`test_voxcpm2_*` 在 L4（24GB）exit -1（信号杀/Docker OOM，**无** Python
-  栈）；日志可见 `CUDA Graph captured for scaffold (batch_size=N)`、prefill 全部完成，
-  随后 decode 期 30–60s 静默，最后 `Received cancellation signal, interrupting`。
-- 机制：VoxCPM2 的 diffusion 侧路径（CFM solver、batched VAE decode、LocDiT）在
-  decode 期在 vLLM KV-cache 记账**之外**分配显存。
-- 现行修复状态（动手前先读）：`vllm_omni/deploy/voxcpm2.yaml` 直接 pin KV cache：
-  `kv_cache_memory_bytes: 6442450944`（6 GiB，按 max_num_seqs(2)×max_model_len(4096)
-  恰好配足（right-sized），其余显存留给 diffusion 侧路径；任何卡峰值 ~13 GiB）+ `max_num_seqs: 2`、
-  `gpu_memory_utilization: 0.70`、`vae_decode_every: 1`、`enforce_eager: true`、
-  prefix caching 关。这**取代**了 2026-06-04..06-09 间每次 rebase 递减
-  `gpu_memory_utilization`（0.90→0.85→0.80→0.75→0.70→0.65 及回调）的棘轮——pin 了
-  `kv_cache_memory_bytes` 后该比例不再控制 KV 大小，再减没有意义。
-- 若 pin 后仍 OOM（按序）：1) 确认 YAML 里 `kv_cache_memory_bytes` 没被 rebase 冲突
-  丢掉，丢了先恢复；2) 对比上次通过 run 的
-  `Model loading took N GiB` 与 free-VRAM 行
-  （`rebase_logs/runs/<prev>/tests/00_tts_voxcpm2_test.log`），判断 vLLM bump 是否抬高
-  了权重/激活基线；3) diffusion 侧路径确实变大时的杠杆（按序）：`max_num_seqs`
-  2→1、关 `enable_batched_vae_decode`、降 `kv_cache_memory_bytes`——每项都换吞吐，
-  实测记录进 debug memory 而不是猜；4) 查历史
-  `search_debug_memory(keyword="voxcpm2_l4_oom")`。
-- 禁止：再"顺手减 0.05"`gpu_memory_utilization`——该棘轮跑了 5+ 轮没修根因，
-  已被 KV pin 取代。^[SK-fix-voxcpm2-l4-oom-after-rebase]
-
-## CONF-3a — 争议以展开后的最终配置为准
-
-- 触发：CLI、deploy YAML、`base_config` overlay、platform 覆盖、per-stage override
-  或 `engine_extras` 各层说法不一致。
-- 强制：以 `resolve_deploy_yaml → load_deploy_config → merge_pipeline_deploy →
-  build_stage_runtime_overrides` 展开后的**最终逐 stage 配置**为唯一事实，逐字段
-  打印核对（工作法见 [配置审计](config-audit-plain-language.md)）；
-  合并语义见 [architecture](architecture.md)。
-- 禁止：拿某一层 YAML 原文当生效值；用默认值脑补缺失字段（`gpu_memory_utilization`
-  缺省=0.9、`async_chunk` 缺省=true 这类默认正是事故来源）。
-
-## CONF-4a — composable strategy 只暴露已经接通的 axis
-
-- 触发：新增 composable parallel strategy、axis、routing/LB policy 或 stage override。
-- 强制：schema 明确区分 wired 与 reserved；translator 对 unsupported/reserved 值显式
-  失败。routing 与 load-balancing policy 只能有一个 owner，不能同时由 strategy 和 CLI
-  冲突配置。
-- 禁止：接受但静默忽略 axis；关键 strategy/deploy 文件缺失时 conditional skip；以
-  可漂移的 stage index 作为长期 identity。
-- 验收：每个公开 axis 都有 spec → translator → final stage config 的正向测试和不支持
-  值的 fail-fast 测试；stage 使用必填、可读的稳定名称。 ^[PR #4281]
-
-## CONF-4b — 标准与 headless 启动必须解析出同一拓扑
-
-- 触发：CLI、headless serve、offline entrypoint 或 engine factory 新增/转发配置字段。
-- 强制：同一命令语义在所有入口转发相同 override，并比较展开后的逐 stage 配置。
-- 禁止：只测 parser 输出，未证明值到达 engine/config consumer。
-- 验收：标准与 headless 路径对同一 stage override 生成等价 topology；缺字段时测试直接
-  失败，不允许用 skip 隐藏路径漂移。 ^[PR #4281]
-
-## CONF-5a — 冻结 topology 只保留一份，部署开关决定 wiring
-
-- 触发：同一模型的 sync/async processor、普通/async chunk 或部署加速出现多份近似
-  pipeline/stage YAML。
-- 强制：相同冻结拓扑共用一份 pipeline config，同时声明可选 processor；由 deploy flag
-  决定 wiring。模型 package `__init__` 保持轻量，FP8 等部署加速留在 deploy 层。
-- 禁止：为一个 runtime flag 复制整套 topology；把无关 payload bug 或平台 cleanup
-  混入 config migration。
-- 验收：两种 wiring 都从同一 topology 展开，配置 diff 只包含预期 deploy 字段；同卡
-  多 stage 的 `gpu_memory_utilization` 总预算在最终配置中不超过可用容量。 ^[PR #5031]
+- 最终逐 stage 配置与 API 顶层 `speech_cache` 的读取边界见 [CONF-3a](rules.md) 和[配置审计](config-audit-plain-language.md)。
+- 并行轴是否接线、标准与 headless 入口的等价性见 [CONF-4a、CONF-4b](rules-parallel-topology.md)。
+- 冻结拓扑与部署开关的分工见 [CONF-5a](rules-topology-profiles.md)。
 
 ## 相关
 

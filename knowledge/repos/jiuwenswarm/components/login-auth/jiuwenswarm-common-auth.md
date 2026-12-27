@@ -1,7 +1,7 @@
 ---
-title: "华为账号登录与免费模型凭据（common/auth）"
+title: "华为账号登录与免费模型凭据（common/auth）（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -14,6 +14,8 @@ sources:
 ---
 
 # 华为账号登录与免费模型凭据（common/auth）
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 负责华为账号 Account Kit 登录（OAuth2 授权码 + PKCE）、登录会话的加密落盘与 token 续期，并在登录后通过 APIG 通道发现免费模型、查询积分。Gateway 转发请求时附上用户的 id_token。AgentServer 的模型配置里只存 `jiuwen-login:<ref>` 占位句柄，请求发出前才换成真 token。
 

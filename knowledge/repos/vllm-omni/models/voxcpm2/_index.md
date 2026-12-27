@@ -1,10 +1,10 @@
 ---
 title: "VoxCPM2（单 stage AR + 模型内扩散侧路,48 kHz）"
 created: 2026-07-21
-updated: 2026-10-06
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models]
-sources: [vllm_omni/model_executor/models/voxcpm2/, vllm_omni/deploy/voxcpm2.yaml, vllm_omni/worker/gpu_ar_model_runner.py]
+sources: [vllm_omni/model_executor/models/voxcpm2/, vllm_omni/deploy/voxcpm2.yaml, vllm_omni/worker/omni_ar_model_runner.py]
 ---
 
 # VoxCPM2
@@ -31,8 +31,7 @@ sources: [vllm_omni/model_executor/models/voxcpm2/, vllm_omni/deploy/voxcpm2.yam
   `VoxCPM2Config`;`config_factory.py` 处理其单数 `architecture` 键。
 - 依赖共享模块：AR runner 的
   `get_runner_assisted_full_attention_metadata_request` 钩子
-  （`gpu_ar_model_runner.py`,NPU runner 有镜像）、`utils/speaker_cache`
-  （`_validate_voxcpm2_profile`）、
+  （`worker/omni_model_runner.py`、`worker/runner_assisted_metadata.py`）、
   [Config 组件](../../components/configuration/architecture.md)。
 - serving 入口：`entrypoints/openai/tts_adapters/voxcpm2.py`
   （`VoxCPM2Adapter`,stage key `latent_generator`;声音校验:零样本 +

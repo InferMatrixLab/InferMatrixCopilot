@@ -1,13 +1,22 @@
 ---
 title: "config-resources"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: index
 tags: [jiuwenswarm]
-sources: []
+sources: [openJiuwen-ai/jiuwenswarm@5d112867e347d43ac5415e09e12031944790eb8b:jiuwenswarm/resources/config.yaml]
 ---
 
 # config-resources
+
+## 代码快速入口（Direct）
+
+`5d112867` · 从 `jiuwenswarm/resources/config.yaml`、`jiuwenswarm/init_workspace.py` 追踪默认值与安装，再查 `jiuwenswarm/common/config.py` 和 `common/paths.py` 的运行值、实例及租户路径。样板配置不保证运行时已启用。
+
+## 专题与历史证据
+
+带原始版本的功能深读和文件卡只适用于所标基线。优先按上述入口核对当前代码。
+
 
 理解本 owner 的源码职责、接口和集成边界时查这里。源码接口记录是静态契约；功能语义、配置和取舍沿功能页查证。通用审查方法不放在这里。
 - [advanced-daily-report-analyzers](advanced-daily-report-analyzers/_index.md)

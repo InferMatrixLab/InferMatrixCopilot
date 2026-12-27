@@ -1,10 +1,10 @@
 ---
 title: "官方设计文档地图（docs/design/**）"
 created: 2026-07-16
-updated: 2026-09-04
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, docs]
-sources: ["PR #5139", "PR #5833", "PR #5839", "PR #5914", "PR #5958", "PR #6045", docs/features/README.md, docs/user_guide/diffusion/startup_and_loading.md, docs/user_guide/diffusion_features.md, .github/CODEOWNERS, docs/.nav.yml, docs/design/index.md, docs/design/module/, docs/design/module/archive/README.md, docs/design/ar_diffusion_pipeline_capability.md, docs/design/architecture_overview.md, docs/design/feature/diffusion_continuous_batching.md, docs/design/feature/distributed_layerwise_offload.md, docs/design/feature/omni_async_output_materialization.md, docs/design/feature/quantization.md, docs/user_guide/diffusion/execution_modes.md]
+sources: ["PR #5139", "PR #5833", "PR #5839", "PR #5914", "PR #5958", "PR #6045", docs/features/README.md, docs/user_guide/diffusion/startup_and_loading.md, docs/user_guide/diffusion_features.md, .github/CODEOWNERS, docs/.nav.yml, docs/design/index.md, docs/design/module/, docs/design/module/archive/README.md, docs/design/ar_diffusion_pipeline_capability.md, docs/design/architecture_overview.md, docs/design/feature/diffusion_continuous_batching.md, docs/design/feature/offloader/distributed_layerwise_offload.md, docs/design/feature/omni_async_output_materialization.md, docs/design/feature/quantization.md, docs/user_guide/diffusion/execution_modes.md]
 ---
 
 # 官方设计文档地图（docs/design/**）
@@ -42,7 +42,7 @@ PR 只报告 strict MkDocs build（仍有既存 navigation/link warnings）与 d
 测试；代表模型的 batching/attention/parallelism/quantization 表须回各 live owner 验证。^[PR #5914]
 
 Feature user guide、design contract、recipe 与 support claim 的分层和 nav 验收见
-[DOCGEN-1c](generation-and-support-rules.md#docgen-1c-feature-taxonomy-只拥有可发现性不生成-support-事实)。^[PR #6045]
+[DOCGEN-1c](rules-generation-and-support.md#docgen-1c-feature-taxonomy-只拥有可发现性不生成-support-事实)。^[PR #6045]
 
 | 官方文档 | 一句话 | 知识树 owner |
 |---|---|---|

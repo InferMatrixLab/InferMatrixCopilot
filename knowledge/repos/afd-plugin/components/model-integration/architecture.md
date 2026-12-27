@@ -1,10 +1,11 @@
 ---
 title: "AFD model integration 架构"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: architecture
 tags: [afd-plugin, components, model-integration, model-executor]
 sources:
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:docs/design/module/model_integration.md"
   - "afd-plugin@a432692:afd_plugin/model_executor/**"
   - "afd-plugin@a432692:afd_plugin/__init__.py"
   - "afd-plugin@a432692:docs/design/module/model_integration.md"
@@ -12,6 +13,10 @@ confidence: medium
 ---
 
 # AFD model integration 架构
+
+## 代码快速入口（Direct）
+
+`fa25b81a` · 从 `afd_plugin/model_executor/` 和 `docs/design/module/model_integration.md` 追踪架构别名、Attention 与 FFN 的加载边界、gate 归属及张量布局。结合 `docs/support.md` 核对具体模型和后端，验证原生路径未受影响。
 
 ## 职责和边界
 

@@ -1,7 +1,7 @@
 ---
 title: "vLLM-Omni RAT 需求文档模板"
 created: 2026-08-06
-updated: 2026-09-07
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, docs, planning]
 sources: ["https://github.com/JiusiServe/vllm-omni-project-manage/issues/66"]
@@ -79,4 +79,4 @@ sources: ["https://github.com/JiusiServe/vllm-omni-project-manage/issues/66"]
 ## 相关知识
 
 - 需要把需求继续收敛为开发前规格时，使用 [Canonical Mini Spec](../../../../general/planning/guides/mini-spec.md)。
-- 需要核验公开文档、支持声明或生成内容时，查看 [generation and support rules](../generation-and-support-rules.md)。
+- 需要核验公开文档、支持声明或生成内容时，查看 [generation and support rules](../rules-generation-and-support.md)。

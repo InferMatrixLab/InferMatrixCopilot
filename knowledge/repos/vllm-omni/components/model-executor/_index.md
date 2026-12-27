@@ -1,7 +1,7 @@
 ---
 title: "Model Executor"
 created: 2026-07-10
-updated: 2026-10-06
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, components, model-executor]
 sources: []
@@ -13,9 +13,9 @@ sources: []
 
 - 源码入口：`vllm_omni/model_executor/`（layers、model_loader、models、stage_input_processors）、
   `vllm_omni/model_extras/`（模型专有请求/prompt 转换）、`vllm_omni/worker/`（gpu_*_worker、
-  gpu_*_model_runner、mixins）、`vllm_omni/inputs/`（runner 输入预处理）和设备平台层
+  omni_*_model_runner、mixins）、`vllm_omni/inputs/`（runner 输入预处理）和设备平台层
   `vllm_omni/platforms/<cuda|musa|npu|rocm|xpu>/`
-- 源码校验：以上路径均已在 `main @ 44d3ae10`（upstream `main` 快照）验证存在；stage 配置已经迁移到
+- 源码校验：以上路径均已在 `main @ a42ea47c`（upstream `main` 快照）验证存在；stage 配置已经迁移到
   `vllm_omni/deploy/`，NPU/XPU 等平台可继续拥有自己的 worker 覆盖
 - 测试入口：共享 runner 行为看 `tests/worker/`，具体模型 consumer 看 `tests/model_executor/`
 - 主要职责：AR/LLM stage、stage 配置、并行与设备启动、runner 到模型的输入预处理合同和跨阶段数据桥接
@@ -44,7 +44,6 @@ sources: []
 | shared image example envelope 与 model_extras 参数声明 | [image task envelope 合同](rules-image-task-envelope.md) |
 | Omni 输出类型、字段/复制合同与V2 native routed-expert auxiliary output | [输出类型合同](rules-output-contract.md)   新增核对：EXEC-7c、EXEC-7d。 |
 | 采样循环不变量、热路径缓存、AR 音频侧路、preprocess phase/one-token prefill | [运行时热路径合同](rules-runtime-hot-paths.md) |
-
 | NPU runner、ROCm 分页注意力、NPU 模型补丁 | [平台后端合同](rules-platform-backends.md)   新增核对：EXEC-10f、EXEC-10f2。 |
 
 - [MRv2 attention capture 边界](rules-attention-capture.md) — mixed FULL、separate decode 与当前请求 boundary。

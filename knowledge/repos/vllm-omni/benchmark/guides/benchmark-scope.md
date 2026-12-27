@@ -1,9 +1,10 @@
 ---
 title: "vLLM-Omni Benchmark 口径"
 created: 2026-07-10
-updated: 2026-07-16
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, benchmark]
+entry_points: [benchmarks/tts/bench_tts.py, benchmarks/tts/model_configs.yaml]
 sources: ["#3767", "#3938", "PR #5957", benchmarks/tts/bench_tts.py, benchmarks/tts/model_configs.yaml]
 ---
 

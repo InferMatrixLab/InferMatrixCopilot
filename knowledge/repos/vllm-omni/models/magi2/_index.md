@@ -1,7 +1,7 @@
 ---
 title: "MAGI-2 Preview model owner"
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, diffusion]
 sources: ["PR #7206", vllm_omni/diffusion/models/magi2/]
@@ -9,7 +9,6 @@ sources: ["PR #7206", vllm_omni/diffusion/models/magi2/]
 
 # MAGI-2 Preview
 
-- 触发：MAGI-2本地routedMoE、derivedweightcache、BF16kernel/launch或modelcheckpoint加载。
-- 源码：`diffusion/models/magi2/mh_moe.py`、`fused_moe_kernels.py`、`modeling_magi2.py`。
-- [BF16 routed MoE规则](rules.md)：eligibility、cache失效、head/routing/numerical/launch验收。
-- EP/framework通信归shared distributed owner，attention/其他modelfamily不得从此fusedcontract外推。
+- MAGI-2 的 routed MoE、BF16 kernel、派生权重缓存和 checkpoint 加载见 [BF16 routed MoE 规则](rules.md)。
+- 先从 `diffusion/models/magi2/layers/__init__.py` 确认平台分派。CUDA 路径位于 `layers/cuda/mh_moe.py` 与 `layers/cuda/fused_moe_kernels.py`，权重调用方见 `modeling_magi2.py`。
+- EP 与框架通信见 [Distributed](../../components/distributed/_index.md)。其他模型或 attention 实现需各自验证。

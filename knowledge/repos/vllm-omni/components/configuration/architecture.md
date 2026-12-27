@@ -1,9 +1,10 @@
 ---
 title: "vLLM-Omni 配置构造架构"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, components, config]
+entry_points: [vllm_omni/config/pipeline_registry.py, vllm_omni/engine/arg_utils.py, vllm_omni/config/stage_config.py, vllm_omni/config/config_factory.py, vllm_omni/config/omni_config.py, vllm_omni/engine/stage_init_utils.py]
 sources: ["claude-workflow-starter-private@296ea45", "PR #5647", "PR #5678", "PR #5914", docs/design/architecture_overview.md, vllm_omni/config/stage_config.py, vllm_omni/config/config_factory.py, vllm_omni/config/omni_config.py, vllm_omni/config/composable_parallel/, vllm_omni/diffusion/data.py, vllm_omni/engine/stage_init_utils.py, vllm_omni/entrypoints/cli/serve.py]
 ---
 

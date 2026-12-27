@@ -13,7 +13,7 @@ repo:
   language: python
 
 knowledge:
-  source: vllm-project/afd-plugin@a432692
+  source: vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545
   repo_subdir: repos/afd-plugin
   briefing_docs:
   - repos/afd-plugin/rules.md
@@ -36,11 +36,13 @@ modules:
     risk: high
   attention_runtime:
     local_paths:
-    - afd_plugin/v1/worker/attention_model_runner.py
     - afd_plugin/v1/worker/attention_worker.py
-    - afd_plugin/v1/worker/ubatch_wrapper.py
-    - afd_plugin/v1/worker/npu/attention_model_runner.py
     - afd_plugin/v1/worker/npu/attention_worker.py
+    - afd_plugin/v1/worker/attention_metadata.py
+    - afd_plugin/v1/worker/attention_model_runner_v2.py
+    - afd_plugin/v1/worker/npu/attention_model_runner_v2.py
+    - afd_plugin/v1/worker/npu/attention_metadata.py
+    - afd_plugin/v1/worker/npu/dspark_speculator.py
     wave: 1
     risk: high
   ffn_runtime:
@@ -49,6 +51,11 @@ modules:
     - afd_plugin/v1/worker/ffn_worker.py
     - afd_plugin/v1/worker/npu/ffn_model_runner.py
     - afd_plugin/v1/worker/npu/ffn_worker.py
+    - afd_plugin/v1/worker/npu/async_ffn_model_runner.py
+    - afd_plugin/v1/worker/npu/async_mega_ffn_model_runner.py
+    - afd_plugin/v1/worker/ffn_routed_experts_model_runner.py
+    - afd_plugin/ffn_faas/
+    - afd_plugin/v1/worker/ffn_metadata.py
     wave: 1
     risk: high
   connectors:
@@ -67,11 +74,9 @@ modules:
     - afd_plugin/compat/npu/profiler.py
     - afd_plugin/v1/worker/cuda_graph.py
     - afd_plugin/v1/worker/dbo.py
-    - afd_plugin/v1/worker/npu/forward_context.py
     - afd_plugin/v1/worker/npu/mla_graph.py
-    - afd_plugin/v1/worker/npu/npu_ubatch_wrapper.py
-    - afd_plugin/v1/worker/npu/ubatch_utils.py
-    - afd_plugin/v1/worker/npu/ubatching.py
+    - afd_plugin/v1/worker/npu/ubatch_runner.py
+    - afd_plugin/forward_context.py
     - csrc/
     - setup.py
     - MANIFEST.in
@@ -82,6 +87,7 @@ modules:
     wave: 1
     risk: high
 
+# Keep historical review prefixes for changes across the V1 to V2 migration.
 review_routes:
 - prefix: afd_plugin/__init__.py
   owner: plugin-boundary
@@ -137,6 +143,12 @@ review_routes:
 - prefix: afd_plugin/v1/worker/npu/attention_model_runner_v2.py
   owner: attention-runtime
   doc: repos/afd-plugin/components/attention-runtime/architecture.md
+- prefix: afd_plugin/v1/worker/npu/attention_metadata.py
+  owner: attention-runtime
+  doc: repos/afd-plugin/components/attention-runtime/architecture.md
+- prefix: afd_plugin/v1/worker/npu/dspark_speculator.py
+  owner: attention-runtime
+  doc: repos/afd-plugin/components/attention-runtime/architecture.md
 - prefix: afd_plugin/v1/worker/ffn_model_runner.py
   owner: ffn-runtime
   doc: repos/afd-plugin/components/ffn-runtime/architecture.md
@@ -147,6 +159,18 @@ review_routes:
   owner: ffn-runtime
   doc: repos/afd-plugin/components/ffn-runtime/architecture.md
 - prefix: afd_plugin/v1/worker/npu/ffn_worker.py
+  owner: ffn-runtime
+  doc: repos/afd-plugin/components/ffn-runtime/architecture.md
+- prefix: afd_plugin/v1/worker/npu/async_ffn_model_runner.py
+  owner: ffn-runtime
+  doc: repos/afd-plugin/components/ffn-runtime/architecture.md
+- prefix: afd_plugin/v1/worker/npu/async_mega_ffn_model_runner.py
+  owner: ffn-runtime
+  doc: repos/afd-plugin/components/ffn-runtime/architecture.md
+- prefix: afd_plugin/v1/worker/ffn_routed_experts_model_runner.py
+  owner: ffn-runtime
+  doc: repos/afd-plugin/components/ffn-runtime/architecture.md
+- prefix: afd_plugin/ffn_faas/
   owner: ffn-runtime
   doc: repos/afd-plugin/components/ffn-runtime/architecture.md
 - prefix: afd_plugin/v1/worker/ffn_metadata.py
@@ -183,6 +207,12 @@ review_routes:
   owner: execution-platforms
   doc: repos/afd-plugin/components/execution-platforms/architecture.md
 - prefix: afd_plugin/v1/worker/npu/mla_graph.py
+  owner: execution-platforms
+  doc: repos/afd-plugin/components/execution-platforms/architecture.md
+- prefix: afd_plugin/v1/worker/npu/ubatch_runner.py
+  owner: execution-platforms
+  doc: repos/afd-plugin/components/execution-platforms/architecture.md
+- prefix: afd_plugin/forward_context.py
   owner: execution-platforms
   doc: repos/afd-plugin/components/execution-platforms/architecture.md
 - prefix: afd_plugin/v1/worker/npu/npu_ubatch_wrapper.py

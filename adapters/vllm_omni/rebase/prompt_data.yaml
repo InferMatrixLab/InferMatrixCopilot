@@ -66,7 +66,7 @@ pytest_wrapper: "bash '{script_dir}/lib/run_module_pytest.sh'"
 pytest_wrapper_live: "imx-omni-pytest"
 
 # Operational coverage may grow without changing the historical prompt maps.
-# worker_v2 imports upstream worker/output APIs and must be ported with worker.
+# MRv2 lives under worker/ at a42ea47c. Keep the historical prompt maps below intact.
 live_module_overrides:
   scheduler:
     omni_files: "vllm_omni/core/sched/"
@@ -75,9 +75,9 @@ live_module_overrides:
     vllm_paths: "vllm/inputs/ vllm/renderers/ vllm/v1/engine/input_processor.py vllm/v1/engine/output_processor.py vllm/v1/request.py"
     test_paths: ["tests/inputs/", "tests/entrypoints/test_omni_new_request_data.py", "tests/engine/", "tests/engine/test_omni_request_output.py"]
   worker_runner:
-    omni_files: "vllm_omni/worker/ vllm_omni/worker_v2/"
-    test_paths: ["tests/worker/", "tests/worker_v2/", "tests/diffusion/test_diffusion_worker.py", "tests/e2e/features/custom_pipeline/"]
-    import_check: "from vllm_omni.worker.gpu_model_runner import *; from vllm_omni.worker.gpu_generation_model_runner import *; from vllm_omni.worker.gpu_ar_model_runner import *; from vllm_omni.worker.gpu_ar_worker import *; from vllm_omni.worker_v2.omni_ar_model_runner import *; from vllm_omni.worker_v2.omni_generation_model_runner import *; print('OK')"
+    omni_files: "vllm_omni/worker/"
+    test_paths: ["tests/worker/", "tests/diffusion/test_diffusion_worker.py", "tests/e2e/features/custom_pipeline/"]
+    import_check: "from vllm_omni.worker.omni_model_runner import *; from vllm_omni.worker.omni_generation_model_runner import *; from vllm_omni.worker.omni_ar_model_runner import *; from vllm_omni.worker.gpu_ar_worker import *; print('Worker/Runner imports OK')"
 
 module_vllm_paths:
   model_config: "vllm/config/ vllm/engine/arg_utils.py"

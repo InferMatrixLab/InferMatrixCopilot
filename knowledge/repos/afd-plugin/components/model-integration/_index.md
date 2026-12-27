@@ -1,7 +1,7 @@
 ---
 title: "AFD model integration 入口"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: index
 tags: [afd-plugin, components, model-integration, model-executor]
 sources:
@@ -33,7 +33,7 @@ sources:
 
 | 遇到什么 | 查看哪里 | 说明 |
 |---|---|---|
-| 理解 registry、角色构造、metadata 和权重加载 | [architecture](architecture.md) | DeepSeek-oriented 当前实现 |
+| 理解 registry、角色构造、metadata 和权重加载 | [architecture](architecture.md) | 模型和后端选择 |
 | 调查 caller 生命周期 | [Attention](../attention-runtime/architecture.md) / [FFN](../ffn-runtime/architecture.md) | runner-owned context 和 step |
 | 调查 transfer state | [connectors](../connectors/architecture.md) | payload/context 与资源 owner |
 - [AFD 模型包装（afd_plugin/model_executor/models）评审规则](rules.md)

@@ -1,7 +1,7 @@
 ---
 title: "AFD compatibility 架构"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: architecture
 tags: [afd-plugin, components, compatibility]
 sources:
@@ -14,7 +14,7 @@ confidence: medium
 
 ## 职责和边界
 
-本 owner 只适配 AFD 与固定 vLLM/vLLM-Ascend 之间的缺口，不拥有角色计算、connector 传输或平台 graph 本身。vLLM 目标为 `0.26.0`；Ascend 证据基于 source commit `80d8c194f`，不是 released package/container 承诺。全仓库声明门禁见 [仓库规则](../../rules.md)。
+本 owner 只适配 AFD 与固定 vLLM/vLLM-Ascend 之间的缺口，不拥有角色计算、connector 传输或平台 graph 本身。当前版本与安装门禁见 [仓库规则](../../rules.md)。
 
 ## 主要源码和调用入口
 

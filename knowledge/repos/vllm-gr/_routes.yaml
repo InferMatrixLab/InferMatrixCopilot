@@ -10,20 +10,21 @@ owners:
   - beam plan
   - beam cache
   - ce
+  - grenginecore
+  - submit_gr_session
+  - gr_batch_admission
   scope_prefixes:
   - vllm_gr/v1/engine/
   - vllm_gr/v1/core/
+  - vllm_gr/v1/beam/
+  - tests/v1/engine/
+  - tests/v1/beam/
 - owner: beam-proc
   path: repos/vllm-gr/components/beam-proc/architecture.md
   signals:
   - beamproc
   - beam proc
-  - bp
-  - rust worker
-  - shared memory
-  - sharedmem
-  - iceoryx
-  - transport
+  - ce-transport
   scope_prefixes:
   - rust/beam-proc/
   - rust/ce-transport/
@@ -41,6 +42,7 @@ owners:
   - response
   scope_prefixes:
   - vllm_gr/entrypoints/
+  - tests/entrypoints/
 - owner: attention
   path: repos/vllm-gr/components/attention/architecture.md
   signals:
@@ -53,6 +55,7 @@ owners:
   - kv cache
   scope_prefixes:
   - vllm_gr/v1/attention/
+  - tests/v1/attention/
 - owner: platforms
   path: repos/vllm-gr/components/platforms/architecture.md
   signals:
@@ -67,6 +70,22 @@ owners:
   scope_prefixes:
   - vllm_gr/platforms/
   - tests/platforms/
+- owner: model-runner
+  path: repos/vllm-gr/components/model-runner/rules.md
+  signals:
+  - model runner
+  - modelrunner
+  - runner ipc
+  - worker receipts
+  - worker readiness
+  - grmodelrunneroutput
+  - worker output
+  - worker
+  - 图回放
+  - 执行回执
+  scope_prefixes:
+  - vllm_gr/v1/worker/
+  - tests/v1/worker/
 - owner: packaging
   path: repos/vllm-gr/components/packaging/architecture.md
   signals:
@@ -76,7 +95,6 @@ owners:
   - 升级 sop
   - packaging
   - wheel
-  - cargo
   - native library
   - build
   - pre commit
@@ -86,7 +104,6 @@ owners:
   - pyproject.toml
   - MANIFEST.in
   - requirements/
-  - rust/Cargo.
   - .github/workflows/
   - .pre-commit-config.yaml
   - tools/pre_commit/

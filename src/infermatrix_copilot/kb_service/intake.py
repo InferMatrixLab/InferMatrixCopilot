@@ -29,7 +29,9 @@ from ..knowledge_service.ops import (
     KnowledgeOperation, OperationsResult, all_rule_ids, all_tombstoned_ids,
     apply_operations, page_over_capacity,
 )
+from .init_history_routes import matched_pages, rule_destination
 from .models import ModelGateway, ModelRole, ModelUnavailable
+from .sources import prompt_evidence
 
 INTAKE_KINDS = ("add", "edit_same_meaning", "replace", "retire")
 MAX_REPAIRS = 2
@@ -55,7 +57,8 @@ Rules:
 - For add or replace, choose a descriptive owner/topic ID under one of
   new_rule_id_namespaces. Do not allocate the next generic sequential ID.
   Keep the complete rule ID within 41 characters.
-  existing_rule_ids includes every occupied or permanently reserved ID across
+  If omitted_related_pages or truncated rules leave an unresolved overlap,
+  do not propose a duplicate. existing_rule_ids includes every occupied or permanently reserved ID across
   the whole tree, including unrelated pages: never reuse one for a new rule.
   Keep the original ID for edit_same_meaning and retire.
 - A merged PR's base_ref is its target branch, which may be a feature or release
@@ -102,24 +105,10 @@ def routes_for(files: dict[str, str], repo_dir: str) -> dict:
 
 def related_pages(files: dict[str, str], repo_dir: str, changed_files: list[str],
                   text: str) -> list[str]:
-    """Owner pages the event touches: scope-prefix matches first, then model
-    pages whose directory name appears in the title/body; bounded."""
-    routes = routes_for(files, repo_dir)
-    pages: list[str] = []
-    for owner in routes["owners"]:
-        if any(str(path).startswith(tuple(owner.get("scope_prefixes") or ())) for path in changed_files):
-            pages.append(str(owner["path"]))
-    models = routes.get("models")
-    if models:
-        folded = text.casefold()
-        for path in sorted(files):
-            parts = PurePosixPath(path)
-            if str(parts.parent.parent) == models["dir"] and parts.name == models["page"] \
-                    and parts.parent.name.casefold() in folded:
-                pages.append(path)
-    if not pages:
-        pages = [f"{repo_dir}/rules.md"] if f"{repo_dir}/rules.md" in files else []
-    return list(dict.fromkeys(pages))[:_MAX_PAGE_CONTEXT]
+    """All matched owners, before limiting prompt bodies."""
+    pages = matched_pages(files, repo_dir, changed_files, text)
+    fallback = f"{repo_dir}/rules.md"
+    return pages or ([fallback] if fallback in files else [])
 
 
 def page_summary(files: dict[str, str], path: str) -> dict:
@@ -127,12 +116,13 @@ def page_summary(files: dict[str, str], path: str) -> dict:
     page = Page.parse(text)
     rules = []
     for section in page.rules():
-        lines = section.body_without_footer.splitlines()[:_MAX_RULE_LINES]
+        lines = section.body_without_footer.splitlines()
         try:
             status = section.footer.status
         except LifecycleError:
             status = "active"
-        rules.append({"rule_id": section.rule_id, "status": status, "text": "\n".join(lines)})
+        rules.append({"rule_id": section.rule_id, "status": status,
+                      "text": "\n".join(lines[:_MAX_RULE_LINES]), "truncated": len(lines) > _MAX_RULE_LINES})
     siblings = sorted(p for p in files if str(PurePosixPath(p).parent) == str(PurePosixPath(path).parent)
                       and PurePosixPath(p).name.startswith("rules"))
     return {"page": path, "near_capacity": bool(page_over_capacity(text + "x" * 4096)),
@@ -153,10 +143,12 @@ def draft_prompt(repo: str, evidence: dict, files: dict[str, str], repo_dir: str
     namespaces = [f"{prefix}-PR{number}" for number in pr_numbers]
     if not namespaces:
         namespaces = [f"{prefix}-E{event_id}" if event_id and event_id > 0 else prefix]
+    owners = [rule_destination(files, o["path"]) for o in routes_for(files, repo_dir)["owners"]]
     context = {
         "repository": repo,
-        "owner_pages": [o.get("path") for o in routes_for(files, repo_dir)["owners"]],
-        "related_pages": [page_summary(files, p) for p in pages if p in files],
+        "owner_pages": list(dict.fromkeys([*owners, *pages])),
+        "related_pages": [page_summary(files, p) for p in pages[:_MAX_PAGE_CONTEXT] if p in files],
+        "omitted_related_pages": [p for i, p in enumerate(pages) if i >= _MAX_PAGE_CONTEXT or p not in files],
         "existing_rule_ids": sorted(set(all_rule_ids(files)) | all_tombstoned_ids(files)),
         "new_rule_id_namespaces": namespaces,
     }
@@ -164,7 +156,7 @@ def draft_prompt(repo: str, evidence: dict, files: dict[str, str], repo_dir: str
         "Knowledge context (trusted, from the knowledge base):\n"
         + json.dumps(context, ensure_ascii=False, indent=1)
         + "\n\n<untrusted_data>\n"
-        + json.dumps(evidence, ensure_ascii=False, indent=1).replace("<", "\\u003c")
+        + json.dumps(prompt_evidence(evidence), ensure_ascii=False, indent=1).replace("<", "\\u003c")
         + "\n</untrusted_data>\n"
     )
 

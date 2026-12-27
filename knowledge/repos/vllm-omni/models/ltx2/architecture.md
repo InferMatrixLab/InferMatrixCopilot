@@ -1,10 +1,11 @@
 ---
 title: "LTX-2/2.3/2.5 模型架构与证据索引"
 created: 2026-07-16
-updated: 2026-09-05
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, ltx2]
-sources: [recipes/LTX/LTX-2.md, recipes/LTX/LTX-2.5.md, vllm_omni/diffusion/registry.py, "#4381", "#4464", "PR #6189", "PR #6342", "PR #6847", vllm_omni/diffusion/models/ltx2/ltx2_components.py, vllm_omni/diffusion/models/ltx2/ltx2_diffusion_decoder.py, vllm_omni/diffusion/models/ltx2/ltx2_diffusion_decoder_distributed.py, vllm_omni/diffusion/models/ltx2/ltx2_runtime.py, tests/diffusion/models/ltx2/test_ltx2_vae.py, tests/diffusion/models/ltx2/test_ltx2_vocoder_cuda.py, tests/e2e/accuracy/ltx/test_ltx25_official_similarity.py, tests/e2e/accuracy/ltx/test_ltx_official_similarity.py]
+entry_points: [vllm_omni/diffusion/models/ltx2/ltx2_components.py, vllm_omni/diffusion/models/ltx2/vae/decoder.py, vllm_omni/diffusion/models/ltx2/vae/distributed.py, vllm_omni/diffusion/models/ltx2/ltx2_runtime.py]
+sources: [recipes/LTX/LTX-2.md, recipes/LTX/LTX-2.5.md, vllm_omni/diffusion/registry.py, "#4381", "#4464", "PR #6189", "PR #6342", "PR #6847", vllm_omni/diffusion/models/ltx2/ltx2_components.py, vllm_omni/diffusion/models/ltx2/vae/decoder.py, vllm_omni/diffusion/models/ltx2/vae/distributed.py, vllm_omni/diffusion/models/ltx2/ltx2_runtime.py, tests/diffusion/models/ltx2/test_ltx2_vae.py, tests/diffusion/models/ltx2/test_ltx2_vocoder_cuda.py, tests/e2e/accuracy/ltx/test_ltx25_official_similarity.py, tests/e2e/accuracy/ltx/test_ltx_official_similarity.py]
 ---
 
 # LTX-2/2.3/2.5 模型架构与证据索引

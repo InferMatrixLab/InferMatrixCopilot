@@ -1,11 +1,11 @@
 ---
 title: "NPU connector（CAM async / CAMP2P）review 规则"
 created: 2026-09-30
-updated: 2026-10-09
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin]
 sources:
-  - "afd-plugin@036640618fc6df6f2c44c67979b91c5c66b0b5a0:afd_plugin/connectors/npu/camp2p.py"
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/connectors/npu/camp2p/connector.py"
   - "afd-plugin@036640618fc6df6f2c44c67979b91c5c66b0b5a0:tests/unit/connectors/test_camp2p_connector.py"
 ---
 

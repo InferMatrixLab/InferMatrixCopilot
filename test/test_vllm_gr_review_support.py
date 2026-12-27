@@ -12,7 +12,6 @@ from infermatrix_copilot.sdk.v1 import (
     RepositoryRef,
 )
 
-
 HEAD = "abe0335e4823fa5c2564471d761194b44c66abff"
 
 
@@ -31,6 +30,8 @@ def request(alias, paths, title="Update implementation", body=""):
 @pytest.mark.parametrize("alias", ["vllm-gr", "vllm_gr"])
 @pytest.mark.parametrize("path,owner", [
     ("vllm_gr/v1/engine/core.py", "engine-core"),
+    ("vllm_gr/v1/worker/outputs.py", "model-runner"),
+    ("vllm_gr/platforms/attention.py", "platforms"),
     ("rust/beam-proc/src/worker/io_worker.rs", "beam-proc"),
     ("rust/ce-transport/src/lib.rs", "beam-proc"),
     ("vllm_gr/entrypoints/openai/serving_engine.py", "serving"),
@@ -48,6 +49,12 @@ def test_gr_sdk_accepts_repository_and_routes_the_changed_owner(alias, path, own
     assert route.document.document_id.startswith("repos/vllm-gr/")
     assert route.quick_map_status == "ok"
     assert route.quick_map
+    if owner == "serving":
+        assert "OnlineBeamSearchRequest" in route.quick_map
+        assert "run_beam_search_async" in route.quick_map
+        assert "BeamProc" not in route.quick_map
+    if owner == "model-runner":
+        assert "GRModelRunnerOutput" in route.quick_map
     assert client.read_document(
         route.document.document_id,
         review_context_id=plan.review_context_id,

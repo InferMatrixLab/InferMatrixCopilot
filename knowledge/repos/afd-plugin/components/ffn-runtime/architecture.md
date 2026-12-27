@@ -1,10 +1,11 @@
 ---
 title: "AFD FFN runtime 架构"
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-27
 type: architecture
 tags: [afd-plugin, components, ffn-runtime]
 sources:
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/v1/worker/ffn_model_runner.py"
   - "afd-plugin@a432692:afd_plugin/v1/worker/ffn_model_runner.py"
   - "afd-plugin@a432692:afd_plugin/v1/worker/ffn_worker.py"
   - "afd-plugin@a432692:afd_plugin/v1/worker/npu/ffn_model_runner.py"
@@ -14,13 +15,17 @@ confidence: medium
 
 # AFD FFN runtime 架构
 
+## 代码快速入口（Direct）
+
+`fa25b81a` · 从 `afd_plugin/v1/worker/ffn_worker.py`、`ffn_model_runner.py` 跟踪远端专家执行。Ascend 另看 `npu/async_ffn_model_runner.py` 和 `npu/async_mega_ffn_model_runner.py`，独立 FFN 服务看 `afd_plugin/ffn_faas/runner.py`。验证输入数量、专家分片、回复和停机。
+
 ## 职责和边界
 
 FFN runtime 是 connector-driven 计算 daemon，拥有 empty KV surface、背景循环、FFN compute dispatch、错误传播和 shutdown。它不接收 API 请求，也不允许 native scheduler 调用 `execute_model()` 驱动工作。传输由 [connectors](../connectors/architecture.md) 拥有，EngineCore 改写由 [compatibility](../compatibility/architecture.md) 拥有。
 
 ## 主要源码和调用入口
 
-CUDA 使用 `AFDFFNWorker` 和 plugin-owned `GPUFFNModelRunner`；Ascend 使用直接继承 upstream NPU 类的 `AFDNPUFFNWorker` / `AFDNPUFFNModelRunner`。两个平台不跨设备继承，共享语义通过 config、payload、validation 和小 helper 传递。
+CUDA 的 `AFDFFNWorker` 搭配 `GPUFFNModelRunner` 或 `GPUFFNRoutedExpertsModelRunner`。Ascend 的 `AFDNPUFFNWorker` 继承 `NPUWorker`，同步执行看 `AFDNPUFFNModelRunner`，异步执行分别看 `AsyncNPUFFNModelRunner` 和 `MegaNPUFFNModelRunner`。按[平台矩阵](../execution-platforms/architecture.md)核对各路径的执行模式。
 
 ## 数据怎样流动
 

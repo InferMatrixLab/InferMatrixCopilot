@@ -1,10 +1,11 @@
 ---
 title: "Qwen-Omni 家族拓扑与性能结论"
 created: 2026-07-16
-updated: 2026-09-04
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, models, qwen-omni]
-sources: ["PR #5073", "PR #5671", "PR #6284", "PR #6886", docs/design/qwen3_omni_tts_performance_optimization.md, docs/design/module/engine_orchestration.md, docs/design/module/stage_runtime.md, docs/design/module/archive/async_omni_architecture.md, vllm_omni/config/model.py, vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/model_executor/models/common/qwen3_code_predictor.py, vllm_omni/model_executor/models/qwen2_5_omni/pipeline.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen3_omni/pipeline.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py, vllm_omni/model_executor/models/registry.py, vllm_omni/platforms/interface.py, vllm_omni/platforms/musa/platform.py, vllm_omni/worker/gpu_ar_model_runner.py, vllm_omni/worker/gpu_model_runner.py]
+entry_points: [vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/model_executor/models/common/qwen3_code_predictor.py, vllm_omni/model_executor/models/qwen2_5_omni/pipeline.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen3_omni/pipeline.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py]
+sources: ["PR #5073", "PR #5671", "PR #6284", "PR #6886", docs/design/qwen3_omni_tts_performance_optimization.md, docs/design/module/engine_orchestration.md, docs/design/module/stage_runtime.md, docs/design/module/archive/async_omni_architecture.md, vllm_omni/config/model.py, vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/model_executor/models/common/qwen3_code_predictor.py, vllm_omni/model_executor/models/qwen2_5_omni/pipeline.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen3_omni/pipeline.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py, vllm_omni/model_executor/models/registry.py, vllm_omni/platforms/interface.py, vllm_omni/platforms/musa/platform.py, vllm_omni/worker/omni_ar_model_runner.py, vllm_omni/worker/omni_model_runner.py]
 ---
 
 # Qwen-Omni 家族拓扑与性能结论
@@ -16,8 +17,8 @@ sources: ["PR #5073", "PR #5671", "PR #6284", "PR #6886", docs/design/qwen3_omni
 - **Qwen3-Omni**（原生多模态理解 + 语音生成）三 stage：**Thinker**（多模态理解 +
   文本生成）→ **Talker**（含 Talker-MTP / code predictor 路径，把语义/文本表征转
   codec token）→ **Code2Wav**（codec token 解码为波形）。
-- **Qwen3-TTS**（轻量 TTS）两 stage：**Talker（AR decoder）**→ **Code2Wav
-  （vocoder）**。
+- 独立 TTS 的 stage topology、部署与验证见 [Qwen3-TTS](../qwen3-tts/_index.md)。
+
 - **Qwen2.5-Omni**：registry 注册 Thinker/Talker/Token2Wav（含 DiT 变体）架构名；
   `qwen2_5_omni_thinker_only` pipeline 提供纯理解形态——hunyuan 架构页把
   `qwen2_5_omni_thinker.py` 标为 **I2T blessed pattern**（新模型 I2T 适配的照抄

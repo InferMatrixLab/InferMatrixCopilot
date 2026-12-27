@@ -1,7 +1,7 @@
 ---
-title: 音视频双工扩展 的职责、接口与配置
+title: "音视频双工扩展 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -9,11 +9,13 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/application-plugins.md
 feature: "video-duplex"
-entry_points: ["jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py"]
-source_globs: ["jiuwenswarm/extensions/video_duplex/backend/tasks/rail.py", "jiuwenswarm/extensions/video_duplex/*", "jiuwenswarm/extensions/video_duplex/backend/video_search.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/index.tsx", "jiuwenswarm/extensions/video_duplex/backend/video_live.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiPromptLifecycle.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiProvider.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiToolContext.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/joyaiVoice.ts", "jiuwenswarm/extensions/video_duplex/backend/joyai_provider.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniProtocol.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniSession.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniTools.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/videoSource.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/searchPresentation.ts", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/VideoDuplexModelSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts", "jiuwenswarm/extensions/video_duplex/frontend/index.tsx", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/types.ts", "jiuwenswarm/extensions/video_duplex/backend/video_files.py", "jiuwenswarm/extensions/video_duplex/backend/tasks/server_adapter.py", "jiuwenswarm/extensions/video_duplex/backend/tasks/store.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/replyLanguage.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/taskPrompts.ts"]
+entry_points: ["jiuwenswarm/server/runtime/video_task/rail.py"]
+source_globs: ["jiuwenswarm/server/runtime/video_task/rail.py", "jiuwenswarm/extensions/video_duplex/*", "jiuwenswarm/extensions/video_duplex/backend/video_search.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/index.tsx", "jiuwenswarm/extensions/video_duplex/backend/video_live.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniProtocol.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/qwenOmniSession.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/realtimeTools.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/videoSource.ts", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/ExperimentalSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/VideoDuplexModelSettings.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/experimental/definition.ts", "jiuwenswarm/extensions/video_duplex/frontend/index.tsx", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/types.ts", "jiuwenswarm/server/runtime/video_task/files.py", "jiuwenswarm/extensions/video_duplex/backend/tasks/store.py", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/replyLanguage.ts", "jiuwenswarm/extensions/video_duplex/frontend/VideoLivePanel/taskPrompts.ts"]
 ---
 
 # 音视频双工扩展 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [rail.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/server/runtime/video_task/rail.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

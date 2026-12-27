@@ -1,7 +1,7 @@
 ---
-title: 长期记忆 的职责、接口与配置
+title: "长期记忆 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,10 +10,12 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/记忆.md
 feature: "memory"
 entry_points: ["jiuwenswarm/agents/harness/common/memory/manager.py"]
-source_globs: ["jiuwenswarm/agents/harness/common/memory/manager.py", "jiuwenswarm/agents/harness/common/memory/*", "jiuwenswarm/server/runtime/agent_adapter/interface.py", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/agents/harness/common/memory/dreaming/__init__.py", "jiuwenswarm/agents/harness/common/memory/dreaming/sweeper.py", "jiuwenswarm/agents/harness/common/memory/external_memory_config.py", "jiuwenswarm/agents/harness/common/memory/external_memory_builder.py", "jiuwenswarm/agents/harness/common/memory/forbidden.py", "jiuwenswarm/resources/agent/workspace/skills/advanced-daily-report/collectors/memory_collector.py", "jiuwenswarm/agents/harness/common/memory/embeddings.py", "jiuwenswarm/agents/harness/common/tools/memory_tools.py", "jiuwenswarm/common/config.py", "jiuwenswarm/agents/harness/common/rails/memory_forbidden_rail.py", "jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py", "jiuwenswarm/agents/harness/common/memory/internal.py", "jiuwenswarm/agents/harness/common/memory/config.py", "jiuwenswarm/agents/harness/common/memory/__init__.py", "jiuwenswarm/agents/harness/common/memory/types.py", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/memory.ts", "jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/memory-path-utils.ts", "jiuwenswarm/channels/tui/frontend/src/app-state.ts"]
+source_globs: ["jiuwenswarm/agents/harness/common/memory/manager.py", "jiuwenswarm/agents/harness/common/memory/*", "jiuwenswarm/server/runtime/agent_adapter/interface.py", "jiuwenswarm/server/runtime/agent_adapter/interface_deep.py", "jiuwenswarm/agents/harness/common/memory/dreaming/__init__.py", "jiuwenswarm/agents/harness/common/memory/dreaming/sweeper.py", "jiuwenswarm/agents/harness/common/memory/external_memory_config.py", "jiuwenswarm/agents/harness/common/memory/external_memory_builder.py", "jiuwenswarm/agents/harness/common/memory/forbidden.py", "jiuwenswarm/resources/agent/workspace/skills/workswarm-builtin/references/capabilities/advanced-daily-report/collectors/memory_collector.py", "jiuwenswarm/agents/harness/common/memory/embeddings.py", "jiuwenswarm/agents/harness/common/tools/memory_tools.py", "jiuwenswarm/common/config.py", "jiuwenswarm/agents/harness/common/rails/memory_forbidden_rail.py", "jiuwenswarm/agents/harness/common/memory/internal.py", "jiuwenswarm/agents/harness/common/memory/config.py", "jiuwenswarm/agents/harness/common/memory/__init__.py", "jiuwenswarm/agents/harness/common/memory/types.py", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/memory.ts", "jiuwenswarm/channels/tui/frontend/src/ui/app-screen.ts", "jiuwenswarm/channels/tui/frontend/src/core/commands/builtins/memory-path-utils.ts", "jiuwenswarm/channels/tui/frontend/src/app-state.ts"]
 ---
 
 # 长期记忆 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [manager.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/agents/harness/common/memory/manager.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

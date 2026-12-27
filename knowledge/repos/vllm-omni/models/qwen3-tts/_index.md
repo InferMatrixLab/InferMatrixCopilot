@@ -1,7 +1,7 @@
 ---
 title: "Qwen3-TTS"
 created: 2026-07-20
-updated: 2026-09-22
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, serving, qwen-omni]
 sources: ["PR #5157", "PR #5202", "PR #5608", "PR #6001", "PR #6113", "PR #6553", vllm_omni/entrypoints/openai/serving_speech.py, vllm_omni/entrypoints/openai/tts_adapters/qwen3_tts.py, vllm_omni/model_executor/models/qwen3_tts/prompt_embeds_builder.py, vllm_omni/model_executor/models/qwen3_tts/qwen3_tts_code2wav.py, vllm_omni/model_executor/models/qwen3_tts/segmented_graph_wrapper.py, vllm_omni/model_executor/stage_input_processors/qwen3_tts.py, vllm_omni/model_executor/stage_input_processors/chunk_size_utils.py, vllm_omni/platforms/npu/models/qwen3_tts_tokenizer_v2.py, vllm_omni/platforms/npu/layers/rotary_embedding.py, tests/entrypoints/openai_api/test_serving_speech.py]
@@ -15,6 +15,7 @@ confidence: high
 
 ## 名称与范围
 
+- `qwen3_tts` 在本目录独立维护，共享 Thinker/Talker 家族约束见 [Qwen-Omni](../qwen-omni/_index.md)。
 - 正式 owner：Qwen3-TTS serving、ref audio、artifact cache、async Code2Wav
   增量解码/状态生命周期、adaptive chunk ramp 与模型专有 NPU patch。事实在 `main @ 4ad455e6`
   复核。

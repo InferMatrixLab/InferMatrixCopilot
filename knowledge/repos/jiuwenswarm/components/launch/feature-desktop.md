@@ -1,7 +1,7 @@
 ---
-title: 桌面宿主与自动更新 的职责、接口与配置
+title: "桌面宿主与自动更新 的职责、接口与配置（历史基线 f0a69728）"
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-27
 type: guide
 tags:
 - jiuwenswarm
@@ -10,10 +10,12 @@ sources:
 - openJiuwen-ai/jiuwenswarm@f0a69728c96b5961d993449f1a901cbd2f4dac5b:docs/zh/windows自动更新设计.md
 feature: "desktop"
 entry_points: ["jiuwenswarm/channels/desktop/desktop_app.py"]
-source_globs: ["jiuwenswarm/channels/desktop/desktop_app.py", "jiuwenswarm/channels/desktop/*", "jiuwenswarm/channels/web/frontend/src/utils/desktopSave.ts", "jiuwenswarm/channels/web/frontend/src/components/DesktopBrowserPane/DesktopBrowserPane.css", "jiuwenswarm/channels/web/frontend/src/components/DesktopBrowserPane/index.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/general/GeneralSettings.tsx", "scripts/build-electron-exe.ps1", "scripts/build-electron-exe.sh", "jiuwenswarm/channels/desktop/electron/main.cjs", "jiuwenswarm/channels/desktop/electron/preload.cjs", "jiuwenswarm/channels/web/frontend/src/components/ChatPanel/index.tsx", "jiuwenswarm/common/updater.py", "jiuwenswarm/channels/web/frontend/src/features/workspace/localFilePicker.ts", "jiuwenswarm/channels/web/frontend/src/hooks/useDesktopLocalFilePickerReady.ts", "scripts/build-exe.bat", "scripts/build-exe.ps1", "jiuwenswarm/channels/web/frontend/src/utils/textEditCommands.ts", "jiuwenswarm/channels/web/frontend/src/components/DesktopTextEditContextMenu/DesktopTextEditContextMenu.css", "jiuwenswarm/channels/web/frontend/src/components/DesktopTextEditContextMenu/index.tsx", "scripts/installer-electron.iss", "jiuwenswarm/channels/desktop/electron/launch.cjs", "scripts/build-macos.sh", "jiuwenswarm/common/upgrade_executor.py", "jiuwenswarm/channels/desktop/electron/target_mcp_wrapper.cjs", "scripts/jiuwenswarm.spec", "scripts/installer.iss", "jiuwenswarm/common/version_source.py", "jiuwenswarm/common/updater_restart_helper.py", "jiuwenswarm/gateway/channel_manager/web/app_web_handlers.py", "jiuwenswarm/channels/web/app_web.py", "jiuwenswarm/channels/web/frontend/src/components/UpdatePanel/index.tsx", "jiuwenswarm/channels/web/frontend/src/App.tsx"]
+source_globs: ["jiuwenswarm/channels/desktop/desktop_app.py", "jiuwenswarm/channels/desktop/*", "jiuwenswarm/channels/web/frontend/src/utils/desktopSave.ts", "jiuwenswarm/channels/web/frontend/src/components/DesktopBrowserPane/DesktopBrowserPane.css", "jiuwenswarm/channels/web/frontend/src/components/DesktopBrowserPane/index.tsx", "jiuwenswarm/channels/web/frontend/src/features/settings/modules/general/GeneralSettings.tsx", "scripts/build-electron-exe.ps1", "scripts/build-electron-exe.sh", "jiuwenswarm/channels/desktop/electron/main.cjs", "jiuwenswarm/channels/desktop/electron/preload.cjs", "jiuwenswarm/channels/web/frontend/src/components/ChatPanel/index.tsx", "jiuwenswarm/common/updater.py", "jiuwenswarm/channels/web/frontend/src/features/workspace/localFilePicker.ts", "jiuwenswarm/channels/web/frontend/src/hooks/useDesktopLocalFilePickerReady.ts", "scripts/build-exe.bat", "scripts/build-exe.ps1", "jiuwenswarm/channels/web/frontend/src/utils/textEditCommands.ts", "jiuwenswarm/channels/web/frontend/src/components/DesktopTextEditContextMenu/DesktopTextEditContextMenu.css", "jiuwenswarm/channels/web/frontend/src/components/DesktopTextEditContextMenu/index.tsx", "scripts/installer-electron.iss", "jiuwenswarm/channels/desktop/electron/launch.cjs", "scripts/build-macos.sh", "jiuwenswarm/common/upgrade_executor.py", "jiuwenswarm/channels/desktop/electron/target_mcp_wrapper.cjs", "scripts/jiuwenswarm.spec", "scripts/installer.iss", "jiuwenswarm/common/version_source.py", "jiuwenswarm/common/updater_restart_helper.py", "jiuwenswarm/channels/web/app_web.py", "jiuwenswarm/channels/web/frontend/src/components/UpdatePanel/index.tsx", "jiuwenswarm/channels/web/frontend/src/App.tsx"]
 ---
 
 # 桌面宿主与自动更新 的职责、接口与配置
+
+> `5d112867` 的核对入口为 [desktop_app.py](https://github.com/openJiuwen-ai/jiuwenswarm/blob/5d112867e347d43ac5415e09e12031944790eb8b/jiuwenswarm/channels/desktop/desktop_app.py)。下文保留 `f0a69728` 的历史证据，不能直接作为当前实现的依据。
 
 本页是该功能的基本知识入口，基线 `f0a69728c96b`。它连接源码契约与上游功能文档；详细字段和行为仍沿固定引用核对。
 

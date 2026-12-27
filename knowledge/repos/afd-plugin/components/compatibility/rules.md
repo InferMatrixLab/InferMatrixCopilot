@@ -1,10 +1,11 @@
 ---
 title: "AFD compatibility 规则"
 created: 2026-08-06
-updated: 2026-09-30
+updated: 2026-12-27
 type: rule
 tags: [afd-plugin, components, compatibility, review]
 sources:
+  - "vllm-project/afd-plugin@fa25b81a1d96935e7fe9c4ec93343c5e5a5bf545:afd_plugin/compat/vllm.py"
   - "afd-plugin@a432692:AGENTS.md"
   - "afd-plugin@a432692:afd_plugin/compat/**"
   - "afd-plugin@a432692:docs/design/module/compatibility_and_patches.md"
@@ -14,6 +15,10 @@ confidence: high
 # AFD compatibility 规则
 
 这些规则从 [仓库规则](../../rules.md) 迁入最近 owner，保留原有稳定 ID。
+
+## 代码快速入口（Direct）
+
+`fa25b81a` · 先读 `afd_plugin/compat/vllm.py` 的 `TARGET_VLLM_VERSION`，再按 `docs/installation.md` 核实 Ascend 源码。逐个比对 `compat/patches/` 下覆盖的上游签名、启用条件与退出清理，按 AFD-3a、AFD-3b 和 AFD-I5 验收。
 
 ## AFD-3a — patch 必须 upstream-first 且可移除
 
@@ -36,13 +41,9 @@ patch 生命周期见 [architecture](architecture.md)，版本支持声明见 [�
 
 ## AFD-I5 — 升级 vLLM 或 vLLM-Ascend 基线时，需要同步修改多个文件并做完整审计
 
-- vLLM 目标版本出现在三个地方：`pyproject.toml` 的 extra pin、`afd_plugin/compat/vllm.py` 的版本检查、README（Overview、Known gaps、GPU installation）。三处必须一致。
-- 插件注册用 `strict=False` 调版本检查，版本不符只告警。不能把“注册成功”当作新版本受支持的证据（`PATCH-INV-003`）。
-  - `engine_core.py` 和 `npu/force_load_balance.py` 没有 patch 内的版本守卫，只能靠 review 把关。
-  - `async_dp_engine.py` 里复制的 coordinator 只在 `0.26.0` 精确版本下生效，守卫要跟着更新。
-  - `attention_model_runner.py` 里规避 DBO metadata cache 的代码：等 vLLM #48659 进入 pin 的版本后删除。
-  - 连接器进程组用到的私有 PyTorch 和 vLLM 符号。
-- `pyproject.toml` 没有声明 vLLM-Ascend 依赖。刷新 Ascend 侧时，必须引用确切的 vLLM-Ascend 源码 commit（当前是 `80d8c194f`），同步 README 的 Ascend 基线表，并附上 NPU 单元测试和 E2E 证据。
+- 核对 `pyproject.toml` 可选依赖、`afd_plugin/compat/vllm.py` 和 `docs/installation.md`，按 [仓库规则](../../rules.md) AFD-2a 分开检查 CUDA 与 Ascend 的源码配对。
+- 逐条核对 `compat/patches/async_dp_engine.py` 等复制实现的上游来源与版本判断。v0.26 coordinator 的精确守卫仅描述历史代码。验证当前版本支持、版本不匹配和缺失元数据三种情况。
+- 复核私有 PyTorch、vLLM 符号以及升级后仍需保留的兼容处理，按平台给出单测和设备验证记录。
 
 <!-- kb:rule status=active since=init-9cae2d2ddaae -->
 

@@ -1,7 +1,7 @@
 ---
-title: "进程式 CLI 频道（process_cli）"
+title: "进程式 CLI 频道（process_cli）（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -15,6 +15,8 @@ sources:
 ---
 
 # 进程式 CLI 频道（process_cli）
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 进程式 JiuwenSwarm CLI 频道：交互式 REPL 给每条命令启动一个独立的 Runtime worker 进程；另有两类入口，一类是面向机器的一次性执行（NDJSON 输出，可选双工应答/取消控制），一类是只读查询。所有入口都通过进程内客户端调用共享的 Agent Runtime Public API。
 

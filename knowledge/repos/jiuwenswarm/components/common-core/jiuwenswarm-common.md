@@ -1,7 +1,7 @@
 ---
-title: "jiuwenswarm/common/：公共基础模块"
+title: "jiuwenswarm/common/：公共基础模块（历史基线 f0a69728）"
 created: 2026-09-30
-updated: 2026-10-01
+updated: 2026-12-27
 type: architecture
 tags: [jiuwenswarm]
 sources:
@@ -18,6 +18,8 @@ sources:
 ---
 
 # jiuwenswarm/common/：公共基础模块
+
+> 本文保留 `f0a69728` 的历史证据。部分原始路径已迁移或移除。评审当前实现时，先按[组件导航](../../architecture.md)核对目标版本的入口。
 
 Gateway 和 AgentServer 共用的基础层，负责 config.yaml 的读写与迁移、模型目录、模型选择与校验、运行模式解析、工作区路径，以及南北向客户端契约等共享逻辑。进程监管、启动诊断、自动升级、后台清理和异步状态转储等进程级工具也放在这里。
 

@@ -1,9 +1,10 @@
 ---
 title: "HunyuanImage3 HF 对齐常见陷阱"
 created: 2026-07-10
-updated: 2026-07-16
+updated: 2026-12-27
 type: guide
 tags: [vllm-omni, models, hunyuan-image3]
+entry_points: [vllm_omni/diffusion/models/hunyuan_image3/prompt_utils.py]
 sources: []
 ---
 
@@ -97,7 +98,7 @@ transformers 版本换了 3 次，attn_implementation 换了 2 次，patch 了 4
 
 ## 3. HunyuanImage3 I2T：主干有分段 BPE helper ≠ 测试已经走分段 BPE
 
-### 2026-05-18 — token8 漂移其实是 smoke test 输入路径错
+### 2026-05-18：token8 漂移其实是 smoke test 输入路径错
 
 **症状**：用户问 HunyuanImage3 I2T 以前 HF 和 vLLM-Omni 能对齐前 20 token，为什么现在从 token8 开始漂；后来又有人说"主干已经是分段 BPE 了"，怀疑本地分支污染。
 

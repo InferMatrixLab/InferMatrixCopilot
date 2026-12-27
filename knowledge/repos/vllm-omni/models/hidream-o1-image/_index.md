@@ -1,7 +1,7 @@
 ---
 title: "HiDream-O1 Image"
 created: 2026-09-04
-updated: 2026-09-04
+updated: 2026-12-27
 type: index
 tags: [vllm-omni, models, diffusion]
 sources: [vllm_omni/diffusion/models/hidream_o1_image/]
@@ -50,6 +50,4 @@ confidence: high
 
 | 遇到什么 | 查看哪里 |
 |---|---|
-| 该模型的硬门禁规则 | 尚未沉淀；由逐 commit 同步命中该 owner 时在 `rules.md` 建立 |
-
 | HiDream-O1 的请求限制、分辨率、TP、Cache-DiT、mixed attention 与输出验收 | [模型规则](rules.md) |

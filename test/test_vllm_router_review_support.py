@@ -68,6 +68,10 @@ def test_router_manifest_and_direct_routes_agree():
     ("src/kv_index/storage/page_table.rs", "kv-index"),
     ("src/policies/kv_aware.rs", "kv-index"),
     ("src/policies/cache_aware.rs", "policies"),
+    ("src/routing_key/mod.rs", "policies"),
+    ("src/admission/scheduler_admission.rs", "program-scheduling"),
+    ("tests/python/e2e/reliability/test_kv_event_validation.py", "kv-discovery"),
+    ("tests/python/e2e/helpers/kv_events.py", "kv-discovery"),
     ("src/backend/preprocess.rs", "backend"),
     ("src/routers/http/router.rs", "http-routing"),
     ("src/routers/http/pd_kv_state.rs", "pd-routing"),
@@ -159,3 +163,15 @@ def test_router_description_and_unrelated_paths(tmp_path):
     assert [route.owner for route in plan.knowledge_routes] == ["kv-discovery"]
     assert plan.routing["selected_by"] == "title_body"
     assert not client.plan(request("vllm_omni/core/sched/scheduler.py", "vllm_gr/v1/engine/core.py")).knowledge_routes
+
+
+@pytest.mark.parametrize(("title", "path", "owner", "symbol"), [
+    ("Fix cancellation", "src/admission/scheduler_admission.rs", "program-scheduling", "AdmissionGuard::drop"),
+    ("Fix session fallback", "src/routing_key/mod.rs", "policies", "extract_session_id"),
+])
+def test_router_moved_entry_points_without_owner_keywords(title, path, owner, symbol):
+    plan = direct_review_plan(SLUG, title=title, changed_files=[path])
+    route, = plan["knowledge_routes"]
+    assert route["owner"] == owner
+    assert path in route["quick_map"]
+    assert symbol in route["quick_map"]

@@ -1,29 +1,31 @@
 ---
 title: "Scheduler 共享架构"
 created: 2026-07-16
-updated: 2026-09-02
+updated: 2026-12-27
 type: architecture
 tags: [vllm-omni, components, scheduler]
-sources: [docs/design/module/ar_runtime.md, docs/design/module/archive/ar_module.md, vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/output.py, vllm_omni/core/sched/omni_scheduling_coordinator.py, vllm_omni/core/prefix_cache.py, vllm_omni/worker/gpu_ar_model_runner.py]
+entry_points: [vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/omni_scheduling_coordinator.py, tests/core/sched/test_generation_scheduler_atomic_chunk.py, vllm_omni/core/prefix_cache/interface.py, vllm_omni/core/prefix_cache/manager.py, vllm_omni/core/prefix_cache/controller.py, vllm_omni/worker/prefix_cache.py]
+sources: [docs/design/module/ar_runtime.md, docs/design/module/archive/ar_module.md, vllm_omni/core/sched/omni_ar_scheduler.py, vllm_omni/core/sched/omni_generation_scheduler.py, vllm_omni/core/sched/omni_scheduler_mixin.py, vllm_omni/core/sched/output.py, vllm_omni/core/sched/omni_scheduling_coordinator.py, vllm_omni/core/prefix_cache/, vllm_omni/worker/omni_ar_model_runner.py, "tests/core/sched/test_generation_scheduler_atomic_chunk.py", "vllm_omni/core/prefix_cache/interface.py", "vllm_omni/core/prefix_cache/manager.py", "vllm_omni/core/prefix_cache/controller.py", "vllm_omni/worker/prefix_cache.py"]
 ---
 
 # Scheduler 共享架构
 
-以下事实在 `main @ 5215e03a` 复核；active draft source map 是
+以下事实在 `main @ a42ea47c` 复核；active draft source map 是
 `docs/design/module/ar_runtime.md`。继承 classDiagram 与请求流转 flowchart 仅存于
 `docs/design/module/archive/ar_module.md`，属于历史叙述，仍须对当前代码复核。
 
 ## 继承链（对 vLLM 的扩展方式）
 
-- `OmniARScheduler(OmniSchedulerMixin, VLLMScheduler)` —— `vllm_omni/core/sched/omni_ar_scheduler.py:73`。
+- `OmniARScheduler(OmniSchedulerMixin, VLLMScheduler)` —— `vllm_omni/core/sched/omni_ar_scheduler.py`。
   `schedule()` 调 `super().schedule()` 后，通过 `OmniNewRequestData.from_base()` 保留 base
   dataclass 的每个字段，再附加 `external_req_id`、`additional_information` 与
   `model_intermediate_buffer`；已经是 Omni entry 的 fast path 不重建。异步变体
-  `OmniARAsyncScheduler(OmniARScheduler, AsyncVLLMScheduler)`（:815）。
+  `OmniARAsyncScheduler(OmniARScheduler, AsyncVLLMScheduler)`。
 - `OmniGenerationScheduler(OmniSchedulerMixin, VLLMScheduler)`
-  （`omni_generation_scheduler.py:29`）—— 非 AR/单步架构（Conv/LSTM、code2wav 等）的
-  快路径：`schedule()` 一次性为请求分配全部输入 token（预算不足回退默认调度）；
-  `update_from_output()` 单步后直接置 `FINISHED_STOPPED` 并 `_free_request`。
+  的 fast path 服务于 code2wav 等非 AR、单步架构。streamed chunk 和 full-payload 输入在
+  fast path 中整块调度，余量不足则延后。空批次是否调用基类、超大 chunk 如何报错见
+  [SCHED-2b](rules.md)；不能推定预算不足一定回退或每步一定结束请求。
+
 - `OmniSchedulerMixin` 承载两者共享的 Omni I/O 生命周期：初始化 chunk/full-payload
   协调状态、消费 pending input、恢复临时停放队列、无损重包 `NewRequestData`、清理完成
   请求，以及汇总 KV stats/events、finished sets 和 scheduler stats。AR 与 generation
@@ -34,7 +36,7 @@ sources: [docs/design/module/ar_runtime.md, docs/design/module/archive/ar_module
 
 AR scheduler 的 transfer criteria 与 request lifecycle 决定“何时可发/何时已就绪”；
 serialized `KVCacheTransferData` 位于
-`distributed/omni_connectors/kv_transfer_manager.py:146`，实际搬运由
+`distributed/omni_connectors/kv_transfer_manager.py`，实际搬运由
 [Distributed 组件](../distributed/_index.md)的 connector/KV-transfer 数据面执行。
 真实案例（只链接不复制）：
 [HunyuanImage3 KV reuse 事故](../../models/hunyuan-image3/incidents/2026-05-13-kv-reuse-orchestrator.md)
@@ -51,13 +53,15 @@ serialized `KVCacheTransferData` 位于
 
 ## Omni tensor prefix cache
 
-`OmniTensorPrefixCache`（`core/prefix_cache.py:33`，含 `_PendingAsyncWrite` 异步写）
-缓存逐 token 张量（如 thinker 的 `hidden_states.layer_N`），prefix 命中时只执行后缀
-token，前缀行从缓存重建后拼入跨 stage payload。消费端合同：
-`vllm_omni/worker/gpu_ar_model_runner.py:603` 读取模型的
-`requires_full_prefix_cached_hidden_states`（默认 True；`qwen3_tts_talker.py:311`、
-`higgs_audio_v3_talker.py:236` 显式声明 False）。该机制的失败模式与硬规则见
-[rules](rules.md) 的 `SCHED-1a`。
+prefix 命中时，跨 stage 的逐 token payload 仍需覆盖下游所需的全部行。`core/prefix_cache/` 下，
+`interface.py::ModelCachePolicy.from_model` 读取 `requires_full_prefix_cached_hidden_states`
+（默认 True）与 `deferred_prefix_cache_mm_keys`。`adapter.py::PrefixCacheSchedulerAdapter`
+承接调度事件，`manager.py::OmniPrefixCacheManager` 管理请求与槽位，`controller.py` 负责
+staging、异步拷贝与 CPU block pool 提交。runner 侧沿 `runner_mixin.py` 与
+`worker/prefix_cache.py::MRv2PrefixCacheMixin` 核实命中、重建及释放。
+历史截断案例见 [SCHED-1a](rules.md)，同一步预取重规划见 [SCHED-1c](rules-shared-lifecycle.md)。
+
+## 跨 chunk 状态与请求清理
 
 在目标版本，`OmniGenerationScheduler` 还区分
 `retains_state_across_chunks`：等待 connector chunk 的 request 仍占用 model-runner
