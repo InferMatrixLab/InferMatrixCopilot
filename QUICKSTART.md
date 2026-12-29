@@ -109,6 +109,23 @@ ALLOW_POST=0     # 1 = 允许发布 PR 评论 / issue 回复
 在 `-p --yes` 模式下，含糊的请求会带着**澄清问题以非零码退出**，而不是猜测执行
 —— 这对评测 harness 和 CI 是安全的。
 
+### vLLM-GR 只读发版检查
+
+把 `GR_REF` 设为候选分支或完整 SHA，`GR_VERSION` 设为目标版本，例如 `0.36.0rc0`。
+
+```bash
+./infermatrix-copilot release check --repo vllm-gr --ref "$GR_REF" \
+  --version "$GR_VERSION" --plan gr-preflight --stage pre_tag --json
+```
+
+去掉 `--json` 可读文本报告。检查只查询现有记录，不调用模型、不触发构建。
+`GITHUB_TOKEN` 可提高公开查询额度，读取 Buildkite 任务需要有只读权限的
+`BUILDKITE_API_TOKEN`。发布后用 `--stage post_publish` 核对 tag 和 GitHub Release。
+
+退出码为 `0`（GO）、`1`（NO_GO）、`2`（HOLD）或 `3`（参数或配置错误）。
+[内置预检计划](knowledge/repos/vllm-gr/ci/release-gates.md) 尚待维护者确认。
+必选项明确失败时返回 NO_GO，其余情况保留 HOLD，不能用作正式发版许可。
+
 ## 5. 对话模式（默认，不加 `-p`）
 
 ```bash

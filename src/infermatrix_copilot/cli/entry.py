@@ -103,6 +103,10 @@ def main(argv: list[str] | None = None) -> int:
     configured (and not --no-chat), else the plain command REPL. `argv` defaults
     to sys.argv. Returns the process exit code."""
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "release":
+        from ..release_readiness.cli import main as release_main
+
+        return release_main(raw[1:])
     if raw and raw[0] == "knowledge-trace":
         from ..knowledge_trace.cli import main as knowledge_trace_main
 
@@ -113,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         return upgrade_main(raw[1:])
     parser = argparse.ArgumentParser(prog="infermatrix-copilot",
                                      description="Conversational repo-maintenance copilot",
-                                     epilog="Automatic upgrades: infermatrix-copilot upgrade --help")
+                                     epilog="Release checks: infermatrix-copilot release check --help. "
+                                            "Automatic upgrades: infermatrix-copilot upgrade --help")
     parser.add_argument("command", nargs="?",
                         choices=["doctor", "migrate-knowledge", "rfc", "learning"],
                         help="doctor: preflight diagnostics with exact "

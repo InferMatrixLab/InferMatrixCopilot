@@ -1,0 +1,36 @@
+# Provisional scope for RFC #488. Only a reviewed, version- and SHA-bound
+# approval in the adapter may qualify the checks below for GO.
+plan: gr-preflight
+repository: vllm-project/vllm-gr
+repository_id: 1130355889
+platforms: [cpu, cuda, npu]
+channels: [github_release]
+approval: null
+wheel_workflow: .github/workflows/wheel-contents.yml
+wheel_job: archive
+buildkite_org: vllm
+test_pipeline: vllm-gr
+release_pipeline: vllm-gr-release
+# Inspect concrete jobs, never the pipeline upload steps or group headers.
+steps:
+  merge:
+    - merge-unit-tests
+    - l3-gpu-kernels
+    - l3-gpu-engine-entrypoint-startup
+    - l3-gpu-onerec-v1-scheduler
+    - l3-gpu-entrypoints
+    - l3-npu-e2e
+  nightly:
+    - l4-gpu-kernels
+    - l4-gpu-inproc
+    - l4-gpu-ops
+    - l4-gpu-v1-attention
+    - l4-gpu-v1-beam
+    - l4-gpu-entrypoints-gr
+    - l4-gpu-entrypoints-openai
+    - l4-gpu-modelrunner-v2-stage-parity
+    - l4-gpu-onerec-video-benchmark
+    - gpu-e2e-benchmark
+    - l4-npu-native-qualification
+    - l4-npu-system-tests
+    - npu-e2e-benchmark
