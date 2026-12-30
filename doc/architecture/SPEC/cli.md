@@ -1,6 +1,6 @@
 # cli/ —— 规范
 
-<!-- verified-against: 2026-11-04 -->
+<!-- verified-against: 2026-12-29 -->
 
 `LOC ~1420（6 个文件） · 接口 + 编排门面 · refactor-status: ok`
 
@@ -19,6 +19,7 @@ flag CLI 与 `Copilot` 门面：解析 → 过门 → 执行；并持有 run 目
 - `doctor.py` —— 预检诊断（2026-07 新增）：逐项 ✓/✗，每个失败给出**唯一**确切的修复命令。
 - 子命令：`doctor` 与 `migrate-knowledge`（PR4d 部署期知识迁移；**显式 owner
   动作，零 LLM**，需 `--repo <name>`，支持 report-only；见 RUNBOOK）。
+- `release check` 在通用解析之前转发给 [发版预检](release_readiness.md)，不创建 Copilot run。
 - `rfc`：在主 argparse 解析前把其余 argv 原样交给 `rfc_service.cli.main`，
   与独立的 `infermatrix-rfc` 共用入口，不创建 Copilot run 或调用模型。
 - `learning` delegates to `knowledge_service.learning_cli.main` before general

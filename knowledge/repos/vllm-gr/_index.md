@@ -1,7 +1,7 @@
 ---
 title: vLLM-GR repository entry
 created: '2026-09-30'
-updated: '2026-12-27'
+updated: '2026-12-29'
 type: index
 tags:
 - vllm-gr
@@ -28,6 +28,7 @@ vLLM-Omni model and diffusion assumptions belong to that repository and do not a
 |---|---|---|
 | Select a source owner and focused tests | [Components](components/_index.md) | EngineCore, serving, worker, attention, platforms and packaging |
 | Review shared runtime boundaries | [Model and backend isolation](components/platforms/rules.md) | Model capabilities and device policy |
+| Check a release candidate before tagging | [CI and release checks](ci/_index.md) | Candidate SHA, CI evidence and missing validation |
 | Upgrade vLLM | [Runtime upgrade checklist](components/packaging/runtime-upgrade.md) | Provider constraints, validation and rollback |
 
 Direct owner signals and source scopes are declared in `_routes.yaml`; adapter aliases and briefing live in `adapters/vllm_gr/manifest.yaml`.
