@@ -1,10 +1,13 @@
 ---
 title: CI and benchmark validation for GR upgrades
 created: '2026-12-08'
-updated: '2026-12-25'
+updated: '2026-12-31'
 type: rule
 tags: [vllm-gr, ci]
 sources:
+- https://github.com/vllm-project/vllm-gr/blob/1be9820b8badae495d3e70fe024c9cf04d24625c/docker/Dockerfile.npu.ci
+- https://github.com/vllm-project/vllm-gr/blob/1be9820b8badae495d3e70fe024c9cf04d24625c/tests/e2e/test_beam_search_performance_npu.py
+- https://github.com/vllm-project/vllm-ascend/releases
 - https://github.com/vllm-project/vllm-gr/blob/main/tests/benchmarks/beam_search/test_compare_recall_baseline.py
 - https://github.com/vllm-project/vllm-gr/blob/main/docs/configuration/README.md
 - https://github.com/vllm-project/vllm-gr/pull/1220
@@ -26,6 +29,8 @@ sources:
 
 - **触发** 升级 vLLM 或变更平台运行时约束。
 - **必须** 按[平台规则](../platforms/rules.md)区分目标版本和保留版本，逐项审计补丁、协议字节、slots、IPC 回执与暂停恢复语义。上游已覆盖的实现应删除并同步补丁清单。
+- **NPU 选型** 优先参考适配目标 vLLM 版本和硬件的 vllm-ascend 验证组合，不强制与 GPU 的 Torch 版本一致。记录参考版本、差异及目标设备验证结果。缺少匹配版本时说明选型依据。
+- **镜像验收** 核对目标架构的构建来源、实装依赖和加载的算子。使用 `--no-deps` 时验证传递依赖已满足，移除失效的冲突豁免。发布分支或回移提交缺少对应的镜像与设备证据时标记为未验证。
 - **禁止** 仅修改依赖文件，或把必须配套的执行器和版本约束拆成无法独立回滚的提交。
 - **验收** 按[升级 SOP](runtime-upgrade.md)验证干净环境安装、[请求与输出](../serving/rules.md)、[调度协议](../engine-core/rules.md)、[注意力缓存](../attention/rules.md)和 [Worker 回执](../model-runner/rules.md)。确认安装元数据、镜像、运行检查和对应 Worker 能一起回滚。
 
@@ -38,9 +43,10 @@ sources:
 
 ## REV-PerfProof — 性能基线与版本证据
 
-- **触发** 跨版本比较涉及脚本、计时边界或目标设备变化。
+- **触发** 跨版本比较涉及脚本、计时边界、运行方式或目标设备变化，或需要复核单轮超线。
 - **必须** 核对硬件、负载、输入指纹、预热、输出物化、解码与同步。保留脚本摘要，同组 A/B 和校准使用相同脚本。跨版本对照时，脚本摘要用于溯源，单凭摘要差异无法判定回退。计时语义改变后更新协议并重新校准。
 - **禁止** 直接用候选数据覆盖已审核基线，或对缺少匹配基线的设备宣称性能持平。
+- **NPU Beam 门禁** 按[性能测试入口](https://github.com/vllm-project/vllm-gr/blob/1be9820b8badae495d3e70fe024c9cf04d24625c/tests/e2e/test_beam_search_performance_npu.py)区分首轮对已审核基线的比较、多轮候选校准和[配对复测](runtime-upgrade.md)。分别标明参考值、运行方式和结论。候选均值或加测结果不能抵消首轮门禁失败。
 - **验收** 按[门禁协议](https://github.com/vllm-project/vllm-gr/blob/main/docs/contributing/ci/benchmark_acceptance.md)分别报告测量故障、无法判定及真实回退。记录全量、复测和最终提交，核对代码树与未覆盖路径。
 
 ## GR-DeployCache — 核对服务端编译配置

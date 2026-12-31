@@ -1,7 +1,7 @@
 ---
 title: Native packaging and validation entry
 created: '2026-09-30'
-updated: '2026-12-25'
+updated: '2026-12-31'
 type: index
 tags:
 - vllm-gr
@@ -32,6 +32,6 @@ Other source owners are listed in the [component map](../_index.md); repository 
 |---|---|---|
 | Trace source, data flow and validation | [Architecture](architecture.md) | Source entrypoints and Direct review map |
 | Check static gates, rollback, ranking, deployment caches and performance | [Validation rules](rules.md) | Evidence required for a GR change |
-| Plan a vLLM version upgrade | [Runtime upgrade checklist](runtime-upgrade.md) | Baseline capture through rollback |
+| Plan a vLLM version upgrade | [Runtime upgrade checklist](runtime-upgrade.md) | NPU dependency selection, image and operator provenance, native container checks, paired latency reruns and rollback |
 
 Focused tests: `tests/packaging/test_install_metadata.py`.
