@@ -1,10 +1,10 @@
 ---
 title: "Qwen-Omni 规则"
 created: 2026-09-04
-updated: 2026-10-09
+updated: 2027-01-02
 type: rule
 tags: [vllm-omni, models, qwen-omni]
-sources: ["PR #5687", "PR #6284", "PR #6449", "PR #4322", "PR #6748", "PR #6886", "PR #7019", vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/engine/stage_init_utils.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen3_omni/quantization.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni_moe_thinker.py, vllm_omni/quantization/component_config.py, tests/config/test_config_factory.py, tests/diffusion/quantization/test_component_routing.py, tests/engine/test_stage_engine_args.py, tests/model_executor/models/qwen3_omni/test_qwen3_omni_quantization.py, "PR #7228", "PR #7200", "PR #7345", "PR #7340", "PR #7304", "PR #5825"]
+sources: ["PR #5687", "PR #6284", "PR #6449", "PR #13590", "PR #4322", "PR #6748", "PR #6886", "PR #7019", vllm_omni/config/pipeline_registry.py, vllm_omni/deploy/qwen3_omni_moe.yaml, vllm_omni/deploy/qwen3_omni_moe_thinking.yaml, vllm_omni/engine/stage_init_utils.py, vllm_omni/model_executor/models/qwen2_5_omni/qwen2_5_omni.py, vllm_omni/model_executor/models/qwen3_omni/quantization.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py, vllm_omni/model_executor/models/qwen3_omni/qwen3_omni_moe_thinker.py, vllm_omni/quantization/component_config.py, tests/config/test_config_factory.py, tests/diffusion/quantization/test_component_routing.py, tests/engine/test_stage_engine_args.py, tests/model_executor/models/qwen3_omni/test_qwen3_omni_quantization.py, "PR #7228", "PR #7200", "PR #7345", "PR #7340", "PR #7304", "PR #5825"]
 confidence: high
 ---
 
@@ -19,10 +19,13 @@ confidence: high
 
 ## QOMNI-1a — Qwen3-Omni Thinker MRoPE 必须保留 CUDA custom-op 边界
 
-- 触发：修改 `qwen3_omni_moe.yaml` 的 CUDA compilation 配置、Thinker MRoPE/RMSNorm 路径，或升级会改变 Inductor MRoPE fusion 的 vLLM 版本。
+- 触发：修改 `qwen3_omni_moe.yaml` 的 CUDA compilation 配置、Thinker MRoPE/RMSNorm 路径，或升级会改变 Inductor MRoPE fusion 的 vLLM 版本。 判定依据为实际 CUDA MRoPE custom-op 边界或 Q/K RMSNorm→MRoPE fusion 的变更/影响，不是任意 Thinker graph split 的存在。对 compilation 配置或其他 graph split 的变更应先检查该边界是否受影响；若没有相关证据，不得仅依据任意 split 就引用本条要求 eager/WAV 严格等价。
 - 强制：CUDA platform overlay 仅为 Thinker stage 0 设置 `compilation_config.custom_ops: ["+rotary_embedding"]`，保持 MRoPE 在 CUDA/Triton custom-op 边界后；Talker/Code2Wav 与 CPU、MUSA、NPU、ROCm、XPU 配置不得继承此 override。
 - 禁止：以全局 `enforce_eager` 取代窄 graph boundary；启用更宽的 Q/K norm-RoPE fusion flag；只检查 YAML 文本，或将 Thinker 数值稳定性外推为全部 Qwen stage/平台。
 - 验收：经 `_apply_platform_overrides → merge_pipeline_deploy` 断言 CUDA 仅 stage 0 有该 custom op、其余 stage/平台均无；固定 seed 下与 eager oracle 的 thinker/talker/codec 离散轨迹必须完全一致，并验证生成 WAV 逐字节一致。相关配置展开见 [Configuration rules](../../components/configuration/rules.md)，家族 topology 见 [architecture](architecture.md)。^[PR #6449]
+
+- 正例：[#6449](https://github.com/vllm-project/vllm-omni/pull/6449) 修复 vLLM v0.27 Inductor 穿过 Q/K RMSNorm 的 MRoPE 垂直融合所引起的离散轨迹漂移；该修复的固定 seed eager oracle、WAV 字节级对齐验收仍然适用。
+- 反例与证据边界：[#13590（未合入的评审案例，head 456e55d）](https://github.com/vllm-project/vllm-omni/pull/13590) 的 [wrapper 分支](https://github.com/LJX-xixi/vllm-omni/blob/456e55d205f69684c1fd11567b03b9d9d732d7bc/vllm_omni/model_executor/models/qwen3_omni/qwen3_omni.py#L355-L375) 新增的是 prompt publish custom-op 的 `splitting_ops` 边界，而非 MRoPE fusion 的同义改动；未证明触及 QOMNI-1a 约束时不得将本条当作自动 P2/扣分依据。独立 server launch 即使 seed 相同也不能单凭不一致 PCM 归因到这一优化。作者的[同 head off/on 对照](https://github.com/vllm-project/vllm-omni/pull/13590#discussion_r5120389948) 报告 main/off 已有 PCM 差异，36 帧文本相同，但 15 帧的另一组文本出现差异；这既不是严格等价已证实，也不能证明 MRoPE 边界被破坏。若出现真实输出差异，仍应要求与该变更对应、相同 workload 和配置的受控 off/on 对照（必要时重复 launch 衡量基线变异，定位 stage 数值/离散轨迹及输出质量），据证据评价功能和性能主张，不以“规则不适用”免除调查。此例是规则适用范围的评审证据，不是已合入的推理实现合同。^[PR #13590]
 
 ## QOMNI-1b — Qwen3-Omni 嵌套 stage 的量化名称只能在统一 wrapper 映射一次
 
